@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CardSummary } from "@/lib/catalog/queries";
-import { cardDisplayName, cardNumber, isUntranslated } from "@/lib/catalog/display";
+import { cardNumber } from "@/lib/catalog/display";
 import { CardHolo } from "./card-holo";
 import { CardImage, MissingCardImage } from "./card-image";
 
@@ -13,7 +13,7 @@ export function CardTile({
   sizes?: string;
   priority?: boolean;
 }) {
-  const name = cardDisplayName(card);
+  const name = card.nameEn;
   return (
     <Link href={`/cards/${encodeURIComponent(card.id)}`} className="group block focus-visible:outline-none">
       <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
@@ -22,21 +22,17 @@ export function CardTile({
             <CardImage
               baseUrl={card.imageBaseUrl}
               alt={`${name} (${cardNumber(card)})`}
-              nameJa={card.nameJa}
+              name={name}
               sizes={sizes}
               priority={priority}
             />
           </CardHolo>
         ) : (
-          <MissingCardImage nameJa={card.nameJa} />
+          <MissingCardImage name={name} />
         )}
       </div>
       <div className="mt-2.5 px-0.5">
-        <p
-          className="truncate text-sm font-medium"
-          lang={isUntranslated(card) ? "ja" : undefined}
-          title={isUntranslated(card) ? "English name not available yet" : name}
-        >
+        <p className="truncate text-sm font-medium" title={name}>
           {name}
         </p>
         <p className="font-mono text-[0.6875rem] text-text-subtle">{cardNumber(card)}</p>

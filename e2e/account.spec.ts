@@ -35,7 +35,7 @@ test("sign-up validates the password before contacting the server", async ({ pag
 });
 
 test("collect a card, see it in the album and set progress, then remove it", async ({ page }) => {
-  await signIn(page, user, "/cards/SV2a-201");
+  await signIn(page, user, "/cards/sv03.5-199");
 
   const collect = page.getByRole("button", { name: "Add to collection" });
   await expect(page.getByRole("button", { name: "Add to wishlist" })).toBeVisible();
@@ -48,13 +48,13 @@ test("collect a card, see it in the album and set progress, then remove it", asy
   await expect(page.getByRole("button", { name: "Add to wishlist" })).toHaveCount(0);
 
   await page.goto("/collection");
-  await expect(page.getByRole("link", { name: /Charizard ex \(SV2a 201\)/ })).toBeVisible();
-  await expect(page.getByText("Pokémon Card 151").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 199\)/ })).toBeVisible();
+  await expect(page.getByText("151").first()).toBeVisible();
 
-  await page.goto("/sets/SV2a");
-  await expect(page.getByText(/You own\s*1\s*of 210 cards/)).toBeVisible();
+  await page.goto("/sets/sv03.5");
+  await expect(page.getByText(/You own\s*1\s*of 207 cards/)).toBeVisible();
 
-  await page.goto("/cards/SV2a-201");
+  await page.goto("/cards/sv03.5-199");
   await page.getByRole("button", { name: /In your collection/ }).click();
   await expect(page.getByRole("button", { name: "Add to collection" })).toBeVisible();
   await page.goto("/collection");
@@ -62,16 +62,16 @@ test("collect a card, see it in the album and set progress, then remove it", asy
 });
 
 test("wishlist is separate and collecting removes the card from it", async ({ page }) => {
-  await signIn(page, user, "/cards/SV2a-006");
+  await signIn(page, user, "/cards/sv03.5-006");
   await page.getByRole("button", { name: "Add to wishlist" }).click();
   await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
 
   await page.goto("/collection?view=wishlist");
-  await expect(page.getByRole("link", { name: /Charizard ex \(SV2a 006\)/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
   await page.goto("/collection");
   await expect(page.getByText("Your album is empty.")).toBeVisible();
 
-  await page.goto("/cards/SV2a-006");
+  await page.goto("/cards/sv03.5-006");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
   await page.goto("/collection?view=wishlist");
@@ -79,22 +79,23 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
 });
 
 test("collection filters narrow the album", async ({ page }) => {
-  await signIn(page, user, "/cards/SV2a-201");
+  await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
-  await page.goto("/cards/S12a-262");
+  await page.goto("/cards/swsh9-176");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
-  await page.goto("/collection?set=S12a");
+  await page.goto("/collection?set=swsh9");
   await expect(page.getByText("1 of 2 cards")).toBeVisible();
   await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toBeVisible();
-  await page.goto("/collection?q=%E3%83%AA%E3%82%B6%E3%83%BC%E3%83%89%E3%83%B3");
+  await page.goto("/collection?q=charizard");
   await expect(page.getByRole("link", { name: /Charizard ex/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toHaveCount(0);
 });
 
 test("export contains the user's own data", async ({ page }) => {
-  await signIn(page, user, "/cards/SV2a-201");
+  await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
@@ -103,7 +104,7 @@ test("export contains the user's own data", async ({ page }) => {
   expect(response.headers()["content-disposition"]).toContain("attachment");
   const body = await response.json();
   expect(body.account.email).toBe(user.email);
-  expect(body.collection.map((c: { card_id: string }) => c.card_id)).toEqual(["SV2a-201"]);
+  expect(body.collection.map((c: { card_id: string }) => c.card_id)).toEqual(["sv03.5-199"]);
 });
 
 test("export refuses anonymous requests", async ({ request }) => {

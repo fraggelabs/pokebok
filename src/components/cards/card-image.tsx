@@ -5,7 +5,8 @@ import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageSrcSet, cardImageUrl } fr
 type Props = {
   baseUrl: string | null;
   alt: string;
-  nameJa: string;
+  /** Card name, shown on the placeholder when there is no image. */
+  name: string;
   /** Gallery tiles use responsive webp; the detail view uses the full-quality png. */
   variant?: "tile" | "detail";
   sizes?: string;
@@ -13,16 +14,8 @@ type Props = {
   className?: string;
 };
 
-export function CardImage({
-  baseUrl,
-  alt,
-  nameJa,
-  variant = "tile",
-  sizes,
-  priority,
-  className = "",
-}: Props) {
-  if (!baseUrl) return <MissingCardImage nameJa={nameJa} className={className} />;
+export function CardImage({ baseUrl, alt, name, variant = "tile", sizes, priority, className = "" }: Props) {
+  if (!baseUrl) return <MissingCardImage name={name} className={className} />;
 
   const common = {
     width: CARD_IMAGE_WIDTH,
@@ -45,17 +38,15 @@ export function CardImage({
   );
 }
 
-/** Shown instead of an image when no Japanese scan exists. Never replaced by another edition. */
-export function MissingCardImage({ nameJa, className = "" }: { nameJa: string; className?: string }) {
+/** Shown instead of an image when TCGdex has none for the card. */
+export function MissingCardImage({ name, className = "" }: { name: string; className?: string }) {
   return (
     <div
       role="img"
-      aria-label={`${nameJa}: Japanese image not yet available`}
+      aria-label={`${name}: image not yet available`}
       className={`flex aspect-card w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border-strong bg-surface-sunken p-3 text-center ${className}`}
     >
-      <span lang="ja" className="text-sm leading-snug text-text-muted">
-        {nameJa}
-      </span>
+      <span className="text-sm leading-snug text-text-muted">{name}</span>
       <span className="text-[0.6875rem] tracking-wide text-text-subtle uppercase">
         Image not yet available
       </span>

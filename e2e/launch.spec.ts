@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Launch basics: security headers, a CSP that blocks nothing the site needs, crawler files.
 
 test("pages send security headers", async ({ request }) => {
-  const response = await request.get("/cards/SV2a-201");
+  const response = await request.get("/cards/sv03.5-199");
   const headers = response.headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("https://assets.tcgdex.net");
@@ -17,7 +17,7 @@ test("the content security policy blocks nothing on the main pages", async ({ pa
   page.on("console", (message) => {
     if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
   });
-  for (const path of ["/", "/cards/SV2a-201", "/sets/SV2a", "/auth/sign-in", "/explore?q=eevee"]) {
+  for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/explore?q=eevee"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }
@@ -33,18 +33,19 @@ test("robots.txt and the sitemap list public pages only", async ({ request }) =>
   expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain("/cards/SV2a-201</loc>");
-  expect(sitemap).toContain("/sets/SV2a</loc>");
+  expect(sitemap).toContain("/cards/sv03.5-199</loc>");
+  expect(sitemap).toContain("/sets/sv03.5</loc>");
   expect(sitemap).toContain("/illustrators/miki-kudo</loc>");
   expect(sitemap).not.toContain("/collection");
-  expect(sitemap).not.toContain("/cards/PMCG1-"); // cards without a Japanese image
+  expect(sitemap).not.toContain("/cards/tk-xy-n-"); // a Trainer Kit without images
+  expect(sitemap).not.toContain("/cards/A1-"); // TCG Pocket is not imported
 });
 
-test("card pages share the Japanese card image", async ({ page }) => {
-  await page.goto("/cards/SV2a-201");
+test("card pages share the card image", async ({ page }) => {
+  await page.goto("/cards/sv03.5-199");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    "https://assets.tcgdex.net/ja/SV/SV2a/201/high.png",
+    "https://assets.tcgdex.net/en/sv/sv03.5/199/high.png",
   );
 });
 

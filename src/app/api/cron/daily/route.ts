@@ -17,7 +17,7 @@ function authorized(request: NextRequest): boolean {
 
 /**
  * Daily job (vercel.json → crons). Vercel calls it with "Authorization: Bearer $CRON_SECRET".
- * Imports new or changed Japanese sets and refreshes the catalog cache when something changed.
+ * Imports new or changed sets and refreshes the catalog cache when something changed.
  */
 export async function GET(request: NextRequest) {
   await connection();

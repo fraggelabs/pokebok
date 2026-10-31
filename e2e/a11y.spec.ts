@@ -8,9 +8,9 @@ import { expect, test } from "@playwright/test";
 const PAGES = [
   "/",
   "/sets",
-  "/sets/SV2a",
-  "/cards/SV2a-201",
-  "/cards/SV2a-001",
+  "/sets/sv03.5",
+  "/cards/sv03.5-199",
+  "/cards/sv03.5-001",
   "/explore?q=pikachu",
   "/illustrators",
   "/illustrators/miki-kudo",
@@ -19,6 +19,7 @@ const PAGES = [
   "/auth/sign-in",
   "/auth/sign-up",
   "/legal/privacy",
+  "/legal/terms",
 ];
 
 for (const scheme of ["light", "dark"] as const) {

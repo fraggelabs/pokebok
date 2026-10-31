@@ -26,9 +26,9 @@ export default async function HomePage() {
 
   return (
     <PageContainer>
-      <PageIntro eyebrow="Japanese Pokémon cards" title="A gallery for the cards you love.">
-        Explore Japanese sets, discover illustrators and build your own collection — with the artwork front
-        and center.
+      <PageIntro eyebrow="Pokémon cards" title="A gallery for the cards you love.">
+        Explore every set, discover illustrators and build your own collection — with the artwork front and
+        center.
       </PageIntro>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
@@ -69,7 +69,7 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
         <section aria-labelledby="latest-releases">
           <SectionHeader
             id="latest-releases"
-            eyebrow="New in Japan"
+            eyebrow="Just released"
             title="Latest releases"
             href="/explore"
           />

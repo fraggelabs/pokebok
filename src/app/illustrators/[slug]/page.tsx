@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/illustrators/[slu
 export default async function IllustratorPage({ params }: PageProps<"/illustrators/[slug]">) {
   const illustrator = await getIllustrator(decodeURIComponent((await params).slug));
   if (!illustrator) notFound();
-  const withImages = illustrator.cards.filter((c) => c.imageBaseUrl).length;
+  const cards = illustrator.cards.filter((c) => c.imageBaseUrl);
 
   return (
     <PageContainer>
@@ -28,12 +28,9 @@ export default async function IllustratorPage({ params }: PageProps<"/illustrato
         </Link>
       </nav>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{illustrator.name}</h1>
-      <p className="mt-3 text-text-muted">
-        {cardCount(illustrator.cards.length, "Japanese")}
-        {withImages < illustrator.cards.length && ` · ${withImages} with images`}
-      </p>
+      <p className="mt-3 text-text-muted">{cardCount(cards.length)}</p>
       <div className="mt-12">
-        <CardGrid cards={illustrator.cards} priorityCount={6} />
+        <CardGrid cards={cards} priorityCount={6} />
       </div>
     </PageContainer>
   );

@@ -12,7 +12,8 @@ const vars = (holo: Locator) =>
 
 test("card page shows the foil for its finish and follows the pointer", async ({ page, isMobile }) => {
   test.skip(isMobile, "pointer hover");
-  await page.goto("/cards/S12a-262");
+  // Silver Tempest's gold Lugia VSTAR (TCGdex calls it "Secret Rare", like the rainbow cards).
+  await page.goto("/cards/swsh12-211");
   const holo = page.locator(".holo").first();
   await expect(holo).toHaveAttribute("data-profile", "gold");
   await expect(page.getByText("Gold", { exact: true })).toBeVisible();
@@ -33,7 +34,7 @@ test("card page shows the foil for its finish and follows the pointer", async ({
 
 test("reduced motion shows a still sheen without tilt", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/cards/S12a-262");
+  await page.goto("/cards/swsh12-211");
   const holo = page.locator(".holo").first();
   await expect.poll(async () => (await vars(holo)).o).toBeCloseTo(0.45);
   const box = (await holo.boundingBox())!;
@@ -46,7 +47,7 @@ test("reduced motion shows a still sheen without tilt", async ({ page }) => {
 });
 
 test("cards printed both ways can switch to reverse holo", async ({ page }) => {
-  await page.goto("/cards/SV2a-001");
+  await page.goto("/cards/sv03.5-001");
   const holo = page.locator(".holo").first();
   await expect(holo).toHaveAttribute("data-profile", "none");
   await page.getByRole("button", { name: "Reverse holo" }).click();
@@ -55,7 +56,7 @@ test("cards printed both ways can switch to reverse holo", async ({ page }) => {
 });
 
 test("gallery tiles add light layers only on mouse hover", async ({ page, isMobile }) => {
-  await page.goto("/sets/SV2a");
+  await page.goto("/sets/sv03.5");
   const tile = page.locator(".holo").first();
   await expect(tile).toBeVisible();
   await expect(page.locator(".holo__layer")).toHaveCount(0);
@@ -66,7 +67,7 @@ test("gallery tiles add light layers only on mouse hover", async ({ page, isMobi
 });
 
 test("touch keeps vertical page scrolling on the card", async ({ page }) => {
-  await page.goto("/cards/SV2a-006");
+  await page.goto("/cards/sv03.5-006");
   const touchAction = await page
     .locator(".holo")
     .first()

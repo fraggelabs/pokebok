@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CardImage } from "@/components/cards/card-image";
 import { requireAdmin } from "@/lib/admin/auth";
-import { cardDisplayName } from "@/lib/catalog/display";
 import { EFFECT_LABELS, EFFECT_PROFILES } from "@/lib/catalog/effects";
 import { setCardEffect, setCardTags } from "../../actions";
 import { AdminSkeleton, SubmitButton } from "../../ui";
@@ -11,7 +10,7 @@ import { AdminSkeleton, SubmitButton } from "../../ui";
 // A sample id lets Next.js prerender the static shell (header with the current path); the admin
 // content itself always renders per request behind requireAdmin().
 export function generateStaticParams() {
-  return [{ id: "SV2a-001" }];
+  return [{ id: "sv03.5-001" }];
 }
 
 export default function CardTagsPage({ params }: PageProps<"/admin/cards/[id]">) {
@@ -28,7 +27,7 @@ async function CardTagEditor({ params }: { params: PageProps<"/admin/cards/[id]"
   const [{ data: card }, { data: tags }, { data: current }, { data: override }] = await Promise.all([
     db
       .from("cards")
-      .select("id, name_en, name_ja, effect_profile_auto, card_images(base_url)")
+      .select("id, name_en, effect_profile_auto, card_images(base_url)")
       .eq("id", id)
       .maybeSingle(),
     db.from("tags").select("id, name_en").order("name_en"),
@@ -37,17 +36,12 @@ async function CardTagEditor({ params }: { params: PageProps<"/admin/cards/[id]"
   ]);
   if (!card) notFound();
   const status = new Map(current?.map((t) => [t.tag_id, t]) ?? []);
-  const name = cardDisplayName({ nameEn: card.name_en, nameJa: card.name_ja });
+  const name = card.name_en;
 
   return (
     <div className="grid gap-10 md:grid-cols-[16rem_1fr]">
       <Link href={`/cards/${card.id}`}>
-        <CardImage
-          baseUrl={card.card_images[0]?.base_url ?? null}
-          alt={name}
-          nameJa={card.name_ja}
-          sizes="256px"
-        />
+        <CardImage baseUrl={card.card_images[0]?.base_url ?? null} alt={name} name={name} sizes="256px" />
       </Link>
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">{name}</h1>

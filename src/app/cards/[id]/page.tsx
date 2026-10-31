@@ -9,7 +9,7 @@ import { AdminCardLink } from "@/components/admin/admin-card-link";
 import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
-import { cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "@/lib/catalog/display";
+import { formatReleaseDate, printedNumber } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
 import { getCard, getFeaturedCardIds, getRelatedCards } from "@/lib/catalog/queries";
 
@@ -20,13 +20,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Promise<Metadata> {
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) return {};
-  const name = cardDisplayName(card);
-  const description = `${name} (${card.nameJa}) from ${card.set.nameEn}.`;
+  const name = card.nameEn;
+  const description = `${name} from ${card.set.nameEn}.`;
   return {
     title: `${name} · ${card.set.nameEn}`,
     description,
     alternates: { canonical: `/cards/${encodeURIComponent(card.id)}` },
-    // Sets without Japanese scans have nothing to share; never fall back to another edition's image.
+    // Cards without an image have nothing to share.
     openGraph: card.imageBaseUrl
       ? {
           title: name,
@@ -43,17 +43,12 @@ export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Pr
   };
 }
 
-const NAME_NOTES: Record<string, string> = {
-  community: "Community translation of the English name",
-  translation: "English name is our own translation",
-  untranslated: "English name not available yet",
-};
-
 export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) notFound();
   const [related, tags] = await Promise.all([getRelatedCards(card), getCardTags(card.id)]);
-  const name = cardDisplayName(card);
+  const name = card.nameEn;
+  const number = printedNumber(card.localId, card.set.officialCount);
   const released = formatReleaseDate(card.set.releaseDate);
 
   return (
@@ -79,33 +74,20 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               <div className="rounded-card shadow-card-hover">
                 <CardImage
                   baseUrl={card.imageBaseUrl}
-                  alt={`${name} (${cardNumber(card)}), Japanese card`}
-                  nameJa={card.nameJa}
+                  alt={`${name}, ${card.set.nameEn} ${number}`}
+                  name={name}
                   variant="detail"
                   priority
                 />
               </div>
             </CardFinishViewer>
           ) : (
-            <MissingCardImage nameJa={card.nameJa} />
+            <MissingCardImage name={name} />
           )}
         </div>
 
         <div>
-          <h1
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-            lang={isUntranslated(card) ? "ja" : undefined}
-          >
-            {name}
-          </h1>
-          {!isUntranslated(card) && (
-            <p lang="ja" className="mt-2 text-lg text-text-muted">
-              {card.nameJa}
-            </p>
-          )}
-          {NAME_NOTES[card.nameSource] && (
-            <p className="mt-2 text-xs text-text-subtle">{NAME_NOTES[card.nameSource]}</p>
-          )}
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{name}</h1>
 
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 text-sm sm:max-w-md">
             <Fact label="Set">
@@ -115,12 +97,9 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               >
                 {card.set.nameEn}
               </Link>
-              <span lang="ja" className="block text-xs text-text-subtle">
-                {card.set.nameJa}
-              </span>
             </Fact>
             <Fact label="Number">
-              <span className="font-mono">{cardNumber(card)}</span>
+              <span className="font-mono">{number}</span>
             </Fact>
             <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
             <Fact label="Illustrator">
@@ -138,7 +117,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
             <Fact label="Released">{released ?? <Unknown />}</Fact>
             <Fact label="Series">{card.series.nameEn}</Fact>
             {card.pokemon.length > 0 && (
-              <Fact label={card.pokemon.length > 1 ? "Pokémon" : "Pokémon"}>
+              <Fact label="Pokémon">
                 {card.pokemon.map((p, i) => (
                   <span key={p.dexId}>
                     {i > 0 && ", "}

@@ -5,7 +5,7 @@ const passphrase = "correct horse battery staple 2026";
 
 describe("backup encryption", () => {
   it("round-trips data", () => {
-    const data = Buffer.from(JSON.stringify({ collection: ["SV2a-201"] }));
+    const data = Buffer.from(JSON.stringify({ collection: ["sv03.5-199"] }));
     expect(decryptBackup(encryptBackup(data, passphrase), passphrase).toString()).toBe(data.toString());
   });
 

@@ -21,10 +21,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Pokébok — Japanese Pokémon cards",
+    default: "Pokébok — Pokémon card gallery & collection",
     template: "%s · Pokébok",
   },
-  description: "Explore, discover and collect Japanese Pokémon cards.",
+  description: "Explore every Pokémon card set, discover illustrators and track your collection.",
   openGraph: { siteName: "Pokébok", type: "website" },
 };
 

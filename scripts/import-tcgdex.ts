@@ -1,20 +1,18 @@
 /**
- * Full import of the Japanese card catalog from TCGdex into Supabase.
+ * Full import of the English card catalog from TCGdex into Supabase.
  * (Day-to-day updates run automatically, see src/lib/import/daily-sync.ts.)
  *
  *   npm run import:tcgdex              full import (needs SUPABASE_SECRET_KEY)
  *   npm run import:tcgdex -- --dry-run fetch + transform + report, no database writes
- *   ... --sets=SV2a,S12a               limit to some sets
+ *   ... --sets=sv03.5,swsh12           limit to some sets
  *   ... --refresh                      ignore the local HTTP cache
  *
- * Run a full import after editing data/set-names.tsv or data/card-names.tsv.
- * TCGdex responses are cached in .cache/tcgdex so re-runs are fast and polite.
+ * TCGdex responses are cached in .cache/tcgdex-en so re-runs are fast and polite.
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { loadNameDictionaries } from "../src/lib/import/dictionaries";
 import {
   fetchCardDetails,
   fetchJson,
@@ -26,7 +24,7 @@ import {
   type FetchJson,
 } from "../src/lib/import/tcgdex";
 
-const CACHE_DIR = path.join(process.cwd(), ".cache", "tcgdex");
+const CACHE_DIR = path.join(process.cwd(), ".cache", "tcgdex-en");
 const REPORT_PATH = path.join(process.cwd(), ".cache", "import-report.json");
 
 const args = process.argv.slice(2);
@@ -55,7 +53,7 @@ async function main() {
   await mkdir(CACHE_DIR, { recursive: true });
   const started = Date.now();
 
-  const [{ setNames, cardNames }, species] = await Promise.all([loadNameDictionaries(), loadSpecies()]);
+  const species = await loadSpecies();
   console.log(`PokeAPI species: ${species.size}`);
 
   const setList = await fetchSetList(cachedFetch);
@@ -70,20 +68,14 @@ async function main() {
     if (done % 1000 === 0) console.log(`  ${done}/${total} card details`);
   });
 
-  const { batch, report } = transform({ sets, cardDetails, species, setNames, cardNames });
+  const { batch, report } = transform({ sets, cardDetails, species });
   await writeFile(
     REPORT_PATH,
     JSON.stringify({ finishedAt: new Date().toISOString(), dryRun, ...report }, null, 2),
   );
 
   console.log(`\nSets: ${report.sets}, cards: ${report.cards}, with image: ${report.cardsWithImage}`);
-  console.log(
-    `English names: ${report.englishNames.all} (cards with image: ${report.englishNames.withImage})`,
-  );
-  console.log(`Untranslated distinct names: ${report.untranslated.length}`);
-  if (report.missingSetNames.length)
-    console.log(`Sets without English name: ${report.missingSetNames.length}`);
-  if (report.unknownSeries.length) console.log(`Unknown series: ${report.unknownSeries.join(", ")}`);
+  console.log(`Holo effects: ${JSON.stringify(report.effects)}`);
   if (Object.keys(report.unknownRarities).length)
     console.log(`Unknown rarities: ${JSON.stringify(report.unknownRarities)}`);
   console.log(`Report: ${path.relative(process.cwd(), REPORT_PATH)}`);

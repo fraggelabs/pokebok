@@ -3,7 +3,6 @@
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-type NameSource = "official" | "community" | "translation" | "auto" | "untranslated";
 type CardCategory = "pokemon" | "trainer" | "energy";
 
 type EffectProfile =
@@ -28,9 +27,7 @@ type CardRow = {
   id: string;
   illustrator_id: number | null;
   local_id: string;
-  name_en: string | null;
-  name_ja: string;
-  name_source: NameSource;
+  name_en: string;
   rarity_code: string | null;
   regulation_mark: string | null;
   search_text: string;
@@ -40,6 +37,7 @@ type CardRow = {
   source_updated_at: string | null;
   stage: string | null;
   suffix: string | null;
+  trainer_type: string | null;
   types: string[] | null;
   updated_at: string;
   variants: Json | null;
@@ -70,7 +68,6 @@ export type Database = {
           base_url: string;
           card_id: string;
           height: number | null;
-          is_japanese: boolean;
           source: string;
           width: number | null;
         };
@@ -78,7 +75,6 @@ export type Database = {
           base_url: string;
           card_id: string;
           height?: number | null;
-          is_japanese?: boolean;
           source: string;
           width?: number | null;
         };
@@ -116,7 +112,7 @@ export type Database = {
       };
       cards: {
         Row: CardRow;
-        Insert: Partial<CardRow> & Pick<CardRow, "category" | "id" | "local_id" | "name_ja" | "set_id">;
+        Insert: Partial<CardRow> & Pick<CardRow, "category" | "id" | "local_id" | "name_en" | "set_id">;
         Update: Partial<CardRow>;
         Relationships: [
           {
@@ -292,14 +288,8 @@ export type Database = {
         Relationships: [];
       };
       pokemon: {
-        Row: { dex_id: number; name_en: string; name_ja: string; name_ja_roma: string | null; slug: string };
-        Insert: {
-          dex_id: number;
-          name_en: string;
-          name_ja: string;
-          name_ja_roma?: string | null;
-          slug: string;
-        };
+        Row: { dex_id: number; name_en: string; slug: string };
+        Insert: { dex_id: number; name_en: string; slug: string };
         Update: Partial<Database["public"]["Tables"]["pokemon"]["Insert"]>;
         Relationships: [];
       };
@@ -310,8 +300,8 @@ export type Database = {
         Relationships: [];
       };
       series: {
-        Row: { id: string; name_en: string; name_ja: string; sort_order: number; updated_at: string };
-        Insert: { id: string; name_en: string; name_ja: string; sort_order: number; updated_at?: string };
+        Row: { id: string; name_en: string; sort_order: number; updated_at: string };
+        Insert: { id: string; name_en: string; sort_order: number; updated_at?: string };
         Update: Partial<Database["public"]["Tables"]["series"]["Insert"]>;
         Relationships: [];
       };
@@ -324,8 +314,6 @@ export type Database = {
           id: string;
           logo_url: string | null;
           name_en: string;
-          name_ja: string;
-          name_source: NameSource;
           release_date: string | null;
           series_id: string;
           source: string;
@@ -333,10 +321,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: Partial<Database["public"]["Tables"]["sets"]["Row"]> &
-          Pick<
-            Database["public"]["Tables"]["sets"]["Row"],
-            "id" | "name_en" | "name_ja" | "name_source" | "series_id"
-          >;
+          Pick<Database["public"]["Tables"]["sets"]["Row"], "id" | "name_en" | "series_id">;
         Update: Partial<Database["public"]["Tables"]["sets"]["Row"]>;
         Relationships: [
           {
@@ -391,7 +376,6 @@ export type Database = {
     };
     Enums: {
       card_category: CardCategory;
-      name_source: NameSource;
     };
     CompositeTypes: {
       [_ in never]: never;

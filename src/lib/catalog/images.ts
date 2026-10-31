@@ -1,4 +1,4 @@
-/** Card image URLs. Only Japanese images are stored; a null base URL means "no image yet". */
+/** Card image URLs (TCGdex). A null base URL means "no image yet". */
 
 export const CARD_IMAGE_WIDTH = 600;
 export const CARD_IMAGE_HEIGHT = 825;

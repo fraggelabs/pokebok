@@ -13,7 +13,7 @@ const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, {
 });
 const anon = createClient(url, publishableKey, { auth: { persistSession: false } });
 
-const CARD = "SV2a-001";
+const CARD = "sv03.5-001";
 const created: string[] = [];
 
 async function signIn(role?: "admin"): Promise<SupabaseClient> {

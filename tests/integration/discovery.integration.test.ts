@@ -69,7 +69,7 @@ describe("tags and themes are admin-only to change", () => {
   it("rejects writes from anonymous visitors", async () => {
     const { error } = await anon
       .from("card_tags")
-      .insert({ card_id: "SV2a-201", tag_id: 1, source: "manual" });
+      .insert({ card_id: "sv03.5-199", tag_id: 1, source: "manual" });
     expect(error).not.toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("tags and themes are admin-only to change", () => {
     testTagId = data!.id;
     const link = await adminUser.db
       .from("card_tags")
-      .insert({ card_id: "SV2a-201", tag_id: testTagId, source: "ai", status: "pending" });
+      .insert({ card_id: "sv03.5-199", tag_id: testTagId, source: "ai", status: "pending" });
     expect(link.error).toBeNull();
   });
 
@@ -91,13 +91,13 @@ describe("tags and themes are admin-only to change", () => {
     const publicRows = await anon.from("card_tags").select("card_id").eq("tag_id", testTagId);
     const adminRows = await adminUser.db.from("card_tags").select("card_id").eq("tag_id", testTagId);
     expect(publicRows.data).toEqual([]);
-    expect(adminRows.data).toEqual([{ card_id: "SV2a-201" }]);
+    expect(adminRows.data).toEqual([{ card_id: "sv03.5-199" }]);
   });
 
   it("shows tags publicly once approved", async () => {
     await adminUser.db.from("card_tags").update({ status: "approved" }).eq("tag_id", testTagId);
     const { data } = await anon.from("card_tags").select("card_id").eq("tag_id", testTagId);
-    expect(data).toEqual([{ card_id: "SV2a-201" }]);
+    expect(data).toEqual([{ card_id: "sv03.5-199" }]);
   });
 
   it("does not let a user grant themselves admin", async () => {
@@ -122,18 +122,18 @@ describe("recommendations", () => {
   });
 
   it("recommends unowned cards that share illustrator, Pokémon or tags", async () => {
-    await user.db.from("collection_items").insert({ card_id: "SV2a-201" }); // Charizard ex by miki kudo
+    await user.db.from("collection_items").insert({ card_id: "sv03.5-199" }); // Charizard ex by miki kudo
     const { data, error } = await user.db.rpc("recommend_cards", { max_results: 20 });
     expect(error).toBeNull();
     const ids = (data as { card_id: string }[]).map((r) => r.card_id);
     expect(ids.length).toBeGreaterThan(0);
-    expect(ids).not.toContain("SV2a-201");
+    expect(ids).not.toContain("sv03.5-199");
 
     const { data: cards } = await anon
       .from("cards")
       .select("id, illustrator_id, has_image, card_pokemon(dex_id)")
       .in("id", ids);
-    const { data: owned } = await anon.from("cards").select("illustrator_id").eq("id", "SV2a-201").single();
+    const { data: owned } = await anon.from("cards").select("illustrator_id").eq("id", "sv03.5-199").single();
     for (const card of cards!) {
       expect(card.has_image).toBe(true);
       const related =

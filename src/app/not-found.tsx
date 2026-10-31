@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <PageContainer>
       <PageIntro title="Not found">
-        We couldn&apos;t find that page. The card or set may not be in our Japanese catalog.
+        We couldn&apos;t find that page. The card or set may not be in our catalog.
       </PageIntro>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link

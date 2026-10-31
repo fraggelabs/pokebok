@@ -1,13 +1,12 @@
-import { effectForRange } from "./effect-ranges";
+import { sortNumber } from "./names";
 import { rarityEffect, type EffectProfile } from "./rarity";
 
 export type { EffectProfile };
 
 /**
  * Chooses the holographic effect profile for a card. TCGdex has no foil data, so the
- * profile is inferred from rarity, series and the variant flags, with per-series rules
- * where TCGdex rarity names do not match the Japanese finish. Admin overrides
- * (card_effect_overrides) win over everything here; the database applies them.
+ * profile is inferred from rarity, the card's place in its set and the variant flags.
+ * Admin overrides (card_effect_overrides) win over everything here; the database applies them.
  */
 
 export const EFFECT_PROFILES = [
@@ -42,38 +41,69 @@ export function isEffectProfile(value: unknown): value is EffectProfile {
   return typeof value === "string" && (EFFECT_PROFILES as readonly string[]).includes(value);
 }
 
+export type SetCard = {
+  name: string;
+  rarityCode: string | null;
+  category: string;
+  trainerType: string | null;
+  localId: string;
+};
+
+/**
+ * Where a set's gold cards start. TCGdex calls both the rainbow and the gold cards of the
+ * Sun & Moon and Sword & Shield eras "Secret Rare". The gold run comes last in a set and opens
+ * either with a gold item, tool or energy (rainbow trainers are Supporters) or with a gold
+ * reprint of a Pokémon that already had a rainbow card in the set (Silver Tempest's Lugia
+ * VSTAR). Reprints only count after the set's rainbow Supporters: before them, a repeated name
+ * is an alternate-art and rainbow pair (Evolving Skies). Every secret rare from the start on is
+ * gold. Null when the set has neither.
+ */
+export function goldSecretStart(cards: SetCard[]): number | null {
+  const secrets = cards
+    .filter((c) => c.rarityCode === "secret-rare")
+    .map((c) => ({ ...c, number: sortNumber(c.localId) }))
+    .filter((c): c is SetCard & { number: number } => c.number !== null)
+    .sort((a, b) => a.number - b.number);
+  const lastSupporter = Math.max(
+    0,
+    ...secrets.filter((c) => c.trainerType === "Supporter").map((c) => c.number),
+  );
+  const seen = new Set<string>();
+  for (const card of secrets) {
+    const goldTrainer =
+      card.category === "energy" || (card.category === "trainer" && card.trainerType !== "Supporter");
+    const reprint = card.category === "pokemon" && card.number > lastSupporter && seen.has(card.name);
+    if (goldTrainer || reprint) return card.number;
+    seen.add(card.name);
+  }
+  return null;
+}
+
 export type EffectInput = {
   /** Our rarity code (cards.rarity_code), not the raw TCGdex string. */
   rarityCode: string | null;
-  setId: string;
-  seriesId: string;
   localId: string;
   officialCount: number | null;
   variants: Record<string, boolean> | null;
-};
-
-/** Rules where a TCGdex rarity means a different finish in a given Japanese series. */
-const SERIES_RULES: Record<string, Partial<Record<string, EffectProfile>>> = {
-  // Sword & Shield era: TCGdex calls the gold UR cards (e.g. S12a 259–262) "Secret Rare".
-  S: { "secret-rare": "gold" },
+  /** goldSecretStart() of the card's set. */
+  goldFrom: number | null;
 };
 
 export function resolveEffectProfile(card: EffectInput): EffectProfile {
   const code = card.rarityCode;
-  const seriesRule = code ? SERIES_RULES[card.seriesId]?.[code] : undefined;
-  if (seriesRule) return seriesRule;
+  const number = sortNumber(card.localId);
+  if (code === "secret-rare" && card.goldFrom !== null && number !== null && number >= card.goldFrom) {
+    return "gold";
+  }
 
   const fromRarity = code ? rarityEffect(code) : null;
-  if (!fromRarity) {
-    const fromRange = effectForRange(card.setId, card.localId);
-    if (fromRange) return fromRange;
-  }
-  // Japanese "R" cards (and cards without a known rarity) follow the variant flags: holo or not.
+  // Plain "Rare" cards (and cards without a known rarity) follow the variant flags: holo or not.
   if (!fromRarity || code === "rare") {
     if (!card.variants?.holo) return "none";
-    const number = Number.parseInt(card.localId, 10);
     // Numbered above the official set size: a secret card, usually a textured full art.
-    if (!code && card.officialCount && number > card.officialCount) return "full-art-texture";
+    if (!code && card.officialCount && number !== null && number > card.officialCount) {
+      return "full-art-texture";
+    }
     return "holo-classic";
   }
   return fromRarity;

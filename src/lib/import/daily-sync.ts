@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadNameDictionaries } from "./dictionaries";
 import {
   fetchCardDetails,
   fetchJson,
@@ -13,8 +12,8 @@ import {
 
 /**
  * Daily incremental catalog sync. Compares every TCGdex set with our database and imports only
- * sets that are new or whose card list or image count changed (new Japanese releases, newly
- * added scans). Stays within a card budget so it fits a single serverless invocation; anything
+ * sets that are new or whose card list or image count changed (new releases, newly added
+ * images). Stays within a card budget so it fits a single serverless invocation; anything
  * left over is picked up the next day. Each run is logged in import_runs, which also keeps the
  * Supabase project active.
  */
@@ -83,9 +82,9 @@ export async function runDailySync(
 
     let importedCards = 0;
     if (now.length) {
-      const [{ setNames, cardNames }, species] = await Promise.all([loadNameDictionaries(), loadSpecies()]);
+      const species = await loadSpecies();
       const cardDetails = await fetchCardDetails(fetchJson, now);
-      const { batch } = transform({ sets: now, cardDetails, species, setNames, cardNames });
+      const { batch } = transform({ sets: now, cardDetails, species });
       await writeCatalog(db, batch, species);
       importedCards = batch.cardRows.length;
     }

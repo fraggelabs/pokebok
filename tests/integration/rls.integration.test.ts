@@ -31,9 +31,9 @@ async function createTestUser(): Promise<TestUser> {
 
 beforeAll(async () => {
   [alice, bob] = await Promise.all([createTestUser(), createTestUser()]);
-  const { error } = await alice.db.from("collection_items").insert({ card_id: "SV2a-201" });
+  const { error } = await alice.db.from("collection_items").insert({ card_id: "sv03.5-199" });
   if (error) throw error;
-  const { error: wishError } = await alice.db.from("wishlist_items").insert({ card_id: "SV2a-006" });
+  const { error: wishError } = await alice.db.from("wishlist_items").insert({ card_id: "sv03.5-006" });
   if (wishError) throw wishError;
 });
 
@@ -44,7 +44,7 @@ afterAll(async () => {
 describe("collection and wishlist isolation", () => {
   it("lets a user read their own items", async () => {
     const { data } = await alice.db.from("collection_items").select("card_id, user_id");
-    expect(data).toEqual([{ card_id: "SV2a-201", user_id: alice.id }]);
+    expect(data).toEqual([{ card_id: "sv03.5-199", user_id: alice.id }]);
   });
 
   it("hides other users' items", async () => {
@@ -63,15 +63,15 @@ describe("collection and wishlist isolation", () => {
   it("rejects writing rows for another user", async () => {
     const { error } = await bob.db
       .from("collection_items")
-      .insert({ user_id: alice.id, card_id: "SV2a-001" });
+      .insert({ user_id: alice.id, card_id: "sv03.5-001" });
     expect(error).not.toBeNull();
     const { data } = await admin.from("collection_items").select("card_id").eq("user_id", alice.id);
-    expect(data?.map((r) => r.card_id)).toEqual(["SV2a-201"]);
+    expect(data?.map((r) => r.card_id)).toEqual(["sv03.5-199"]);
   });
 
   it("cannot delete another user's items", async () => {
     await bob.db.from("collection_items").delete().eq("user_id", alice.id);
-    await bob.db.from("wishlist_items").delete().eq("card_id", "SV2a-006");
+    await bob.db.from("wishlist_items").delete().eq("card_id", "sv03.5-006");
     const collection = await admin.from("collection_items").select("card_id").eq("user_id", alice.id);
     const wishlist = await admin.from("wishlist_items").select("card_id").eq("user_id", alice.id);
     expect(collection.data).toHaveLength(1);
@@ -81,15 +81,15 @@ describe("collection and wishlist isolation", () => {
   it("stores rows under the signed-in user regardless of client input", async () => {
     const { data, error } = await bob.db
       .from("wishlist_items")
-      .insert({ card_id: "SV2a-004" })
+      .insert({ card_id: "sv03.5-004" })
       .select("user_id");
     expect(error).toBeNull();
     expect(data?.[0].user_id).toBe(bob.id);
   });
 
   it("removes a card from the wishlist when it is collected", async () => {
-    await bob.db.from("collection_items").insert({ card_id: "SV2a-004" });
-    const { data } = await bob.db.from("wishlist_items").select("card_id").eq("card_id", "SV2a-004");
+    await bob.db.from("collection_items").insert({ card_id: "sv03.5-004" });
+    const { data } = await bob.db.from("wishlist_items").select("card_id").eq("card_id", "sv03.5-004");
     expect(data).toEqual([]);
   });
 });
@@ -111,8 +111,8 @@ describe("profile isolation", () => {
 
 describe("catalog stays read-only for users", () => {
   it("rejects card edits from a signed-in user", async () => {
-    await alice.db.from("cards").update({ name_en: "hacked" }).eq("id", "SV2a-201");
-    const { data } = await anon.from("cards").select("name_en").eq("id", "SV2a-201").single();
+    await alice.db.from("cards").update({ name_en: "hacked" }).eq("id", "sv03.5-199");
+    const { data } = await anon.from("cards").select("name_en").eq("id", "sv03.5-199").single();
     expect(data?.name_en).toBe("Charizard ex");
   });
 });
@@ -120,8 +120,8 @@ describe("catalog stays read-only for users", () => {
 describe("account deletion", () => {
   it("removes all of the user's data", async () => {
     const temp = await createTestUser();
-    await temp.db.from("collection_items").insert({ card_id: "SV2a-001" });
-    await temp.db.from("wishlist_items").insert({ card_id: "SV2a-002" });
+    await temp.db.from("collection_items").insert({ card_id: "sv03.5-001" });
+    await temp.db.from("wishlist_items").insert({ card_id: "sv03.5-002" });
     await admin.auth.admin.deleteUser(temp.id);
     const [profile, collection, wishlist] = await Promise.all([
       admin.from("profiles").select("user_id").eq("user_id", temp.id),

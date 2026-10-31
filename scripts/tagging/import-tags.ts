@@ -4,6 +4,7 @@
  *   npm run tags:import -- --file=data/tags/ai-pilot-2026-10-31.tsv --source=ai
  *
  * high → approved (shown on the site), medium → pending (waits in the admin review queue).
+ * With --review every row waits for review, whatever its confidence.
  * Existing rows are never overwritten, so admin decisions (approve/reject) survive re-runs.
  */
 import { readFile } from "node:fs/promises";
@@ -11,6 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const args = process.argv.slice(2);
 const arg = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const reviewAll = args.includes("--review");
 
 async function main() {
   const file = arg("file");
@@ -37,7 +39,7 @@ async function main() {
         card_id: cardId,
         tag_id: id,
         source,
-        status: high ? "approved" : "pending",
+        status: high && !reviewAll ? "approved" : "pending",
         confidence: high ? 0.9 : 0.6,
         reviewed_at: null,
       };
