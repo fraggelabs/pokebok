@@ -43,7 +43,7 @@ export function FeatureCarousel({ cards, label }: { cards: CardSummary[]; label:
   return (
     <ul
       aria-label={label}
-      className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-1 pb-6 sm:-mx-6 sm:scroll-px-6 sm:gap-7 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
+      className="-mx-4 -mt-3 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-4 pb-6 sm:-mx-6 sm:scroll-px-6 sm:gap-7 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
     >
       {cards.map((card, i) => (
         <li key={card.id} className="w-44 shrink-0 snap-start sm:w-56">

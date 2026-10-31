@@ -53,9 +53,11 @@ export function CardGrid({ cards, priorityCount = 0 }: { cards: CardSummary[]; p
   );
 }
 
+// A sideways scroller also clips vertically, so the row keeps room above the cards (pt-3, offset
+// by -mt-3) for the hover lift and tilt; without it the top corners are cut off square.
 export function CardRow({ cards }: { cards: CardSummary[] }) {
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
+    <ul className="-mx-4 -mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-3 pb-4 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
       {cards.map((card) => (
         <li key={card.id} className="w-36 shrink-0 snap-start sm:w-44">
           <CardTile card={card} sizes="176px" />

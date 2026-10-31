@@ -11,7 +11,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service" updated="October 31, 2026">
       <h2>The service</h2>
       <p>
-        Pokébok is a free, non-commercial fan site for browsing Pokémon cards and keeping a personal
+        PokeBok is a free, non-commercial fan site for browsing Pokémon cards and keeping a personal
         collection list and wishlist. It is not a marketplace and has no connection to buying or selling
         cards. By creating an account you accept these terms.
       </p>
@@ -25,7 +25,7 @@ export default function TermsPage() {
       <h2>Not affiliated</h2>
       <p>
         Pokémon and all related names, card images and artwork are trademarks and © of Nintendo, Creatures
-        Inc., GAME FREAK inc. and The Pokémon Company. Pokébok is not affiliated with or endorsed by them.
+        Inc., GAME FREAK inc. and The Pokémon Company. PokeBok is not affiliated with or endorsed by them.
         Card data and images come from the community project <a href="https://tcgdex.dev/">TCGdex</a>; they
         may contain errors or gaps.
       </p>

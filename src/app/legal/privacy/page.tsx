@@ -9,14 +9,14 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy Policy" updated="October 31, 2026">
       <h2>Summary</h2>
       <p>
-        Pokébok is a non-commercial fan site. We collect only what is needed to keep your card collection and
+        PokeBok is a non-commercial fan site. We collect only what is needed to keep your card collection and
         wishlist in your account. We do not sell personal data, show ads, or use analytics or tracking
         cookies.
       </p>
 
       <h2>Who is responsible</h2>
       <p>
-        Pokébok is run by {operatorName() ?? "a private individual"} as a hobby project, who is the controller
+        PokeBok is run by {operatorName() ?? "a private individual"} as a hobby project, who is the controller
         of your personal data.{" "}
         {contactEmail() ? (
           <>
