@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
+import type { IllustratorCardFacts } from "./illustrator-profile";
 import type { EffectProfile } from "./rarity";
 
 /**
@@ -389,6 +390,50 @@ export async function getIllustrator(
     name: illustrator.name,
     slug: illustrator.slug,
     cards: (cards as CardSummaryRow[]).map(toSummary),
+  };
+}
+
+/** An illustrator's written bio (if any) plus the facts for describeIllustrator(). */
+export async function getIllustratorProfile(
+  slug: string,
+): Promise<{ bio: string | null; cards: IllustratorCardFacts[] } | null> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: illustrator, error } = await db
+    .from("illustrators")
+    .select("id, bio_en")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) fail(`illustrator profile ${slug}`, error);
+  if (!illustrator) return null;
+
+  type Row = {
+    rarity_code: string | null;
+    sets: { release_date: string | null; series: { name_en: string } | null };
+    card_pokemon: { pokemon: { name_en: string } | null }[];
+  };
+  const rows: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error: cardsError } = await db
+      .from("cards")
+      .select("rarity_code, sets!inner(release_date, series(name_en)), card_pokemon(pokemon(name_en))")
+      .eq("illustrator_id", illustrator.id)
+      .eq("has_image", true)
+      .order("id")
+      .range(from, from + 999);
+    if (cardsError) fail(`illustrator facts ${slug}`, cardsError);
+    rows.push(...(data as unknown as Row[]));
+    if (data.length < 1000) break;
+  }
+  return {
+    bio: illustrator.bio_en,
+    cards: rows.map((r) => ({
+      year: r.sets.release_date ? Number(r.sets.release_date.slice(0, 4)) : null,
+      series: r.sets.series?.name_en ?? null,
+      rarityCode: r.rarity_code,
+      pokemon: r.card_pokemon.flatMap((cp) => (cp.pokemon ? [cp.pokemon.name_en] : [])),
+    })),
   };
 }
 
