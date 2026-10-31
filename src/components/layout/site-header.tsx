@@ -10,7 +10,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-header backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-baseline gap-2" aria-label="Pokébok home">
+        {/* The visible text is the accessible name ("Pokébok Japanese cards"), as voice control expects. */}
+        <Link href="/" className="flex items-baseline gap-2">
           <span className="text-lg font-semibold tracking-tight">Pokébok</span>
           <span className="hidden text-xs tracking-[0.2em] text-text-subtle uppercase sm:inline">
             Japanese cards

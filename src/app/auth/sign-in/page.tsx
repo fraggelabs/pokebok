@@ -39,6 +39,7 @@ async function SignInForm({ searchParams }: { searchParams: PageProps<"/auth/sig
         </p>
       )}
       <AuthForm
+        captcha
         action={signIn}
         hidden={{ next: nextPath }}
         submitLabel="Sign in"

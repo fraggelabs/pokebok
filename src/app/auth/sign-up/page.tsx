@@ -20,6 +20,7 @@ export default function SignUpPage() {
         An account keeps your collection and wishlist in sync across devices. Browsing never needs one.
       </p>
       <AuthForm
+        captcha
         action={signUp}
         submitLabel="Create account"
         pendingLabel="Creating account…"

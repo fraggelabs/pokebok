@@ -18,6 +18,7 @@ export default function ForgotPasswordPage() {
         We&apos;ll email you a link to choose a new password.
       </p>
       <AuthForm
+        captcha
         action={requestPasswordReset}
         submitLabel="Send reset link"
         pendingLabel="Sending…"

@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileNavBar } from "@/components/layout/nav-links";
 import { InlineScript } from "@/components/theme/inline-script";
+import { siteUrl } from "@/lib/supabase/env";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -18,11 +19,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "Pokébok — Japanese Pokémon cards",
     template: "%s · Pokébok",
   },
   description: "Explore, discover and collect Japanese Pokémon cards.",
+  openGraph: { siteName: "Pokébok", type: "website" },
 };
 
 export const viewport: Viewport = {
@@ -43,8 +46,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={themeInitScript} />
       </head>
       <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-contrast focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
         <SiteFooter />
         <MobileNavBar />
       </body>

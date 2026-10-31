@@ -14,9 +14,15 @@ function authErrorMessage(error: { code?: string; status?: number; message: stri
     error.code === "over_email_send_rate_limit"
   )
     return "Too many attempts. Please wait a few minutes and try again.";
+  if (error.code === "captcha_failed") return "Please complete the security check and try again.";
   if (error.code === "weak_password") return "Please choose a stronger password.";
   if (error.code === "same_password") return "Your new password must be different from the current one.";
   return "Something went wrong. Please try again.";
+}
+
+/** Token from the Turnstile widget; Supabase verifies it when CAPTCHA protection is enabled. */
+function captchaToken(formData: FormData): string | undefined {
+  return readString(formData, "captcha_token") || undefined;
 }
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -26,7 +32,11 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   if (invalid) return { error: invalid, email };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: captchaToken(formData) },
+  });
   if (error) {
     if (error.code === "email_not_confirmed")
       return { error: "Please confirm your email address first. Check your inbox for the link.", email };
@@ -49,7 +59,10 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=/collection` },
+    options: {
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=/collection`,
+      captchaToken: captchaToken(formData),
+    },
   });
   if (error) return { error: authErrorMessage(error), email };
   // Same response whether or not the address already has an account (no enumeration).
@@ -67,8 +80,9 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${siteUrl()}/auth/callback?next=/auth/update-password`,
+    captchaToken: captchaToken(formData),
   });
-  if (error && (error.status === 429 || error.code?.startsWith("over_")))
+  if (error && (error.status === 429 || error.code?.startsWith("over_") || error.code === "captcha_failed"))
     return { error: authErrorMessage(error), email };
   return { message: `If an account exists for ${email}, we sent a link to reset the password.`, email };
 }

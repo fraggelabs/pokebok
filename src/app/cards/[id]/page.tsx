@@ -10,6 +10,7 @@ import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
 import { cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "@/lib/catalog/display";
+import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
 import { getCard, getFeaturedCardIds, getRelatedCards } from "@/lib/catalog/queries";
 
 export async function generateStaticParams() {
@@ -20,9 +21,25 @@ export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Pr
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) return {};
   const name = cardDisplayName(card);
+  const description = `${name} (${card.nameJa}) from ${card.set.nameEn}.`;
   return {
     title: `${name} · ${card.set.nameEn}`,
-    description: `${name} (${card.nameJa}) from ${card.set.nameEn}.`,
+    description,
+    alternates: { canonical: `/cards/${encodeURIComponent(card.id)}` },
+    // Sets without Japanese scans have nothing to share; never fall back to another edition's image.
+    openGraph: card.imageBaseUrl
+      ? {
+          title: name,
+          description,
+          images: [
+            {
+              url: cardImageUrl(card.imageBaseUrl, "high", "png"),
+              width: CARD_IMAGE_WIDTH,
+              height: CARD_IMAGE_HEIGHT,
+            },
+          ],
+        }
+      : undefined,
   };
 }
 

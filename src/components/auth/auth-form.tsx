@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
+import { Turnstile } from "./turnstile";
 
 type Field = {
   name: string;
@@ -21,9 +22,20 @@ type Props = {
   /** Shown above the submit button, e.g. a terms checkbox. */
   extra?: ReactNode;
   defaultEmail?: string;
+  /** Adds the CAPTCHA (when configured) to forms that Supabase protects with it. */
+  captcha?: boolean;
 };
 
-export function AuthForm({ action, fields, submitLabel, pendingLabel, hidden, extra, defaultEmail }: Props) {
+export function AuthForm({
+  action,
+  fields,
+  submitLabel,
+  pendingLabel,
+  hidden,
+  extra,
+  defaultEmail,
+  captcha,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, { email: defaultEmail });
 
   if (state.message) {
@@ -66,6 +78,7 @@ export function AuthForm({ action, fields, submitLabel, pendingLabel, hidden, ex
         </div>
       ))}
       {extra}
+      {captcha && <Turnstile attempt={state} />}
       {state.error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {state.error}
