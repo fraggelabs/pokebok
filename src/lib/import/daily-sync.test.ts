@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { findChangedSets, planBatch } from "./daily-sync";
-import { assignIllustratorSlugs, fetchSetList, TCGDEX_API, type FetchJson, type TcgdexSet } from "./tcgdex";
+import {
+  assignIllustratorSlugs,
+  fetchSetList,
+  findMissingImages,
+  TCGDEX_API,
+  type FetchJson,
+  type TcgdexSet,
+} from "./tcgdex";
 
 function set(id: string, releaseDate: string, cards: number, withImage: number): TcgdexSet {
   return {
@@ -64,6 +71,19 @@ describe("fetchSetList", () => {
     };
     const get = (async (url: string) => responses[url] ?? null) as FetchJson;
     expect((await fetchSetList(get)).map((s) => s.id)).toEqual(["sv03.5", "me03"]);
+  });
+});
+
+describe("findMissingImages", () => {
+  it("reports cards whose listed image is not served", async () => {
+    const card = (id: string, image?: string) => ({
+      card: { id, localId: id, name: "Mew", category: "Pokemon" as const, image },
+    });
+    const missing = await findMissingImages(
+      [card("30th-R", "https://img/R"), card("30th-001", "https://img/001"), card("tk-1"), { card: null }],
+      async (url) => url !== "https://img/R",
+    );
+    expect([...missing]).toEqual(["30th-R"]);
   });
 });
 

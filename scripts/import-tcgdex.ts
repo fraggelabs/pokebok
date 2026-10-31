@@ -18,6 +18,7 @@ import {
   fetchJson,
   fetchSetList,
   fetchSets,
+  findMissingImages,
   loadSpecies,
   transform,
   writeCatalog,
@@ -68,7 +69,8 @@ async function main() {
     if (done % 1000 === 0) console.log(`  ${done}/${total} card details`);
   });
 
-  const { batch, report } = transform({ sets, cardDetails, species });
+  const missingImages = await findMissingImages(cardDetails);
+  const { batch, report } = transform({ sets, cardDetails, species, missingImages });
   await writeFile(
     REPORT_PATH,
     JSON.stringify({ finishedAt: new Date().toISOString(), dryRun, ...report }, null, 2),
@@ -76,6 +78,8 @@ async function main() {
 
   console.log(`\nSets: ${report.sets}, cards: ${report.cards}, with image: ${report.cardsWithImage}`);
   console.log(`Holo effects: ${JSON.stringify(report.effects)}`);
+  if (report.missingImages.length)
+    console.log(`Images listed but not served (stored without image): ${report.missingImages.join(", ")}`);
   if (Object.keys(report.unknownRarities).length)
     console.log(`Unknown rarities: ${JSON.stringify(report.unknownRarities)}`);
   console.log(`Report: ${path.relative(process.cwd(), REPORT_PATH)}`);
