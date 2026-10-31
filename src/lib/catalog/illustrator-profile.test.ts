@@ -25,6 +25,18 @@ describe("describeIllustrator", () => {
     );
   });
 
+  it("only names a main era when it covers enough of the work", () => {
+    const eras = ["Gym", "Gym", "Base", "Base", "EX", "Neo", "Sun & Moon", "Diamond & Pearl"];
+    const spread = eras.map((series) => card({ series, pokemon: [] }));
+    expect(describeIllustrator("Ken Sugimori", spread)).toBe(
+      "Ken Sugimori has illustrated 8 cards in our catalog in 2023, many of them in the Base era.",
+    );
+    const wide = ["Gym", "Base", "EX", "Neo", "Sun & Moon"].map((series) => card({ series, pokemon: [] }));
+    expect(describeIllustrator("Ken Sugimori", wide)).toBe(
+      "Ken Sugimori has illustrated 5 cards in our catalog in 2023.",
+    );
+  });
+
   it("keeps it short when there is little to say", () => {
     expect(describeIllustrator("Someone", [card({ pokemon: ["Eevee"] })])).toBe(
       "Someone has illustrated 1 card in our catalog in 2023, all in the Scarlet & Violet era.",
