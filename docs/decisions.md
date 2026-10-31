@@ -23,6 +23,18 @@ The reference project `simeydotme/pokemon-cards-css` is GPL-3.0 and uses third-p
 We reimplement the general techniques (pointer-driven CSS custom properties, perspective transforms, blend-mode layers)
 in our own code with our own textures, and copy no code or assets from it.
 
+## 005 — Supabase project "Pokebok" in eu-west-2 (London) (2026-10-31)
+
+The owner already had an empty project in London, and we reuse it rather than creating a second free project in Frankfurt.
+The UK has an EU adequacy decision, so this is acceptable for GDPR; it is listed as a subprocessor location in the privacy policy.
+
+- Schema changes are SQL files in `supabase/migrations/`, applied in timestamp order.
+- PGroonga 3.2.5 and pg_trgm 1.6 are enabled (verified: half-width katakana normalizes, `リザードン` matches `リザードンex`).
+- Three clients in `src/lib/supabase/`: `public.ts` (anonymous, cookie-free, for static catalog pages),
+  `server.ts` (acting as the signed-in user) and `client.ts` (browser).
+- The session-refreshing proxy runs only on personal routes (`/account`, `/collection`, `/auth`), so catalog pages stay static.
+  Server Functions must verify the user with `getClaims()` themselves.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

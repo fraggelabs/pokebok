@@ -11,8 +11,11 @@ Requires Node.js 20.9+ (developed on Node 26).
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000
+cp .env.example .env.local   # then fill in the Supabase values
+npm run dev                  # http://localhost:3000
 ```
+
+Database migrations live in `supabase/migrations/` and are applied to the Supabase project in timestamp order.
 
 ## Scripts
 
