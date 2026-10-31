@@ -157,7 +157,10 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
           title={`More ${card.pokemon.map((p) => p.nameEn).join(" & ")}`}
           href={`/pokemon/${card.pokemon[0].slug}`}
         >
-          <CardRow cards={related.samePokemon} />
+          <CardRow
+            cards={related.samePokemon}
+            label={`More ${card.pokemon.map((p) => p.nameEn).join(" & ")} cards`}
+          />
         </RelatedSection>
       )}
       {related.sameIllustrator.length > 0 && card.illustrator && (
@@ -165,7 +168,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
           title={`More by ${card.illustrator.name}`}
           href={`/illustrators/${encodeURIComponent(card.illustrator.slug)}`}
         >
-          <CardRow cards={related.sameIllustrator} />
+          <CardRow cards={related.sameIllustrator} label={`More cards by ${card.illustrator.name}`} />
         </RelatedSection>
       )}
     </PageContainer>

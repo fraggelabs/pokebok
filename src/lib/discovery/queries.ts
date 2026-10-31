@@ -198,6 +198,6 @@ export async function getFeaturedIllustrator(minCards = 8): Promise<FeaturedIllu
     cardCount: rows.length,
     firstYear: years.length ? Math.min(...years) : null,
     lastYear: years.length ? Math.max(...years) : null,
-    cards: rows.slice(0, 12).map(toSummary),
+    cards: rows.slice(0, 20).map(toSummary),
   };
 }

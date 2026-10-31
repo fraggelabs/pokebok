@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- set logos are served as-is from TCGdex */
 import Link from "next/link";
+import { ScrollRow } from "@/components/ui/scroll-row";
 import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
 import type { SetSummary } from "@/lib/catalog/queries";
 
@@ -89,12 +90,12 @@ export function SetTile({ set }: { set: SetSummary }) {
 /** A sideways-scrolling row of sets, like CardRow. */
 export function SetRow({ sets }: { sets: SetSummary[] }) {
   return (
-    <ul className="-mx-4 -mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-3 pb-4 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
+    <ScrollRow className="-mx-4 -mt-3 snap-x snap-mandatory scroll-px-4 gap-4 px-4 pt-3 pb-4 sm:-mx-6 sm:scroll-px-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8">
       {sets.map((set) => (
         <li key={set.id} className="w-56 shrink-0 snap-start sm:w-64">
           <SetTile set={set} />
         </li>
       ))}
-    </ul>
+    </ScrollRow>
   );
 }
