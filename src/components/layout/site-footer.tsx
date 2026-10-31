@@ -28,7 +28,11 @@ export function SiteFooter() {
           <a href="https://pokeapi.co/" className={link}>
             PokéAPI
           </a>
-          .
+          . Illustrator biographies:{" "}
+          <a href="https://bulbapedia.bulbagarden.net/" className={link}>
+            Bulbapedia
+          </a>{" "}
+          (CC BY-NC-SA 2.5).
         </p>
       </div>
     </footer>
