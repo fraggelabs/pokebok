@@ -2,7 +2,7 @@ import type { CardSummary } from "./queries";
 
 /** "1 card", "12 cards". */
 export function cardCount(n: number, adjective = ""): string {
-  return `${n} ${adjective ? `${adjective} ` : ""}${n === 1 ? "card" : "cards"}`;
+  return `${n.toLocaleString("en-US")} ${adjective ? `${adjective} ` : ""}${n === 1 ? "card" : "cards"}`;
 }
 
 /** Card number with its set code: card "199" in set "sv03.5" → "sv03.5 199". */

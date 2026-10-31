@@ -29,7 +29,7 @@ export default async function ThemesPage() {
                 ))}
               </div>
               <p className="mt-4 text-lg font-medium group-hover:text-accent">{theme.title}</p>
-              <p className="mt-1 text-sm text-text-muted">{cardCount(theme.cards.length)}</p>
+              <p className="mt-1 text-sm text-text-muted">{cardCount(theme.cardCount)}</p>
             </Link>
           </li>
         ))}
