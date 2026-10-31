@@ -69,7 +69,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     return (
       <section aria-labelledby="latest">
         <h2 id="latest" className="mb-6 text-xl font-semibold tracking-tight">
-          Latest releases
+          Latest cards
         </h2>
         <CardGrid cards={latest} priorityCount={6} />
       </section>

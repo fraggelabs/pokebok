@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CardRow } from "@/components/cards/card-tile";
+import { SetRow } from "@/components/cards/set-tile";
 import { Recommendations } from "@/components/discovery/recommendations";
 import {
   FeaturedIllustratorSection,
@@ -8,7 +9,7 @@ import {
   WeeklyThemeSection,
 } from "@/components/discovery/sections";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
-import { getLatestCards } from "@/lib/catalog/queries";
+import { getLatestCards, getLatestSets } from "@/lib/catalog/queries";
 import {
   getFeaturedIllustrator,
   getHomepageSections,
@@ -63,16 +64,20 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
       const illustrator = await getFeaturedIllustrator(minCards);
       return illustrator ? <FeaturedIllustratorSection illustrator={illustrator} /> : null;
     }
-    case "latest_releases": {
+    case "latest_sets": {
+      const limit = typeof section.config.limit === "number" ? section.config.limit : 12;
+      return (
+        <section aria-labelledby="latest-sets">
+          <SectionHeader id="latest-sets" eyebrow="New in the catalog" title="Latest sets" href="/sets" />
+          <SetRow sets={await getLatestSets(limit)} />
+        </section>
+      );
+    }
+    case "latest_cards": {
       const limit = typeof section.config.limit === "number" ? section.config.limit : 16;
       return (
-        <section aria-labelledby="latest-releases">
-          <SectionHeader
-            id="latest-releases"
-            eyebrow="Just released"
-            title="Latest releases"
-            href="/explore"
-          />
+        <section aria-labelledby="latest-cards">
+          <SectionHeader id="latest-cards" eyebrow="Just released" title="Latest cards" href="/explore" />
           <CardRow cards={await getLatestCards(limit)} />
         </section>
       );

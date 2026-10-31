@@ -118,6 +118,7 @@ export function CardHolo({ profile, children, mode = "detail" }: Props) {
       ref={root}
       className="holo"
       data-profile={profile}
+      data-mode={mode}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
       onPointerLeave={onPointerEnd}
