@@ -23,7 +23,8 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
           name="q"
           type="search"
           defaultValue={defaultValue}
-          placeholder="Charizard, 151 199, Silver Tempest, miki kudo…"
+          placeholder="Card, Pokémon, set, number or illustrator…"
+          aria-describedby="search-hint"
           maxLength={100}
           autoComplete="off"
           className="w-full bg-transparent text-base outline-none placeholder:text-text-subtle"
@@ -35,6 +36,11 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
           Search
         </button>
       </div>
+      <p id="search-hint" className="mt-3 px-2 text-sm text-text-muted">
+        Search by card name, Pokémon, set, card number (<span className="font-mono">151 199</span> or{" "}
+        <span className="font-mono">MEW 199</span>), illustrator or what the artwork shows (
+        <span className="italic">winter</span>, <span className="italic">beach</span>). Typos are fine.
+      </p>
     </form>
   );
 }
