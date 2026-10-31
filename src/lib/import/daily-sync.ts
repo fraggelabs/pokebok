@@ -5,6 +5,7 @@ import {
   fetchSetList,
   fetchSets,
   findMissingImages,
+  findMissingLogos,
   loadSpecies,
   transform,
   writeCatalog,
@@ -85,8 +86,11 @@ export async function runDailySync(
     if (now.length) {
       const species = await loadSpecies();
       const cardDetails = await fetchCardDetails(fetchJson, now);
-      const missingImages = await findMissingImages(cardDetails);
-      const { batch } = transform({ sets: now, cardDetails, species, missingImages });
+      const [missingImages, missingLogos] = await Promise.all([
+        findMissingImages(cardDetails),
+        findMissingLogos(now),
+      ]);
+      const { batch } = transform({ sets: now, cardDetails, species, missingImages, missingLogos });
       await writeCatalog(db, batch, species);
       importedCards = batch.cardRows.length;
     }

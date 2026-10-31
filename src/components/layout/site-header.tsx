@@ -30,7 +30,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          <Link href="/explore" aria-label="Search cards" className={iconButton}>
+          <Link href="/#search" aria-label="Search cards" className={iconButton}>
             <SearchIcon className="size-5" />
           </Link>
           <ThemeToggle />

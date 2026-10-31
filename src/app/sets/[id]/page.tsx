@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardGrid } from "@/components/cards/card-tile";
+import { SetLogo } from "@/components/cards/set-tile";
 import { SetProgress } from "@/components/collection/collection-buttons";
 import { PageContainer } from "@/components/layout/page-intro";
 import { formatReleaseDate } from "@/lib/catalog/display";
@@ -39,6 +40,11 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
         / {set.series.nameEn}
       </nav>
       <header className="mt-4 max-w-3xl">
+        {set.logoUrl && (
+          <div className="mb-6 h-24 w-72 max-w-full sm:h-28 sm:w-96">
+            <SetLogo set={set} priority className="object-left" />
+          </div>
+        )}
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{set.nameEn}</h1>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <Fact label="Set code" value={<span className="font-mono">{set.id}</span>} />

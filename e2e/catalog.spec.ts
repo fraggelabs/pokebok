@@ -42,17 +42,36 @@ test("cards without an image are left out of a set, with a note", async ({ page 
 
 test("search works with names, set numbers and typos", async ({ page }) => {
   for (const query of ["Charizard ex", "151 199", "charzard"]) {
-    await page.goto(`/explore?q=${encodeURIComponent(query)}`);
-    await expect(page.getByRole("link", { name: /Charizard ex/ }).first()).toBeVisible();
+    await page.goto(`/?q=${encodeURIComponent(query)}`);
+    const results = page.getByRole("region", { name: "Search results" });
+    await expect(results.getByRole("link", { name: /Charizard ex/ }).first()).toBeVisible();
   }
 });
 
-test("search form submits a query", async ({ page }) => {
-  await page.goto("/explore");
+test("the homepage search form submits a query", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Search results" })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search cards" }).fill("Iono");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page).toHaveURL(/q=/);
-  await expect(page.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/\?q=Iono/);
+  const results = page.getByRole("region", { name: "Search results" });
+  await expect(results.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
+});
+
+test("old Explore links land on the homepage search", async ({ page }) => {
+  await page.goto("/explore?q=pikachu");
+  await expect(page).toHaveURL(/\/\?q=pikachu$/);
+  await expect(page.getByRole("searchbox", { name: "Search cards" })).toHaveValue("pikachu");
+  const results = page.getByRole("region", { name: "Search results" });
+  await expect(results.getByRole("link", { name: /Pikachu/ }).first()).toBeVisible();
+});
+
+test("set tiles show the set logo", async ({ page }) => {
+  await page.goto("/sets");
+  await expect(page.locator('a[href="/sets/sv03.5"] img')).toHaveAttribute(
+    "src",
+    "https://assets.tcgdex.net/en/sv/sv03.5/logo.webp",
+  );
 });
 
 // Pages with a loading state start streaming before the lookup finishes, so Next.js keeps
@@ -67,7 +86,7 @@ test("unknown set and card show the not-found page and are not indexed", async (
 
 test("catalog pages do not scroll sideways on phones", async ({ page, isMobile }) => {
   test.skip(!isMobile, "mobile only");
-  for (const path of ["/", "/sets", "/sets/sv03.5", "/cards/sv03.5-199", "/explore?q=pikachu"]) {
+  for (const path of ["/", "/sets", "/sets/sv03.5", "/cards/sv03.5-199", "/?q=pikachu"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, path).toBe(false);

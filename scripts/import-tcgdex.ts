@@ -19,6 +19,7 @@ import {
   fetchSetList,
   fetchSets,
   findMissingImages,
+  findMissingLogos,
   loadSpecies,
   transform,
   writeCatalog,
@@ -69,8 +70,12 @@ async function main() {
     if (done % 1000 === 0) console.log(`  ${done}/${total} card details`);
   });
 
-  const missingImages = await findMissingImages(cardDetails);
-  const { batch, report } = transform({ sets, cardDetails, species, missingImages });
+  const [missingImages, missingLogos] = await Promise.all([
+    findMissingImages(cardDetails),
+    findMissingLogos(sets),
+  ]);
+  const { batch, report } = transform({ sets, cardDetails, species, missingImages, missingLogos });
+  if (missingLogos.size) console.log(`Set logos listed but not served: ${[...missingLogos].join(", ")}`);
   await writeFile(
     REPORT_PATH,
     JSON.stringify({ finishedAt: new Date().toISOString(), dryRun, ...report }, null, 2),

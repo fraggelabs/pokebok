@@ -9,7 +9,7 @@ export default function NotFound() {
       </PageIntro>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          href="/explore"
+          href="/#search"
           className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90"
         >
           Search cards

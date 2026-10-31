@@ -51,8 +51,9 @@ test("themes page lists themes and tags", async ({ page }) => {
 test("search finds cards by artwork tag", async ({ page }) => {
   const tag = await approvedTag();
   test.skip(!tag, "no approved artwork tags yet");
-  await page.goto(`/explore?q=${encodeURIComponent(tag!.name_en)}`);
-  await expect(page.locator(`a[href="/cards/${encodeURIComponent(tag!.cardId)}"]`).first()).toBeVisible();
+  await page.goto(`/?q=${encodeURIComponent(tag!.name_en)}`);
+  const results = page.getByRole("region", { name: "Search results" });
+  await expect(results.locator(`a[href="/cards/${encodeURIComponent(tag!.cardId)}"]`).first()).toBeVisible();
 });
 
 test("card page links its artwork tags", async ({ page }) => {

@@ -4,6 +4,10 @@ import { securityHeaders } from "./src/lib/security/headers";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  // Explore and the homepage were merged; old links (and their ?q= searches) land on the homepage.
+  async redirects() {
+    return [{ source: "/explore", destination: "/", permanent: true }];
+  },
   async headers() {
     return [
       {

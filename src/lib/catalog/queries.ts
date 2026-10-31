@@ -59,41 +59,50 @@ export type SetSummary = {
   releaseDate: string | null;
   cardCount: number;
   imageCount: number;
-  coverBaseUrl: string | null;
+  /** The set's logo (TCGdex base URL, add .webp/.png); null when TCGdex has none. */
+  logoUrl: string | null;
 };
 
 export type SeriesWithSets = { id: string; nameEn: string; sets: SetSummary[] };
+
+const SET_SUMMARY_SELECT =
+  "id, series_id, name_en, release_date, card_count_listed, card_count_with_image, logo_url";
+
+type SetSummaryRow = {
+  id: string;
+  name_en: string;
+  release_date: string | null;
+  card_count_listed: number;
+  card_count_with_image: number;
+  logo_url: string | null;
+};
+
+function toSetSummary(set: SetSummaryRow): SetSummary {
+  return {
+    id: set.id,
+    nameEn: set.name_en,
+    releaseDate: set.release_date,
+    cardCount: set.card_count_listed,
+    imageCount: set.card_count_with_image,
+    logoUrl: set.logo_url,
+  };
+}
 
 export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   "use cache";
   cached();
   const db = createPublicClient();
-  const [series, sets, covers] = await Promise.all([
+  const [series, sets] = await Promise.all([
     db.from("series").select("id, name_en, sort_order").order("sort_order", { ascending: false }),
-    db
-      .from("sets")
-      .select("id, series_id, name_en, release_date, card_count_listed, card_count_with_image")
-      .order("release_date", { ascending: false, nullsFirst: false }),
-    db.from("set_covers").select("set_id, base_url"),
+    db.from("sets").select(SET_SUMMARY_SELECT).order("release_date", { ascending: false, nullsFirst: false }),
   ]);
   if (series.error) fail("series", series.error);
   if (sets.error) fail("sets", sets.error);
-  if (covers.error) fail("set covers", covers.error);
 
-  const coverBySet = new Map(covers.data.map((c) => [c.set_id, c.base_url]));
   return series.data.map((s) => ({
     id: s.id,
     nameEn: s.name_en,
-    sets: sets.data
-      .filter((set) => set.series_id === s.id)
-      .map((set) => ({
-        id: set.id,
-        nameEn: set.name_en,
-        releaseDate: set.release_date,
-        cardCount: set.card_count_listed,
-        imageCount: set.card_count_with_image,
-        coverBaseUrl: coverBySet.get(set.id) ?? null,
-      })),
+    sets: sets.data.filter((set) => set.series_id === s.id).map(toSetSummary),
   }));
 }
 
@@ -101,33 +110,15 @@ export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
 export async function getLatestSets(limit = 12): Promise<SetSummary[]> {
   "use cache";
   cached();
-  const db = createPublicClient();
-  const { data: sets, error } = await db
+  const { data, error } = await createPublicClient()
     .from("sets")
-    .select("id, name_en, release_date, card_count_listed, card_count_with_image")
+    .select(SET_SUMMARY_SELECT)
     .gt("card_count_with_image", 0)
     .order("release_date", { ascending: false, nullsFirst: false })
     .limit(limit);
   if (error) fail("latest sets", error);
-  const { data: covers, error: coversError } = await db
-    .from("set_covers")
-    .select("set_id, base_url")
-    .in(
-      "set_id",
-      sets.map((s) => s.id),
-    );
-  if (coversError) fail("latest set covers", coversError);
-  const coverBySet = new Map(covers.map((c) => [c.set_id, c.base_url]));
-  return sets.map((set) => ({
-    id: set.id,
-    nameEn: set.name_en,
-    releaseDate: set.release_date,
-    cardCount: set.card_count_listed,
-    imageCount: set.card_count_with_image,
-    coverBaseUrl: coverBySet.get(set.id) ?? null,
-  }));
+  return data.map(toSetSummary);
 }
-
 export async function getSetIds(): Promise<string[]> {
   "use cache";
   cached();
@@ -149,7 +140,7 @@ export async function getSet(id: string): Promise<SetDetail | null> {
   const { data: set, error } = await db
     .from("sets")
     .select(
-      "id, name_en, release_date, card_count_listed, card_count_with_image, card_count_official, series(id, name_en)",
+      "id, name_en, release_date, card_count_listed, card_count_with_image, card_count_official, logo_url, series(id, name_en)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -172,7 +163,7 @@ export async function getSet(id: string): Promise<SetDetail | null> {
     cardCount: set.card_count_listed,
     imageCount: set.card_count_with_image,
     officialCount: set.card_count_official,
-    coverBaseUrl: summaries.find((c) => c.imageBaseUrl)?.imageBaseUrl ?? null,
+    logoUrl: set.logo_url,
     series: { id: set.series!.id, nameEn: set.series!.name_en },
     cards: summaries,
   };
