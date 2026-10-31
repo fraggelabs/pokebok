@@ -15,10 +15,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // The daily sync reads the curated English name files at runtime.
-  outputFileTracingIncludes: {
-    "/api/cron/daily": ["./data/*.tsv"],
-  },
   partialPrefetching: true,
   turbopack: {
     rules: {

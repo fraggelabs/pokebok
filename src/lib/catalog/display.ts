@@ -1,22 +1,18 @@
 import type { CardSummary } from "./queries";
 
-/** English name when known; otherwise the original Japanese name (never a guess). */
-export function cardDisplayName(card: Pick<CardSummary, "nameEn" | "nameJa">): string {
-  return card.nameEn ?? card.nameJa;
-}
-
-export function isUntranslated(card: Pick<CardSummary, "nameEn">): boolean {
-  return card.nameEn === null;
-}
-
 /** "1 card", "12 cards". */
 export function cardCount(n: number, adjective = ""): string {
   return `${n} ${adjective ? `${adjective} ` : ""}${n === 1 ? "card" : "cards"}`;
 }
 
-/** Card number as printed: "201" in set "SV2a" → "SV2a 201". */
+/** Card number with its set code: card "199" in set "sv03.5" → "sv03.5 199". */
 export function cardNumber(card: Pick<CardSummary, "setId" | "localId">): string {
   return `${card.setId} ${card.localId}`;
+}
+
+/** Number as printed on the card: "199/165", or just "SWSH001" when the set size is unknown. */
+export function printedNumber(localId: string, officialCount: number | null): string {
+  return officialCount && /^\d+$/.test(localId) ? `${localId}/${officialCount}` : localId;
 }
 
 export function formatReleaseDate(date: string | null, style: "long" | "year" = "long"): string | null {

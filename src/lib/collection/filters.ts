@@ -38,9 +38,7 @@ export function applyFilters(cards: CollectionCard[], f: CollectionFilters): Col
       (!f.rarity || c.rarity?.code === f.rarity) &&
       (!query ||
         normalizeSearchText(
-          [c.nameEn, c.nameJa, c.setNameEn, c.setId, c.localId, c.illustrator?.name]
-            .filter(Boolean)
-            .join(" "),
+          [c.nameEn, c.setNameEn, c.setId, c.localId, c.illustrator?.name].filter(Boolean).join(" "),
         ).includes(query)),
   );
   if (f.sort === "set") {

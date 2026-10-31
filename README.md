@@ -1,7 +1,7 @@
 # Pokébok
 
-An English-language gallery and collection tracker for **Japanese** Pokémon cards.
-English website. Japanese cards. The cards are the stars.
+A gallery and collection tracker for English Pokémon cards.
+The cards are the stars.
 
 Unofficial, non-commercial fan project.
 
@@ -19,23 +19,22 @@ Database migrations live in `supabase/migrations/` and are applied to the Supaba
 
 ## Scripts
 
-| Script                      | What it does                                                                       |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run dev`               | Development server                                                                 |
-| `npm run build`             | Production build                                                                   |
-| `npm run check`             | Lint, typecheck, formatting and unit tests                                         |
-| `npm test`                  | Unit tests (Vitest)                                                                |
-| `npm run test:e2e`          | End-to-end tests in Chromium, desktop + mobile                                     |
-| `npm run format`            | Format the codebase with Prettier                                                  |
-| `npm run import:tcgdex`     | Import/refresh the Japanese catalog from TCGdex (`-- --dry-run` for a report only) |
-| `npm run verify:card-names` | Check curated "official" English names against TCGdex's English cards              |
-| `npm run check:search`      | Run the search quality checks against the database                                 |
-| `npm run test:integration`  | Data isolation (RLS) tests against the real database (needs the secret key)        |
-| `npm run backup:user-data`  | Encrypted backup of user data (`-- --decrypt=file.bin` to read one)                |
-| `npm run tags:sheets`       | Contact sheets of artwork cards for visual tagging (`.cache/sheets`)               |
-| `npm run tags:import`       | Load artwork tags from a TSV (`-- --file=… --source=ai`)                           |
-| `npm run set-admin`         | Grant the admin role to an account (`-- --email=…`, `--remove` to revoke)          |
-| `npm run effects:apply`     | Recompute each card's holo finish from the rules (`-- --dry-run` for a report)     |
+| Script                     | What it does                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                                |
+| `npm run build`            | Production build                                                                  |
+| `npm run check`            | Lint, typecheck, formatting and unit tests                                        |
+| `npm test`                 | Unit tests (Vitest)                                                               |
+| `npm run test:e2e`         | End-to-end tests in Chromium, desktop + mobile                                    |
+| `npm run format`           | Format the codebase with Prettier                                                 |
+| `npm run import:tcgdex`    | Import/refresh the English catalog from TCGdex (`-- --dry-run` for a report only) |
+| `npm run check:search`     | Run the search quality checks against the database                                |
+| `npm run test:integration` | Data isolation (RLS) tests against the real database (needs the secret key)       |
+| `npm run backup:user-data` | Encrypted backup of user data (`-- --decrypt=file.bin` to read one)               |
+| `npm run tags:sheets`      | Contact sheets of artwork cards for visual tagging (`.cache/sheets`)              |
+| `npm run tags:import`      | Load artwork tags from a TSV (`-- --file=… --source=ai`)                          |
+| `npm run set-admin`        | Grant the admin role to an account (`-- --email=…`, `--remove` to revoke)         |
+| `npm run effects:apply`    | Recompute each card's holo finish from the rules (`-- --dry-run` for a report)    |
 
 ## Project layout
 

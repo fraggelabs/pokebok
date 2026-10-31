@@ -3,32 +3,56 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { createTestUser, deleteTestUser, signIn, type TestUser } from "./helpers/test-user";
 
-test("homepage shows this week's theme and a featured illustrator", async ({ page }) => {
+test("homepage shows a featured illustrator", async ({ page }) => {
   await page.goto("/");
-  const theme = page.getByRole("region", { name: /./ }).filter({ hasText: "This week's theme" });
-  await expect(theme).toBeVisible();
-  await expect(theme.locator('a[href^="/cards/"]').first()).toBeVisible();
   await expect(page.getByText("Featured illustrator")).toBeVisible();
   await expect(page.getByRole("link", { name: /^See all \d+ cards$/ })).toBeVisible();
 });
 
+/** An approved tag with one of its cards, read from the database (tags are reviewed by hand). */
+async function approvedTag() {
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false },
+  });
+  const { data } = await db
+    .from("card_tags")
+    .select("card_id, tags!inner(slug, name_en), cards!inner(name_en, has_image)")
+    .eq("status", "approved")
+    .eq("cards.has_image", true)
+    .not("tags.slug", "like", "e2e-%")
+    .limit(1)
+    .maybeSingle();
+  const row = data as unknown as {
+    card_id: string;
+    tags: { slug: string; name_en: string };
+    cards: { name_en: string };
+  } | null;
+  return row && { cardId: row.card_id, cardName: row.cards.name_en, ...row.tags };
+}
+
 test("themes page lists themes and tags", async ({ page }) => {
+  const tag = await approvedTag();
+  test.skip(!tag, "no approved artwork tags yet (review them at /admin/review)");
   await page.goto("/themes");
   await expect(page.getByRole("link", { name: /Winter Wonderland/ })).toBeVisible();
-  await page.getByRole("link", { name: /^Winter \d+$/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Winter" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Glaceon VSTAR/ })).toBeVisible();
+  await page.goto(`/tags/${tag!.slug}`);
+  await expect(page.getByRole("heading", { level: 1, name: tag!.name_en })).toBeVisible();
+  await expect(page.locator(`a[href="/cards/${encodeURIComponent(tag!.cardId)}"]`).first()).toBeVisible();
 });
 
 test("search finds cards by artwork tag", async ({ page }) => {
-  await page.goto("/explore?q=winter");
-  await expect(page.getByRole("link", { name: /Glaceon VSTAR/ })).toBeVisible();
+  const tag = await approvedTag();
+  test.skip(!tag, "no approved artwork tags yet");
+  await page.goto(`/explore?q=${encodeURIComponent(tag!.name_en)}`);
+  await expect(page.locator(`a[href="/cards/${encodeURIComponent(tag!.cardId)}"]`).first()).toBeVisible();
 });
 
 test("card page links its artwork tags", async ({ page }) => {
-  await page.goto("/cards/S12a-217");
+  const tag = await approvedTag();
+  test.skip(!tag, "no approved artwork tags yet");
+  await page.goto(`/cards/${encodeURIComponent(tag!.cardId)}`);
   const tags = page.getByRole("list", { name: "Artwork tags" });
-  await expect(tags.getByRole("link", { name: "Winter" })).toHaveAttribute("href", "/tags/winter");
+  await expect(tags.getByRole("link", { name: tag!.name_en })).toHaveAttribute("href", `/tags/${tag!.slug}`);
 });
 
 test.describe("admin", () => {
@@ -54,7 +78,15 @@ test.describe("admin", () => {
       .single();
     await db
       .from("card_tags")
-      .insert({ card_id: "SV2a-001", tag_id: tag!.id, source: "ai", status: "pending", confidence: 0.6 });
+      // Dated first so it leads the review queue (oldest first), ahead of real pending suggestions.
+      .insert({
+        card_id: "sv03.5-001",
+        tag_id: tag!.id,
+        source: "ai",
+        status: "pending",
+        confidence: 0.6,
+        created_at: "2000-01-01T00:00:00Z",
+      });
     try {
       user = await createTestUser();
       await db.auth.admin.updateUserById(user.id, { app_metadata: { role: "admin" } });

@@ -11,9 +11,7 @@ export const metadata: Metadata = { title: "Explore" };
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
   return (
     <PageContainer>
-      <PageIntro title="Explore">
-        Search Japanese cards in English or Japanese — by name, set, number or illustrator.
-      </PageIntro>
+      <PageIntro title="Explore">Search every card by name, Pokémon, set, number or illustrator.</PageIntro>
       <Suspense fallback={<SearchForm />}>
         <SearchFormWithQuery searchParams={searchParams} />
       </Suspense>
@@ -29,17 +27,11 @@ export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
 type SearchParams = PageProps<"/explore">["searchParams"];
 
 async function SearchFormWithQuery({ searchParams }: { searchParams: SearchParams }) {
-  const { q, all } = await searchParams;
-  return <SearchForm defaultValue={Array.isArray(q) ? q[0] : q} includeAll={all === "1"} />;
+  const { q } = await searchParams;
+  return <SearchForm defaultValue={Array.isArray(q) ? q[0] : q} />;
 }
 
-function SearchForm({
-  defaultValue = "",
-  includeAll = false,
-}: {
-  defaultValue?: string;
-  includeAll?: boolean;
-}) {
+function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   return (
     <form action="/explore" role="search" className="mt-8 max-w-2xl">
       <label htmlFor="q" className="sr-only">
@@ -52,7 +44,7 @@ function SearchForm({
           name="q"
           type="search"
           defaultValue={defaultValue}
-          placeholder="Charizard, リザードン, SV2a 201, miki kudo…"
+          placeholder="Charizard, 151 199, Silver Tempest, miki kudo…"
           maxLength={100}
           autoComplete="off"
           className="w-full bg-transparent text-base outline-none placeholder:text-text-subtle"
@@ -64,16 +56,12 @@ function SearchForm({
           Search
         </button>
       </div>
-      <label className="mt-3 inline-flex items-center gap-2 text-sm text-text-muted">
-        <input type="checkbox" name="all" value="1" defaultChecked={includeAll} className="accent-accent" />
-        Include cards without a Japanese image
-      </label>
     </form>
   );
 }
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {
-  const { q, all } = await searchParams;
+  const { q } = await searchParams;
   const query = prepareQuery(q);
 
   if (!query) {
@@ -81,19 +69,19 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     return (
       <section aria-labelledby="latest">
         <h2 id="latest" className="mb-6 text-xl font-semibold tracking-tight">
-          Latest Japanese releases
+          Latest releases
         </h2>
         <CardGrid cards={latest} priorityCount={6} />
       </section>
     );
   }
 
-  const results = await searchCards(query, all !== "1");
+  const results = await searchCards(query);
   return (
     <section aria-live="polite">
       <p className="mb-6 text-sm text-text-muted">
         {results.length === 0
-          ? "No cards found. Try another spelling, the Japanese name, or include cards without images."
+          ? "No cards found. Try another spelling, a set name or the card number."
           : `${results.length}${results.length === 120 ? "+" : ""} cards`}
       </p>
       <CardGrid cards={results} priorityCount={6} />

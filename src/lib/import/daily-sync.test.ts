@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findChangedSets, planBatch } from "./daily-sync";
-import { assignIllustratorSlugs, type TcgdexSet } from "./tcgdex";
+import { assignIllustratorSlugs, fetchSetList, TCGDEX_API, type FetchJson, type TcgdexSet } from "./tcgdex";
 
 function set(id: string, releaseDate: string, cards: number, withImage: number): TcgdexSet {
   return {
@@ -48,6 +48,22 @@ describe("planBatch", () => {
 
   it("always takes at least one set, even a large one", () => {
     expect(planBatch(sets, 10).now.map((s) => s.id)).toEqual(["A"]);
+  });
+});
+
+describe("fetchSetList", () => {
+  it("skips TCG Pocket sets and duplicate listings", async () => {
+    const responses: Record<string, unknown> = {
+      [`${TCGDEX_API}/sets`]: [
+        { id: "sv03.5", name: "151" },
+        { id: "A1", name: "Genetic Apex" },
+        { id: "sv03.5", name: "151" },
+        { id: "me03", name: "Perfect Order" },
+      ],
+      [`${TCGDEX_API}/series/tcgp`]: { sets: [{ id: "A1", name: "Genetic Apex" }] },
+    };
+    const get = (async (url: string) => responses[url] ?? null) as FetchJson;
+    expect((await fetchSetList(get)).map((s) => s.id)).toEqual(["sv03.5", "me03"]);
   });
 });
 

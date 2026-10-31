@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { EFFECT_RANGES, effectForRange } from "./effect-ranges";
 import {
   EFFECT_LABELS,
   EFFECT_PROFILES,
+  goldSecretStart,
   hasReverseVariant,
   isEffectProfile,
   resolveEffectProfile,
 } from "./effects";
 
-const base = { setId: "SV2a", seriesId: "SV", localId: "001", officialCount: 165, variants: null };
+const base = { localId: "001", officialCount: 165, variants: null, goldFrom: null };
 const holo = { holo: true, normal: false, reverse: false };
 const plain = { holo: false, normal: true, reverse: true };
 
@@ -19,53 +19,90 @@ describe("resolveEffectProfile", () => {
     expect(resolveEffectProfile({ ...base, rarityCode: "special-illustration-rare" })).toBe(
       "illustration-rare",
     );
-    expect(resolveEffectProfile({ ...base, rarityCode: "mega-hyper-rare" })).toBe("gold");
+    expect(resolveEffectProfile({ ...base, rarityCode: "hyper-rare" })).toBe("gold");
+    expect(resolveEffectProfile({ ...base, rarityCode: "holo-rare-vmax" })).toBe("holo-full");
   });
 
-  it("applies per-series rules where TCGdex names differ from the Japanese finish", () => {
-    const urArceus = { ...base, setId: "S12a", seriesId: "S", localId: "262", rarityCode: "secret-rare" };
-    expect(resolveEffectProfile(urArceus)).toBe("gold");
-    expect(resolveEffectProfile({ ...urArceus, seriesId: "SM" })).toBe("rainbow");
+  it("splits secret rares into rainbow and gold by the set's gold run", () => {
+    // Silver Tempest: rainbow 196–210, gold from 211 (Lugia VSTAR) on.
+    const secret = { ...base, officialCount: 195, rarityCode: "secret-rare", goldFrom: 211 };
+    expect(resolveEffectProfile({ ...secret, localId: "205" })).toBe("rainbow");
+    expect(resolveEffectProfile({ ...secret, localId: "211" })).toBe("gold");
+    expect(resolveEffectProfile({ ...secret, localId: "211", goldFrom: null })).toBe("rainbow");
   });
 
-  it("lets Japanese R cards and unrated cards follow the holo flag", () => {
+  it("lets plain rares and unrated cards follow the holo flag", () => {
     expect(resolveEffectProfile({ ...base, rarityCode: "rare", variants: holo })).toBe("holo-classic");
     expect(resolveEffectProfile({ ...base, rarityCode: "rare", variants: plain })).toBe("none");
     expect(resolveEffectProfile({ ...base, rarityCode: null, variants: holo })).toBe("holo-classic");
     expect(resolveEffectProfile({ ...base, rarityCode: null, variants: null })).toBe("none");
   });
 
-  it("uses curated ranges for unrated secret cards", () => {
-    const card = { ...base, setId: "SV1S", officialCount: 78, rarityCode: null, variants: holo };
-    expect(resolveEffectProfile({ ...card, localId: "085" })).toBe("illustration-rare");
-    expect(resolveEffectProfile({ ...card, localId: "095" })).toBe("full-art-texture");
-    expect(resolveEffectProfile({ ...card, localId: "107" })).toBe("gold");
-    expect(resolveEffectProfile({ ...card, setId: "SV4a", officialCount: 190, localId: "250" })).toBe(
-      "shiny",
-    );
-  });
-
-  it("falls back to a textured full art for other secret cards", () => {
-    const card = { ...base, setId: "XY1", officialCount: 60, rarityCode: null, variants: holo };
+  it("treats unrated holo cards numbered past the set size as textured full arts", () => {
+    const card = { ...base, officialCount: 60, rarityCode: null, variants: holo };
     expect(resolveEffectProfile({ ...card, localId: "065" })).toBe("full-art-texture");
     expect(resolveEffectProfile({ ...card, localId: "030" })).toBe("holo-classic");
   });
 });
 
-describe("effect ranges", () => {
-  it("are ordered, non-overlapping and use known profiles", () => {
-    for (const [setId, ranges] of Object.entries(EFFECT_RANGES)) {
-      let last = 0;
-      for (const [from, to, profile] of ranges) {
-        expect(from, setId).toBeGreaterThan(last);
-        expect(to, setId).toBeGreaterThanOrEqual(from);
-        expect(isEffectProfile(profile)).toBe(true);
-        last = to;
-      }
-    }
-    expect(effectForRange("SV3", "141")).toBe("gold");
-    expect(effectForRange("SV3", "142")).toBeNull();
-    expect(effectForRange("SV3", "TG01")).toBeNull();
+describe("goldSecretStart", () => {
+  const secret = (localId: string, name: string, category: string, trainerType: string | null = null) => ({
+    name,
+    rarityCode: "secret-rare",
+    category,
+    trainerType,
+    localId,
+  });
+
+  it("starts at the first gold item, tool or energy", () => {
+    expect(
+      goldSecretStart([
+        secret("260", "Naganadel & Guzzlord GX", "pokemon"),
+        secret("255", "Lillie's Full Force", "trainer", "Supporter"),
+        secret("271", "Draw Energy", "energy"),
+        secret("265", "Great Catcher", "trainer", "Item"),
+        {
+          name: "Ultra Ball",
+          rarityCode: "ultra-rare",
+          category: "trainer",
+          trainerType: "Item",
+          localId: "190",
+        },
+      ]),
+    ).toBe(265);
+  });
+
+  it("starts at a gold reprint of a Pokémon that already had a rainbow card", () => {
+    expect(
+      goldSecretStart([
+        secret("196", "Serperior VSTAR", "pokemon"),
+        secret("202", "Lugia VSTAR", "pokemon"),
+        secret("205", "Furisode Girl", "trainer", "Supporter"),
+        secret("211", "Lugia VSTAR", "pokemon"),
+        secret("212", "Energy Switch", "trainer", "Item"),
+      ]),
+    ).toBe(211);
+  });
+
+  it("ignores alternate-art and rainbow pairs before the rainbow Supporters", () => {
+    // Evolving Skies: alternate-art and rainbow VMAX share names, Supporters follow, then gold items.
+    expect(
+      goldSecretStart([
+        secret("214", "Umbreon VMAX", "pokemon"),
+        secret("215", "Umbreon VMAX", "pokemon"),
+        secret("221", "Aroma Lady", "trainer", "Supporter"),
+        secret("229", "Boost Shake", "trainer", "Item"),
+      ]),
+    ).toBe(229);
+  });
+
+  it("is null when every secret rare is a rainbow card", () => {
+    expect(
+      goldSecretStart([
+        secret("196", "Serperior VSTAR", "pokemon"),
+        secret("205", "Furisode Girl", "trainer", "Supporter"),
+      ]),
+    ).toBeNull();
   });
 });
 

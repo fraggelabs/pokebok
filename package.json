@@ -15,7 +15,6 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
     "import:tcgdex": "node --env-file-if-exists=.env.local --import tsx scripts/import-tcgdex.ts",
-    "verify:card-names": "node --import tsx scripts/verify-card-names.ts",
     "check:search": "node --env-file-if-exists=.env.local --import tsx scripts/check-search.ts",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "backup:user-data": "node --env-file-if-exists=.env.local --import tsx scripts/backup-user-data.ts",

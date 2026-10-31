@@ -17,7 +17,19 @@ none we may reuse. We need our own tags, and tagging thousands of cards by hand 
   `npm run tags:import -- --file=… --source=ai` loads a TSV (`card_id`, `tag`, `high|medium`). High-confidence
   suggestions are approved; medium ones wait for review.
 
-## Pilot (done)
+## English pilot (2026-10-31, after the switch to English cards)
+
+- **Scope:** the 154 Illustration Rare and Special Illustration Rare cards of 30th Celebration, the Mega Evolution
+  sets 2–5 (Phantasmal Flames, Perfect Order, Chaos Rising, Pitch Black), Surging Sparks and 151
+  (`npm run tags:sheets -- --sets=…`, 13 contact sheets).
+- **Result:** 131 cards tagged, 211 card-tag pairs, in `data/tags/ai-pilot-2026-10-31-en.tsv`. All were imported
+  with `--review`, so every suggestion waits at `/admin/review` until the owner approves it; themes, tag pages
+  and tag search show nothing until then.
+- **Next batches:** the other Scarlet & Violet and Mega Evolution sets (about 450 more IR/SAR cards), same flow.
+
+## Japanese pilot (superseded)
+
+The Japanese catalog was removed (decision 012); its tags were deleted with it. For the record:
 
 - **Scope:** all 183 cards with Japanese images and an illustration rarity (IR, SAR, CHR, CSR).
 - **Method:** Claude, in the development session, looked at the 16 contact sheets and tagged what each illustration

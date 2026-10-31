@@ -24,7 +24,7 @@ export default async function ThemesPage() {
               <div className="flex gap-3">
                 {theme.cards.slice(0, 3).map((card) => (
                   <div key={card.id} className="w-1/3 transition duration-300 group-hover:-translate-y-1">
-                    <CardImage baseUrl={card.imageBaseUrl} alt="" nameJa={card.nameJa} sizes="140px" />
+                    <CardImage baseUrl={card.imageBaseUrl} alt="" name={card.nameEn} sizes="140px" />
                   </div>
                 ))}
               </div>

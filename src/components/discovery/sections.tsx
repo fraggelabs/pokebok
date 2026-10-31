@@ -86,7 +86,7 @@ export function FeaturedIllustratorSection({ illustrator }: { illustrator: Featu
         </h2>
         <p className="mt-4 leading-relaxed text-text-muted">
           {illustrator.bio ??
-            `${illustrator.name} has illustrated ${illustrator.cardCount} Japanese cards with images in our catalog${span ? `, ${span}` : ""}.`}
+            `${illustrator.name} has illustrated ${illustrator.cardCount} cards in our catalog${span ? `, ${span}` : ""}.`}
         </p>
         <Link
           href={`/illustrators/${encodeURIComponent(illustrator.slug)}`}

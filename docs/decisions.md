@@ -168,6 +168,33 @@ activity and has no automatic backups, so:
   Policy reads the controller's contact details from `NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_OPERATOR_NAME`
   and now names Vercel and Cloudflare Turnstile.
 
+## 012 — English cards instead of Japanese (2026-10-31)
+
+Supersedes the Japanese scope of 002 and 006, and the Japanese name and finish rules of 006 and 010.
+
+- **Why:** only 3 882 of 13 156 Japanese cards (29 %) had an image in TCGdex, and no Japanese set released after
+  June 2025 had any. English data is complete and current in TCGdex: 205 sets and 21 291 cards (TCG Pocket
+  excluded), 19 669 with images (92 %), up to the September 2026 releases. The gaps are mostly Trainer Kits,
+  McDonald's sets and a few subsets.
+- **Rejected sources:** the Pokémon TCG API (pokemontcg.io) is deprecated (no new keys, existing keys stop on
+  1 March 2027) and returned 502/500 errors in testing; Scrydex has no free tier.
+- **Source:** TCGdex `/v2/en`, same importer and daily sync. The series `tcgp` (Pokémon TCG Pocket, a digital
+  game) is skipped. Names, set names and series names come straight from TCGdex; the translation tables,
+  `data/*.tsv`, romaji and the Japanese columns were removed (migration `20261101100000_english_catalog`).
+- **Cards without an image are hidden** (set, Pokémon, illustrator and search pages); a set page says how many
+  are not shown. Sets with no images are not listed. The daily sync adds images as TCGdex publishes them.
+- **Holo finishes:** rarity defaults as before, extended with the English-only rarities (Holo Rare V/VMAX/VSTAR,
+  LV.X, PRIME, LEGEND, Shiny Rare V/VMAX, Full Art Trainer, Mega Attack Rare). TCGdex calls both rainbow and gold
+  cards "Secret Rare"; `goldSecretStart()` finds where a set's gold run begins (first gold item, tool or energy,
+  or a gold reprint of a Pokémon that already had a rainbow card) and everything from there is gold.
+- **Search:** same PGroonga/trigram setup; `search_text` adds the printed set code and set name with the number
+  ("MEW 199", "151 199").
+- **Data reset:** the Japanese catalog and everything keyed to its card ids (one test collection entry, 166
+  Japanese artwork tags) were deleted. Accounts, tags, themes and homepage sections stay. Artwork tagging was
+  redone for English cards (see [ai-tagging.md](ai-tagging.md)).
+- **Legal texts** were revised: minimum age 13, acceptable use, liability within mandatory law, Swedish law,
+  Resend named as email provider, Supabase's US parent and SCCs, breach handling. The footer now links both.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

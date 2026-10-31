@@ -9,29 +9,22 @@ import type { EffectProfile } from "./rarity";
  * stay static; the import can refresh it by revalidating the tag.
  */
 
-type NameSource = Database["public"]["Enums"]["name_source"];
-
 export type CardSummary = {
   id: string;
   setId: string;
   localId: string;
-  nameEn: string | null;
-  nameJa: string;
-  nameSource: NameSource;
+  nameEn: string;
   imageBaseUrl: string | null;
   effectProfile: EffectProfile;
 };
 
-const CARD_SUMMARY_SELECT =
-  "id, set_id, local_id, name_en, name_ja, name_source, effect_profile, card_images(base_url)";
+const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, effect_profile, card_images(base_url)";
 
 type CardSummaryRow = {
   id: string;
   set_id: string;
   local_id: string;
-  name_en: string | null;
-  name_ja: string;
-  name_source: NameSource;
+  name_en: string;
   effect_profile: EffectProfile;
   card_images: { base_url: string }[] | null;
 };
@@ -42,8 +35,6 @@ function toSummary(row: CardSummaryRow): CardSummary {
     setId: row.set_id,
     localId: row.local_id,
     nameEn: row.name_en,
-    nameJa: row.name_ja,
-    nameSource: row.name_source,
     imageBaseUrl: row.card_images?.[0]?.base_url ?? null,
     effectProfile: row.effect_profile,
   };
@@ -64,27 +55,23 @@ function cached(profile: "hours" | "days" = "days") {
 export type SetSummary = {
   id: string;
   nameEn: string;
-  nameJa: string;
-  nameSource: NameSource;
   releaseDate: string | null;
   cardCount: number;
   imageCount: number;
   coverBaseUrl: string | null;
 };
 
-export type SeriesWithSets = { id: string; nameEn: string; nameJa: string; sets: SetSummary[] };
+export type SeriesWithSets = { id: string; nameEn: string; sets: SetSummary[] };
 
 export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   "use cache";
   cached();
   const db = createPublicClient();
   const [series, sets, covers] = await Promise.all([
-    db.from("series").select("id, name_en, name_ja, sort_order").order("sort_order", { ascending: false }),
+    db.from("series").select("id, name_en, sort_order").order("sort_order", { ascending: false }),
     db
       .from("sets")
-      .select(
-        "id, series_id, name_en, name_ja, name_source, release_date, card_count_listed, card_count_with_image",
-      )
+      .select("id, series_id, name_en, release_date, card_count_listed, card_count_with_image")
       .order("release_date", { ascending: false, nullsFirst: false }),
     db.from("set_covers").select("set_id, base_url"),
   ]);
@@ -96,14 +83,11 @@ export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   return series.data.map((s) => ({
     id: s.id,
     nameEn: s.name_en,
-    nameJa: s.name_ja,
     sets: sets.data
       .filter((set) => set.series_id === s.id)
       .map((set) => ({
         id: set.id,
         nameEn: set.name_en,
-        nameJa: set.name_ja,
-        nameSource: set.name_source,
         releaseDate: set.release_date,
         cardCount: set.card_count_listed,
         imageCount: set.card_count_with_image,
@@ -133,7 +117,7 @@ export async function getSet(id: string): Promise<SetDetail | null> {
   const { data: set, error } = await db
     .from("sets")
     .select(
-      "id, name_en, name_ja, name_source, release_date, card_count_listed, card_count_with_image, card_count_official, series(id, name_en)",
+      "id, name_en, release_date, card_count_listed, card_count_with_image, card_count_official, series(id, name_en)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -152,8 +136,6 @@ export async function getSet(id: string): Promise<SetDetail | null> {
   return {
     id: set.id,
     nameEn: set.name_en,
-    nameJa: set.name_ja,
-    nameSource: set.name_source,
     releaseDate: set.release_date,
     cardCount: set.card_count_listed,
     imageCount: set.card_count_with_image,
@@ -170,9 +152,9 @@ export type CardDetail = CardSummary & {
   category: Database["public"]["Enums"]["card_category"];
   rarity: { code: string; nameEn: string; effectProfile: string } | null;
   illustrator: { name: string; slug: string } | null;
-  set: { id: string; nameEn: string; nameJa: string; nameSource: NameSource; releaseDate: string | null };
+  set: { id: string; nameEn: string; releaseDate: string | null; officialCount: number | null };
   series: { id: string; nameEn: string };
-  pokemon: { dexId: number; nameEn: string; nameJa: string; slug: string }[];
+  pokemon: { dexId: number; nameEn: string; slug: string }[];
   hp: number | null;
   types: string[] | null;
   regulationMark: string | null;
@@ -188,8 +170,8 @@ export async function getCard(id: string): Promise<CardDetail | null> {
       `${CARD_SUMMARY_SELECT}, category, hp, types, regulation_mark, variants,
        rarities(code, name_en, effect_profile),
        illustrators(name, slug),
-       sets(id, name_en, name_ja, name_source, release_date, series(id, name_en)),
-       card_pokemon(pokemon(dex_id, name_en, name_ja, slug))`,
+       sets(id, name_en, release_date, card_count_official, series(id, name_en)),
+       card_pokemon(pokemon(dex_id, name_en, slug))`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -215,15 +197,14 @@ export async function getCard(id: string): Promise<CardDetail | null> {
     set: {
       id: set.id,
       nameEn: set.name_en,
-      nameJa: set.name_ja,
-      nameSource: set.name_source,
       releaseDate: set.release_date,
+      officialCount: set.card_count_official,
     },
     series: { id: set.series!.id, nameEn: set.series!.name_en },
     pokemon: data.card_pokemon
       .map((cp) => cp.pokemon)
       .filter((p): p is NonNullable<typeof p> => !!p)
-      .map((p) => ({ dexId: p.dex_id, nameEn: p.name_en, nameJa: p.name_ja, slug: p.slug })),
+      .map((p) => ({ dexId: p.dex_id, nameEn: p.name_en, slug: p.slug })),
   };
 }
 
@@ -301,13 +282,14 @@ export async function getRelatedCards(card: CardDetail, limit = 12): Promise<Rel
 
 // ---------- Search ----------
 
-export async function searchCards(normalizedQuery: string, withImagesOnly: boolean): Promise<CardSummary[]> {
+/** Cards without an image are never returned (see getSet). */
+export async function searchCards(normalizedQuery: string): Promise<CardSummary[]> {
   "use cache";
   cached("hours");
   const db = createPublicClient();
   const { data, error } = await db.rpc("search_cards", {
     q: normalizedQuery,
-    with_images_only: withImagesOnly,
+    with_images_only: true,
     max_results: 120,
   });
   if (error) fail("search", error);
@@ -326,8 +308,6 @@ export async function searchCards(normalizedQuery: string, withImagesOnly: boole
     setId: c.set_id,
     localId: c.local_id,
     nameEn: c.name_en,
-    nameJa: c.name_ja,
-    nameSource: c.name_source,
     imageBaseUrl: imageByCard.get(c.id) ?? null,
     effectProfile: c.effect_profile,
   }));
@@ -384,7 +364,6 @@ export async function getIllustrator(
 export async function getPokemon(slug: string): Promise<{
   dexId: number;
   nameEn: string;
-  nameJa: string;
   cards: CardSummary[];
 } | null> {
   "use cache";
@@ -392,7 +371,7 @@ export async function getPokemon(slug: string): Promise<{
   const db = createPublicClient();
   const { data: pokemon, error } = await db
     .from("pokemon")
-    .select("dex_id, name_en, name_ja")
+    .select("dex_id, name_en")
     .eq("slug", slug)
     .maybeSingle();
   if (error) fail(`pokemon ${slug}`, error);
@@ -407,14 +386,13 @@ export async function getPokemon(slug: string): Promise<{
   return {
     dexId: pokemon.dex_id,
     nameEn: pokemon.name_en,
-    nameJa: pokemon.name_ja,
     cards: (cards as unknown as CardSummaryRow[]).map(toSummary),
   };
 }
 
 // ---------- Sitemap ----------
 
-/** Paths worth indexing: sets, cards with a Japanese image, illustrators and Pokémon with images. */
+/** Paths worth indexing: sets, cards with an image, illustrators and Pokémon with images. */
 export async function getSitemapPaths(): Promise<{
   sets: string[];
   cards: string[];

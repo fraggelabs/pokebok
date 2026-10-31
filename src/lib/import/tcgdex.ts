@@ -4,22 +4,14 @@
  * Writes are idempotent upserts on TCGdex ids.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  findSpeciesInName,
-  normalizeJa,
-  slugify,
-  sortNumber,
-  translateCardName,
-  type NameDictionary,
-  type NameSource,
-  type Species,
-} from "@/lib/catalog/names";
+import { findSpeciesInName, slugify, sortNumber, type Species } from "@/lib/catalog/names";
 import { mapRarity, type EffectProfile, type Rarity } from "@/lib/catalog/rarity";
-import { resolveEffectProfile } from "@/lib/catalog/effects";
+import { goldSecretStart, resolveEffectProfile } from "@/lib/catalog/effects";
 import { normalizeSearchText } from "@/lib/catalog/search";
-import { SERIES_NAMES } from "@/lib/catalog/series";
 
-export const TCGDEX_API = "https://api.tcgdex.net/v2/ja";
+export const TCGDEX_API = "https://api.tcgdex.net/v2/en";
+/** Pokémon TCG Pocket is a digital game; its cards cannot be collected, so its series is skipped. */
+export const EXCLUDED_SERIES = new Set(["tcgp"]);
 const POKEAPI_NAMES =
   "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const USER_AGENT = "pokebok-import (non-commercial fan site)";
@@ -33,6 +25,7 @@ export type TcgdexSet = {
   symbol?: string;
   releaseDate?: string;
   serie: { id: string; name: string };
+  abbreviation?: { official?: string };
   cardCount?: { official?: number; total?: number };
   cards: { id: string; localId: string; name: string; image?: string }[];
 };
@@ -48,6 +41,7 @@ export type TcgdexCard = {
   hp?: number;
   types?: string[];
   stage?: string;
+  trainerType?: string;
   suffix?: string;
   regulationMark?: string;
   variants?: Record<string, boolean>;
@@ -82,15 +76,22 @@ export async function mapPool<T, R>(items: T[], size: number, fn: (item: T) => P
   return results;
 }
 
-/** TCGdex lists a few sets twice (seen: BW3a, BW8a); ids are our keys, so keep the first. */
+/** All sets except excluded series. Ids are our keys, so a set listed twice is kept once. */
 export async function fetchSetList(get: FetchJson): Promise<TcgdexSetBrief[]> {
-  const raw = (await get<TcgdexSetBrief[]>(`${TCGDEX_API}/sets`)) ?? [];
-  return [...new Map(raw.map((s) => [s.id, s])).values()];
+  const [raw, excluded] = await Promise.all([
+    get<TcgdexSetBrief[]>(`${TCGDEX_API}/sets`),
+    Promise.all(
+      [...EXCLUDED_SERIES].map((id) => get<{ sets: TcgdexSetBrief[] }>(`${TCGDEX_API}/series/${id}`)),
+    ),
+  ]);
+  const skip = new Set(excluded.flatMap((serie) => serie?.sets.map((s) => s.id) ?? []));
+  return [...new Map((raw ?? []).filter((s) => !skip.has(s.id)).map((s) => [s.id, s])).values()];
 }
 
 export async function fetchSets(get: FetchJson, ids: string[]): Promise<TcgdexSet[]> {
   const sets = await mapPool(ids, 4, (id) => get<TcgdexSet>(`${TCGDEX_API}/sets/${encodeURIComponent(id)}`));
-  return sets.filter((s): s is TcgdexSet => s !== null);
+  // Also checked here, in case a set moved into an excluded series after the list was read.
+  return sets.filter((s): s is TcgdexSet => s !== null && !EXCLUDED_SERIES.has(s.serie.id));
 }
 
 export async function fetchCardDetails(
@@ -108,8 +109,6 @@ export async function fetchCardDetails(
 }
 
 // ---------- PokeAPI species names ----------
-export type SpeciesWithRoma = Species & { nameRoma: string | null };
-
 export function parseCsvLine(line: string): string[] {
   const cells: string[] = [];
   let cell = "";
@@ -132,23 +131,16 @@ export function parseCsvLine(line: string): string[] {
   return cells;
 }
 
-export async function loadSpecies(): Promise<Map<number, SpeciesWithRoma>> {
+/** English species names by Pokédex number. */
+export async function loadSpecies(): Promise<Map<number, Species>> {
   const res = await fetch(POKEAPI_NAMES, { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to download PokeAPI species names");
-  const LANG = { jaHrkt: "1", roma: "2", en: "9" };
-  const byDex = new Map<number, { en?: string; ja?: string; roma?: string }>();
+  const ENGLISH = "9";
+  const species = new Map<number, Species>();
   for (const line of (await res.text()).split(/\r?\n/).slice(1)) {
     if (!line) continue;
     const [id, lang, name] = parseCsvLine(line);
-    const entry = byDex.get(Number(id)) ?? {};
-    if (lang === LANG.en) entry.en = name;
-    if (lang === LANG.jaHrkt) entry.ja = name;
-    if (lang === LANG.roma) entry.roma = name;
-    byDex.set(Number(id), entry);
-  }
-  const species = new Map<number, SpeciesWithRoma>();
-  for (const [dexId, e] of byDex) {
-    if (e.en && e.ja) species.set(dexId, { dexId, nameEn: e.en, nameJa: e.ja, nameRoma: e.roma ?? null });
+    if (lang === ENGLISH && name) species.set(Number(id), { dexId: Number(id), nameEn: name });
   }
   return species;
 }
@@ -161,15 +153,14 @@ export type CardRow = {
   set_id: string;
   local_id: string;
   sort_number: number | null;
-  name_ja: string;
-  name_en: string | null;
-  name_source: NameSource;
+  name_en: string;
   category: "pokemon" | "trainer" | "energy";
   rarity_code: string | null;
   illustrator: string | null;
   hp: number | null;
   types: string[] | null;
   stage: string | null;
+  trainer_type: string | null;
   suffix: string | null;
   regulation_mark: string | null;
   variants: Record<string, boolean> | null;
@@ -182,13 +173,11 @@ export type CardRow = {
 };
 
 export type CatalogBatch = {
-  seriesRows: { id: string; name_ja: string; name_en: string; sort_order: number }[];
+  seriesRows: { id: string; name_en: string; sort_order: number }[];
   setRows: {
     id: string;
     series_id: string;
-    name_ja: string;
     name_en: string;
-    name_source: NameSource;
     release_date: string | null;
     card_count_official: number | null;
     card_count_total: number | null;
@@ -205,45 +194,41 @@ export type ImportReport = {
   sets: number;
   cards: number;
   cardsWithImage: number;
-  englishNames: { all: string; withImage: string };
-  missingSetNames: string[];
-  unknownSeries: string[];
   unknownRarities: Record<string, number>;
   unknownDexIds: number[];
   inferredPokedexNumbers: number;
-  untranslated: { nameJa: string; count: number; category: string; example: string; withImage: number }[];
+  effects: Record<string, number>;
 };
+
+/** Series ordered by their first release, so eras list oldest to newest. */
+function seriesOrder(sets: TcgdexSet[]): Map<string, number> {
+  const first = new Map<string, string>();
+  for (const s of sets) {
+    const date = s.releaseDate ?? "9999";
+    if (!first.has(s.serie.id) || date < first.get(s.serie.id)!) first.set(s.serie.id, date);
+  }
+  const ordered = [...first].sort((a, b) => a[1].localeCompare(b[1]));
+  return new Map(ordered.map(([id], i) => [id, (i + 1) * 10]));
+}
 
 export function transform(input: {
   sets: TcgdexSet[];
   cardDetails: { setId: string; card: TcgdexCard | null }[];
-  species: Map<number, SpeciesWithRoma>;
-  setNames: NameDictionary;
-  cardNames: NameDictionary;
+  species: Map<number, Species>;
 }): { batch: CatalogBatch; report: ImportReport } {
-  const { sets, cardDetails, species, setNames, cardNames } = input;
-  const missingSetNames: string[] = [];
-  const unknownSeries = new Set<string>();
+  const { sets, cardDetails, species } = input;
   const unknownRarities = new Map<string, number>();
-  const untranslated = new Map<
-    string,
-    { count: number; category: string; example: string; withImage: number }
-  >();
   const unknownDex = new Set<number>();
+  const effects = new Map<string, number>();
   const allSpecies = [...species.values()];
   let inferredDex = 0;
 
   const setById = new Map(sets.map((s) => [s.id, s]));
   const setRows = sets.map((s) => {
-    const name = setNames.get(normalizeJa(s.name));
-    if (!name) missingSetNames.push(`${s.id}\t${s.name}`);
-    if (!SERIES_NAMES[s.serie.id]) unknownSeries.add(s.serie.id);
     return {
       id: s.id,
       series_id: s.serie.id,
-      name_ja: s.name,
-      name_en: name?.nameEn ?? s.name,
-      name_source: name?.source ?? ("untranslated" as const),
+      name_en: s.name,
       release_date: s.releaseDate ?? null,
       card_count_official: s.cardCount?.official ?? null,
       card_count_total: s.cardCount?.total ?? null,
@@ -254,19 +239,47 @@ export function transform(input: {
     };
   });
 
+  const order = seriesOrder(sets);
   const seriesRows = [...new Map(sets.map((s) => [s.serie.id, s.serie])).values()].map((serie) => ({
     id: serie.id,
-    name_ja: serie.name,
-    name_en: SERIES_NAMES[serie.id]?.nameEn ?? serie.name,
-    sort_order: SERIES_NAMES[serie.id]?.sortOrder ?? 999,
+    name_en: serie.name,
+    sort_order: order.get(serie.id) ?? 999,
   }));
 
+  // First pass: unique cards with their rarity, so each set's gold run can be found.
   const rarities = new Map<string, Rarity>();
-  const cardRows: CardRow[] = [];
   const seenCards = new Set<string>();
+  const cards: { setId: string; card: TcgdexCard; rarity: ReturnType<typeof mapRarity> }[] = [];
   for (const { setId, card } of cardDetails) {
     if (!card || seenCards.has(card.id)) continue;
     seenCards.add(card.id);
+    const rarity = mapRarity(card.rarity);
+    if (rarity) {
+      rarities.set(rarity.code, rarity);
+      if (!rarity.known) unknownRarities.set(card.rarity!, (unknownRarities.get(card.rarity!) ?? 0) + 1);
+    }
+    cards.push({ setId, card, rarity });
+  }
+  const goldFrom = new Map<string, number | null>();
+  for (const set of sets) {
+    goldFrom.set(
+      set.id,
+      goldSecretStart(
+        cards
+          .filter((c) => c.setId === set.id)
+          .map(({ card, rarity }) => ({
+            name: card.name,
+            rarityCode: rarity?.code ?? null,
+            category: CATEGORY[card.category],
+            trainerType: card.trainerType ?? null,
+            localId: card.localId,
+          })),
+      ),
+    );
+  }
+
+  const cardRows: CardRow[] = [];
+  for (const { setId, card, rarity } of cards) {
     const set = setById.get(setId)!;
     const category = CATEGORY[card.category];
     let dexIds = (card.dexId ?? []).filter((d) => {
@@ -280,64 +293,47 @@ export function transform(input: {
     }
     dexIds = [...new Set(dexIds)];
     const cardSpecies = dexIds.map((d) => species.get(d)!);
-    const name = translateCardName({
-      nameJa: card.name,
-      category,
-      species: cardSpecies,
-      dictionary: cardNames,
-    });
-    if (name.source === "untranslated") {
-      const key = normalizeJa(card.name);
-      const entry = untranslated.get(key) ?? { count: 0, category, example: card.id, withImage: 0 };
-      entry.count++;
-      if (card.image) entry.withImage++;
-      untranslated.set(key, entry);
-    }
 
-    const rarity = mapRarity(card.rarity);
-    if (rarity) {
-      rarities.set(rarity.code, rarity);
-      if (!rarity.known) unknownRarities.set(card.rarity!, (unknownRarities.get(card.rarity!) ?? 0) + 1);
-    }
-
-    const setName = setNames.get(normalizeJa(set.name));
+    const abbreviation = set.abbreviation?.official;
     const searchTerms = [
-      name.nameEn,
       card.name,
       card.id,
       `${set.id} ${card.localId}`,
       card.localId,
       set.name,
-      setName?.nameEn,
+      `${set.name} ${card.localId}`,
+      abbreviation,
+      abbreviation && `${abbreviation} ${card.localId}`,
       card.illustrator,
-      ...cardSpecies.flatMap((s) => [s.nameEn, s.nameJa, species.get(s.dexId)?.nameRoma]),
+      ...cardSpecies.map((s) => s.nameEn),
     ];
+
+    const effect = resolveEffectProfile({
+      rarityCode: rarity?.code ?? null,
+      localId: card.localId,
+      officialCount: set.cardCount?.official ?? null,
+      variants: card.variants ?? null,
+      goldFrom: goldFrom.get(setId) ?? null,
+    });
+    effects.set(effect, (effects.get(effect) ?? 0) + 1);
 
     cardRows.push({
       id: card.id,
       set_id: setId,
       local_id: card.localId,
       sort_number: sortNumber(card.localId),
-      name_ja: card.name,
-      name_en: name.nameEn,
-      name_source: name.source,
+      name_en: card.name,
       category,
       rarity_code: rarity?.code ?? null,
       illustrator: card.illustrator?.trim() || null,
       hp: card.hp ?? null,
       types: card.types ?? null,
       stage: card.stage ?? null,
+      trainer_type: card.trainerType ?? null,
       suffix: card.suffix ?? null,
       regulation_mark: card.regulationMark ?? null,
       variants: card.variants ?? null,
-      effect_profile_auto: resolveEffectProfile({
-        rarityCode: rarity?.code ?? null,
-        setId,
-        seriesId: set.serie.id,
-        localId: card.localId,
-        officialCount: set.cardCount?.official ?? null,
-        variants: card.variants ?? null,
-      }),
+      effect_profile_auto: effect,
       has_image: !!card.image,
       search_text: [...new Set(searchTerms.filter((t): t is string => !!t).map(normalizeSearchText))].join(
         " ",
@@ -348,23 +344,14 @@ export function transform(input: {
     });
   }
 
-  const withImage = cardRows.filter((c) => c.has_image);
   const report: ImportReport = {
     sets: setRows.length,
     cards: cardRows.length,
-    cardsWithImage: withImage.length,
-    englishNames: {
-      all: `${cardRows.filter((c) => c.name_en).length}/${cardRows.length}`,
-      withImage: `${withImage.filter((c) => c.name_en).length}/${withImage.length}`,
-    },
-    missingSetNames,
-    unknownSeries: [...unknownSeries],
+    cardsWithImage: cardRows.filter((c) => c.has_image).length,
     unknownRarities: Object.fromEntries(unknownRarities),
     unknownDexIds: [...unknownDex],
     inferredPokedexNumbers: inferredDex,
-    untranslated: [...untranslated.entries()]
-      .sort((a, b) => b[1].withImage - a[1].withImage || b[1].count - a[1].count)
-      .map(([nameJa, e]) => ({ nameJa, ...e })),
+    effects: Object.fromEntries([...effects].sort((a, b) => b[1] - a[1])),
   };
 
   return { batch: { seriesRows, setRows, rarities, cardRows }, report };
@@ -416,11 +403,7 @@ async function selectAll<T>(db: AnyClient, table: string, columns: string): Prom
 }
 
 /** Writes a batch with the secret-key client (bypasses RLS; never use from request handlers' user input). */
-export async function writeCatalog(
-  db: AnyClient,
-  batch: CatalogBatch,
-  species: Map<number, SpeciesWithRoma>,
-) {
+export async function writeCatalog(db: AnyClient, batch: CatalogBatch, species: Map<number, Species>) {
   const now = new Date().toISOString();
   await upsert(
     db,
@@ -452,13 +435,7 @@ export async function writeCatalog(
     "pokemon",
     [...usedDex].map((d) => {
       const s = species.get(d)!;
-      return {
-        dex_id: d,
-        name_en: s.nameEn,
-        name_ja: s.nameJa,
-        name_ja_roma: s.nameRoma,
-        slug: slugify(s.nameEn),
-      };
+      return { dex_id: d, name_en: s.nameEn, slug: slugify(s.nameEn) };
     }),
     "dex_id",
   );

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CardImage } from "@/components/cards/card-image";
 import { requireAdmin } from "@/lib/admin/auth";
-import { cardDisplayName } from "@/lib/catalog/display";
 import { approveAllPending, reviewCardTag } from "../actions";
 import { AdminSkeleton, SubmitButton } from "../ui";
 
@@ -20,7 +19,7 @@ type PendingRow = {
   source: string;
   confidence: number | null;
   tags: { name_en: string };
-  cards: { id: string; name_en: string | null; name_ja: string; card_images: { base_url: string }[] };
+  cards: { id: string; name_en: string; card_images: { base_url: string }[] };
 };
 
 async function ReviewQueue() {
@@ -28,7 +27,7 @@ async function ReviewQueue() {
   const { data, error } = await db
     .from("card_tags")
     .select(
-      "card_id, tag_id, source, confidence, tags!inner(name_en), cards!inner(id, name_en, name_ja, card_images(base_url))",
+      "card_id, tag_id, source, confidence, tags!inner(name_en), cards!inner(id, name_en, card_images(base_url))",
     )
     .eq("status", "pending")
     .order("created_at")
@@ -59,14 +58,14 @@ async function ReviewQueue() {
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((rows) => {
               const card = rows[0].cards;
-              const name = cardDisplayName({ nameEn: card.name_en, nameJa: card.name_ja });
+              const name = card.name_en;
               return (
                 <li key={card.id} className="flex gap-4 rounded-xl border border-border bg-surface p-4">
                   <Link href={`/cards/${card.id}`} className="w-28 shrink-0">
                     <CardImage
                       baseUrl={card.card_images[0]?.base_url ?? null}
                       alt={name}
-                      nameJa={card.name_ja}
+                      name={name}
                       sizes="112px"
                     />
                   </Link>

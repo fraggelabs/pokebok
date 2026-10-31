@@ -2,8 +2,9 @@
  * Builds numbered contact sheets (12 cards per image) of artwork cards for visual tagging,
  * so a reviewer (human or AI) can tag many illustrations at a glance.
  *
- *   npm run tags:sheets                    illustration rarities (IR, SAR, CHR, CSR)
+ *   npm run tags:sheets                    illustration rarities (IR, SAR)
  *   npm run tags:sheets -- --rarity=ultra-rare,double-rare
+ *   npm run tags:sheets -- --sets=sv08,sv03.5   only these sets
  *
  * Output: .cache/sheets/sheet-NN.png and .cache/sheets/index.json (sheet → numbered card ids).
  */
@@ -22,8 +23,12 @@ const LABEL = 28;
 const args = process.argv.slice(2);
 const rarities = (
   args.find((a) => a.startsWith("--rarity="))?.slice("--rarity=".length) ??
-  "illustration-rare,special-illustration-rare,character-rare,character-super-rare"
+  "illustration-rare,special-illustration-rare"
 ).split(",");
+const sets = args
+  .find((a) => a.startsWith("--sets="))
+  ?.slice("--sets=".length)
+  .split(",");
 
 const OUT = path.join(process.cwd(), ".cache", "sheets");
 const IMAGES = path.join(process.cwd(), ".cache", "images");
@@ -52,12 +57,14 @@ async function main() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
   );
-  const { data, error } = await db
+  let query = db
     .from("cards")
     .select("id, name_en, card_images!inner(base_url)")
     .in("rarity_code", rarities)
     .order("set_id")
     .order("sort_number");
+  if (sets) query = query.in("set_id", sets);
+  const { data, error } = await query;
   if (error) throw error;
   const cards = data.map((c) => ({ id: c.id, name: c.name_en, baseUrl: c.card_images[0].base_url }));
   console.log(`${cards.length} cards`);
