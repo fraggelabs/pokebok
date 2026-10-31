@@ -11,7 +11,7 @@ const PAGES = [
   "/sets/sv03.5",
   "/cards/sv03.5-199",
   "/cards/sv03.5-001",
-  "/explore?q=pikachu",
+  "/?q=pikachu",
   "/illustrators",
   "/illustrators/miki-kudo",
   "/pokemon/pikachu",

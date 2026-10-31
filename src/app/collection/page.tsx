@@ -252,7 +252,7 @@ function EmptyState({ view }: { view: CollectionView }) {
           : "Open any card you don't own yet and choose “Add to wishlist”."}
       </p>
       <Link
-        href="/explore"
+        href="/#search"
         className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90"
       >
         Explore cards

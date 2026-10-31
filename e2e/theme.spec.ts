@@ -56,7 +56,7 @@ test.describe("theme", () => {
 test("main navigation reaches every section", async ({ page, isMobile }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-  for (const label of ["Explore", "Sets", "Illustrators"]) {
+  for (const label of ["Sets", "Themes", "Illustrators"]) {
     await nav.getByRole("link", { name: label }).click();
     // Wait for the new page itself: under parallel load a heavy page (Illustrators) can take a
     // while, and the previous page's heading would otherwise still satisfy the check.

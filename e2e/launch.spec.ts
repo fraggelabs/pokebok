@@ -13,11 +13,14 @@ test("pages send security headers", async ({ request }) => {
 });
 
 test("the content security policy blocks nothing on the main pages", async ({ page }) => {
+  // Five image-heavy pages, each waited on until the network is idle; the image CDN is slow under
+  // the parallel test load, which is not what this test is about.
+  test.setTimeout(90_000);
   const violations: string[] = [];
   page.on("console", (message) => {
     if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
   });
-  for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/explore?q=eevee"]) {
+  for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/?q=eevee"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }

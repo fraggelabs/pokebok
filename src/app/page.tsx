@@ -1,5 +1,4 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { CardRow } from "@/components/cards/card-tile";
 import { SetRow } from "@/components/cards/set-tile";
 import { Recommendations } from "@/components/discovery/recommendations";
@@ -9,6 +8,7 @@ import {
   WeeklyThemeSection,
 } from "@/components/discovery/sections";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
+import { SearchForm, SearchFormWithQuery, SearchResults } from "@/components/search/card-search";
 import { getLatestCards, getLatestSets } from "@/lib/catalog/queries";
 import {
   getFeaturedIllustrator,
@@ -21,30 +21,23 @@ import {
  * The homepage is a list of sections managed in the database (homepage_sections): admins can
  * add, remove, reorder and configure them without code changes.
  */
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sections = await getHomepageSections();
   const rendered = await Promise.all(sections.map(renderSection));
 
   return (
     <PageContainer>
       <PageIntro eyebrow="Pokémon cards" title="A gallery for the cards you love.">
-        Explore every set, discover illustrators and build your own collection — with the artwork front and
-        center.
+        Search every card, explore the sets, discover illustrators and build your own collection — with the
+        artwork front and center.
       </PageIntro>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/explore"
-          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
-        >
-          Explore cards
-        </Link>
-        <Link
-          href="/sets"
-          className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium transition-colors hover:bg-surface-sunken"
-        >
-          Browse sets
-        </Link>
-      </div>
+      {/* Only the search depends on the URL; the sections below stay in the prerendered page. */}
+      <Suspense fallback={<SearchForm />}>
+        <SearchFormWithQuery searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <SearchResults searchParams={searchParams} />
+      </Suspense>
 
       <div className="mt-20 space-y-24">
         {rendered.map((node, i) => node && <div key={sections[i].id}>{node}</div>)}
@@ -77,7 +70,7 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
       const limit = typeof section.config.limit === "number" ? section.config.limit : 16;
       return (
         <section aria-labelledby="latest-cards">
-          <SectionHeader id="latest-cards" eyebrow="Just released" title="Latest cards" href="/explore" />
+          <SectionHeader id="latest-cards" eyebrow="Just released" title="Latest cards" />
           <CardRow cards={await getLatestCards(limit)} />
         </section>
       );

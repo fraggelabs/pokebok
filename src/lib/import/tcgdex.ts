@@ -109,9 +109,32 @@ export async function fetchCardDetails(
 }
 
 /** True when TCGdex really serves the gallery image (a HEAD request; 404 means missing). */
-export async function imageExists(baseUrl: string): Promise<boolean> {
+export function imageExists(baseUrl: string): Promise<boolean> {
+  return urlExists(`${baseUrl}/low.webp`);
+}
+
+/**
+ * Set logos TCGdex lists but does not serve (seen: Furious Fists, Undaunted); those sets are
+ * stored without a logo and show their name instead.
+ */
+export async function findMissingLogos(
+  sets: TcgdexSet[],
+  exists: (url: string) => Promise<boolean> = urlExists,
+): Promise<Set<string>> {
+  const missing = new Set<string>();
+  await mapPool(
+    sets.filter((s) => s.logo),
+    8,
+    async (set) => {
+      if (!(await exists(`${set.logo}.webp`))) missing.add(set.id);
+    },
+  );
+  return missing;
+}
+
+async function urlExists(url: string): Promise<boolean> {
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(`${baseUrl}/low.webp`, {
+    const res = await fetch(url, {
       method: "HEAD",
       headers: { "User-Agent": USER_AGENT },
       cache: "no-store",
@@ -120,7 +143,7 @@ export async function imageExists(baseUrl: string): Promise<boolean> {
     if (res.status === 404) return false;
     await new Promise((r) => setTimeout(r, 1000 * attempt));
   }
-  throw new Error(`Could not check image ${baseUrl}`);
+  throw new Error(`Could not check ${url}`);
 }
 
 /**
@@ -250,8 +273,16 @@ export function transform(input: {
   species: Map<number, Species>;
   /** From findMissingImages(); these cards are stored without an image. */
   missingImages?: Set<string>;
+  /** From findMissingLogos(); these sets are stored without a logo. */
+  missingLogos?: Set<string>;
 }): { batch: CatalogBatch; report: ImportReport } {
-  const { sets, cardDetails, species, missingImages = new Set<string>() } = input;
+  const {
+    sets,
+    cardDetails,
+    species,
+    missingImages = new Set<string>(),
+    missingLogos = new Set<string>(),
+  } = input;
   const unknownRarities = new Map<string, number>();
   const unknownDex = new Set<number>();
   const effects = new Map<string, number>();
@@ -271,7 +302,7 @@ export function transform(input: {
       // As TCGdex lists it (missing files included): the daily sync compares this number with
       // TCGdex to spot newly added images.
       card_count_with_image: s.cards.filter((c) => c.image).length,
-      logo_url: s.logo ?? null,
+      logo_url: s.logo && !missingLogos.has(s.id) ? s.logo : null,
       symbol_url: s.symbol ?? null,
     };
   });
