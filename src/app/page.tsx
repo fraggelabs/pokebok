@@ -67,11 +67,11 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
       );
     }
     case "latest_cards": {
-      const limit = typeof section.config.limit === "number" ? section.config.limit : 16;
+      const limit = typeof section.config.limit === "number" ? section.config.limit : 24;
       return (
         <section aria-labelledby="latest-cards">
           <SectionHeader id="latest-cards" eyebrow="Just released" title="Latest cards" />
-          <CardRow cards={await getLatestCards(limit)} />
+          <CardRow cards={await getLatestCards(limit)} label="Latest cards" />
         </section>
       );
     }

@@ -266,7 +266,7 @@ export async function getLatestCards(limit = 48): Promise<CardSummary[]> {
 
 export type RelatedCards = { samePokemon: CardSummary[]; sameIllustrator: CardSummary[] };
 
-export async function getRelatedCards(card: CardDetail, limit = 12): Promise<RelatedCards> {
+export async function getRelatedCards(card: CardDetail, limit = 24): Promise<RelatedCards> {
   "use cache";
   cached();
   const db = createPublicClient();

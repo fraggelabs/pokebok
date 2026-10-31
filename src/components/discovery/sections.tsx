@@ -2,6 +2,7 @@ import { cardCount } from "@/lib/catalog/display";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CardTile } from "@/components/cards/card-tile";
+import { ScrollRow } from "@/components/ui/scroll-row";
 import type { CardSummary } from "@/lib/catalog/queries";
 import type { FeaturedIllustrator, ThemeWithCards } from "@/lib/discovery/queries";
 
@@ -41,16 +42,16 @@ export function SectionHeader({
 /** A horizontally scrolling, snap-aligned row of larger cards for featured content. */
 export function FeatureCarousel({ cards, label }: { cards: CardSummary[]; label: string }) {
   return (
-    <ul
-      aria-label={label}
-      className="-mx-4 -mt-3 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-4 pb-6 sm:-mx-6 sm:scroll-px-6 sm:gap-7 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
+    <ScrollRow
+      label={label}
+      className="-mx-4 -mt-3 snap-x snap-mandatory scroll-px-4 gap-5 px-4 pt-4 pb-6 sm:-mx-6 sm:scroll-px-6 sm:gap-7 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
     >
       {cards.map((card, i) => (
         <li key={card.id} className="w-44 shrink-0 snap-start sm:w-56">
           <CardTile card={card} sizes="224px" priority={i < 4} />
         </li>
       ))}
-    </ul>
+    </ScrollRow>
   );
 }
 
@@ -65,7 +66,7 @@ export function WeeklyThemeSection({ theme }: { theme: ThemeWithCards }) {
       >
         {theme.description}
       </SectionHeader>
-      <FeatureCarousel cards={theme.cards.slice(0, 16)} label={`${theme.title} cards`} />
+      <FeatureCarousel cards={theme.cards.slice(0, 20)} label={`${theme.title} cards`} />
     </section>
   );
 }
