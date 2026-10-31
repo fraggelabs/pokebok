@@ -108,6 +108,37 @@ export async function fetchCardDetails(
   });
 }
 
+/** True when TCGdex really serves the gallery image (a HEAD request; 404 means missing). */
+export async function imageExists(baseUrl: string): Promise<boolean> {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const res = await fetch(`${baseUrl}/low.webp`, {
+      method: "HEAD",
+      headers: { "User-Agent": USER_AGENT },
+      cache: "no-store",
+    });
+    if (res.ok) return true;
+    if (res.status === 404) return false;
+    await new Promise((r) => setTimeout(r, 1000 * attempt));
+  }
+  throw new Error(`Could not check image ${baseUrl}`);
+}
+
+/**
+ * Card ids whose image TCGdex lists but does not serve (seen: the 30th Celebration Mew cards
+ * R, G and B). Such cards are stored without an image, so they are hidden instead of broken.
+ */
+export async function findMissingImages(
+  cardDetails: { card: TcgdexCard | null }[],
+  exists: (baseUrl: string) => Promise<boolean> = imageExists,
+): Promise<Set<string>> {
+  const withImage = cardDetails.flatMap(({ card }) => (card?.image ? [card] : []));
+  const missing = new Set<string>();
+  await mapPool(withImage, 8, async (card) => {
+    if (!(await exists(card.image!))) missing.add(card.id);
+  });
+  return missing;
+}
+
 // ---------- PokeAPI species names ----------
 export function parseCsvLine(line: string): string[] {
   const cells: string[] = [];
@@ -194,6 +225,8 @@ export type ImportReport = {
   sets: number;
   cards: number;
   cardsWithImage: number;
+  /** Listed by TCGdex but not served; stored without an image. */
+  missingImages: string[];
   unknownRarities: Record<string, number>;
   unknownDexIds: number[];
   inferredPokedexNumbers: number;
@@ -215,8 +248,10 @@ export function transform(input: {
   sets: TcgdexSet[];
   cardDetails: { setId: string; card: TcgdexCard | null }[];
   species: Map<number, Species>;
+  /** From findMissingImages(); these cards are stored without an image. */
+  missingImages?: Set<string>;
 }): { batch: CatalogBatch; report: ImportReport } {
-  const { sets, cardDetails, species } = input;
+  const { sets, cardDetails, species, missingImages = new Set<string>() } = input;
   const unknownRarities = new Map<string, number>();
   const unknownDex = new Set<number>();
   const effects = new Map<string, number>();
@@ -233,6 +268,8 @@ export function transform(input: {
       card_count_official: s.cardCount?.official ?? null,
       card_count_total: s.cardCount?.total ?? null,
       card_count_listed: s.cards.length,
+      // As TCGdex lists it (missing files included): the daily sync compares this number with
+      // TCGdex to spot newly added images.
       card_count_with_image: s.cards.filter((c) => c.image).length,
       logo_url: s.logo ?? null,
       symbol_url: s.symbol ?? null,
@@ -308,6 +345,7 @@ export function transform(input: {
       ...cardSpecies.map((s) => s.nameEn),
     ];
 
+    const image = card.image && !missingImages.has(card.id) ? card.image : null;
     const effect = resolveEffectProfile({
       rarityCode: rarity?.code ?? null,
       localId: card.localId,
@@ -334,13 +372,13 @@ export function transform(input: {
       regulation_mark: card.regulationMark ?? null,
       variants: card.variants ?? null,
       effect_profile_auto: effect,
-      has_image: !!card.image,
+      has_image: !!image,
       search_text: [...new Set(searchTerms.filter((t): t is string => !!t).map(normalizeSearchText))].join(
         " ",
       ),
       source_updated_at: card.updated ?? null,
       dex_ids: dexIds,
-      image_base_url: card.image ?? null,
+      image_base_url: image,
     });
   }
 
@@ -348,6 +386,7 @@ export function transform(input: {
     sets: setRows.length,
     cards: cardRows.length,
     cardsWithImage: cardRows.filter((c) => c.has_image).length,
+    missingImages: [...missingImages],
     unknownRarities: Object.fromEntries(unknownRarities),
     unknownDexIds: [...unknownDex],
     inferredPokedexNumbers: inferredDex,
