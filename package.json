@@ -18,7 +18,10 @@
     "verify:card-names": "node --import tsx scripts/verify-card-names.ts",
     "check:search": "node --env-file-if-exists=.env.local --import tsx scripts/check-search.ts",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "backup:user-data": "node --env-file-if-exists=.env.local --import tsx scripts/backup-user-data.ts"
+    "backup:user-data": "node --env-file-if-exists=.env.local --import tsx scripts/backup-user-data.ts",
+    "tags:sheets": "node --env-file-if-exists=.env.local --import tsx scripts/tagging/contact-sheets.ts",
+    "tags:import": "node --env-file-if-exists=.env.local --import tsx scripts/tagging/import-tags.ts",
+    "set-admin": "node --env-file-if-exists=.env.local --import tsx scripts/set-admin.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -40,6 +43,7 @@
     "jsdom": "^30.1.3",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",

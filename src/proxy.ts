@@ -9,5 +9,5 @@ export async function proxy(request: NextRequest) {
 // and skip the auth round trip. Server Functions on other routes must verify
 // the user themselves (they do anyway: see lib/supabase/server.ts).
 export const config = {
-  matcher: ["/account/:path*", "/collection/:path*", "/auth/:path*"],
+  matcher: ["/account/:path*", "/collection/:path*", "/auth/:path*", "/admin/:path*"],
 };

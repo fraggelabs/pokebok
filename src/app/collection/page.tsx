@@ -1,3 +1,4 @@
+import { cardCount } from "@/lib/catalog/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -76,7 +77,7 @@ async function Collection({ searchParams }: { searchParams: SearchParams }) {
                       >
                         {favorite.name}
                       </Link>{" "}
-                      <span className="text-text-subtle">· {favorite.count} cards</span>
+                      <span className="text-text-subtle">· {cardCount(favorite.count)}</span>
                     </dd>
                   </div>
                 )}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CardImage } from "@/components/cards/card-image";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
-import { formatReleaseDate } from "@/lib/catalog/display";
+import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
 import { getSeriesWithSets, type SetSummary } from "@/lib/catalog/queries";
 
 export const metadata: Metadata = { title: "Sets" };
@@ -83,7 +83,7 @@ function SetTile({ set }: { set: SetSummary }) {
         <p className="text-sm leading-snug font-medium group-hover:text-accent">{set.nameEn}</p>
         <p className="mt-0.5 text-xs text-text-subtle">
           <span className="font-mono">{set.id}</span> · {formatReleaseDate(set.releaseDate, "year")} ·{" "}
-          {set.cardCount} cards
+          {cardCount(set.cardCount)}
         </p>
       </div>
     </Link>

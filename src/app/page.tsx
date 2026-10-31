@@ -1,17 +1,35 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CardRow } from "@/components/cards/card-tile";
+import { Recommendations } from "@/components/discovery/recommendations";
+import {
+  FeaturedIllustratorSection,
+  SectionHeader,
+  WeeklyThemeSection,
+} from "@/components/discovery/sections";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
 import { getLatestCards } from "@/lib/catalog/queries";
+import {
+  getFeaturedIllustrator,
+  getHomepageSections,
+  getWeeklyTheme,
+  type HomepageSection,
+} from "@/lib/discovery/queries";
 
+/**
+ * The homepage is a list of sections managed in the database (homepage_sections): admins can
+ * add, remove, reorder and configure them without code changes.
+ */
 export default async function HomePage() {
-  const latest = await getLatestCards(16);
+  const sections = await getHomepageSections();
+  const rendered = await Promise.all(sections.map(renderSection));
+
   return (
     <PageContainer>
       <PageIntro eyebrow="Japanese Pokémon cards" title="A gallery for the cards you love.">
         Explore Japanese sets, discover illustrators and build your own collection — with the artwork front
         and center.
       </PageIntro>
-
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
           href="/explore"
@@ -27,20 +45,41 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      <section aria-labelledby="latest-releases" className="mt-20">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs tracking-[0.2em] text-text-subtle uppercase">New in Japan</p>
-            <h2 id="latest-releases" className="mt-2 text-2xl font-semibold tracking-tight">
-              Latest releases
-            </h2>
-          </div>
-          <Link href="/explore" className="shrink-0 text-sm text-text-muted hover:text-text">
-            View all
-          </Link>
-        </div>
-        <CardRow cards={latest} />
-      </section>
+      <div className="mt-20 space-y-24">
+        {rendered.map((node, i) => node && <div key={sections[i].id}>{node}</div>)}
+      </div>
     </PageContainer>
   );
+}
+
+async function renderSection(section: HomepageSection): Promise<ReactNode> {
+  switch (section.kind) {
+    case "weekly_theme": {
+      const theme = await getWeeklyTheme();
+      return theme ? <WeeklyThemeSection theme={theme} /> : null;
+    }
+    case "featured_illustrator": {
+      const minCards = typeof section.config.minCards === "number" ? section.config.minCards : 8;
+      const illustrator = await getFeaturedIllustrator(minCards);
+      return illustrator ? <FeaturedIllustratorSection illustrator={illustrator} /> : null;
+    }
+    case "latest_releases": {
+      const limit = typeof section.config.limit === "number" ? section.config.limit : 16;
+      return (
+        <section aria-labelledby="latest-releases">
+          <SectionHeader
+            id="latest-releases"
+            eyebrow="New in Japan"
+            title="Latest releases"
+            href="/explore"
+          />
+          <CardRow cards={await getLatestCards(limit)} />
+        </section>
+      );
+    }
+    case "recommendations":
+      return <Recommendations />;
+    default:
+      return null;
+  }
 }

@@ -38,22 +38,24 @@ export function MobileNavBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-header pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
-        {mainNav.map((item) => {
-          const active = isActivePath(pathname, item.href);
-          const Icon = item.icon;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center gap-1 py-2.5 text-[0.6875rem] text-text-subtle transition-colors aria-[current=page]:text-text"
-              >
-                <Icon className="size-[1.375rem]" />
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
+        {mainNav
+          .filter((item) => item.inMobileBar)
+          .map((item) => {
+            const active = isActivePath(pathname, item.href);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className="flex flex-col items-center gap-1 py-2.5 text-[0.6875rem] text-text-subtle transition-colors aria-[current=page]:text-text"
+                >
+                  <Icon className="size-[1.375rem]" />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
       </ul>
     </nav>
   );

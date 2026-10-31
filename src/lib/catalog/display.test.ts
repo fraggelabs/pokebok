@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "./display";
+import { cardCount, cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "./display";
 import { cardImageSrcSet, cardImageUrl } from "./images";
 
 describe("card display", () => {
@@ -7,6 +7,12 @@ describe("card display", () => {
     expect(cardDisplayName({ nameEn: "Charizard ex", nameJa: "リザードンex" })).toBe("Charizard ex");
     expect(cardDisplayName({ nameEn: null, nameJa: "ナンジャモ" })).toBe("ナンジャモ");
     expect(isUntranslated({ nameEn: null })).toBe(true);
+  });
+
+  it("pluralizes card counts", () => {
+    expect(cardCount(1)).toBe("1 card");
+    expect(cardCount(12)).toBe("12 cards");
+    expect(cardCount(1, "Japanese")).toBe("1 Japanese card");
   });
 
   it("formats the printed card number", () => {
