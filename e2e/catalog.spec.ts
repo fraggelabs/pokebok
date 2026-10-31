@@ -66,6 +66,27 @@ test("old Explore links land on the homepage search", async ({ page }) => {
   await expect(results.getByRole("link", { name: /Pikachu/ }).first()).toBeVisible();
 });
 
+test("the illustrator list filters as you type", async ({ page }) => {
+  await page.goto("/illustrators");
+  const links = page.locator('main a[href^="/illustrators/"]');
+  const all = await links.count();
+  expect(all).toBeGreaterThan(100);
+
+  const filter = page.getByRole("searchbox", { name: "Filter illustrators" });
+  await filter.fill("miki");
+  await expect(page.getByRole("link", { name: /miki kudo/i })).toBeVisible();
+  await expect.poll(() => links.count()).toBeLessThan(10);
+  await expect(page.getByText(/of \d+ illustrators/)).toBeVisible();
+
+  await filter.fill("KUDO MIKI"); // any order, any case
+  await expect(page.getByRole("link", { name: /miki kudo/i })).toBeVisible();
+
+  await filter.fill("zzzz");
+  await expect(page.getByText(/No illustrator matches/)).toBeVisible();
+  await filter.fill("");
+  await expect.poll(() => links.count()).toBe(all);
+});
+
 test("set tiles show the set logo", async ({ page }) => {
   await page.goto("/sets");
   await expect(page.locator('a[href="/sets/sv03.5"] img')).toHaveAttribute(
