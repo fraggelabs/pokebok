@@ -16,7 +16,7 @@ export function SiteHeader() {
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG; nothing to optimize */}
           <img src="/brand/pokebok-mark.svg" alt="" width={36} height={36} className="size-9" />
           <span className="flex items-baseline gap-2">
-            <span className="text-lg font-semibold tracking-tight">
+            <span className="text-[1.75rem] leading-none font-semibold tracking-tight">
               Poke<span className="text-brand-red">Bok</span>
             </span>
             <span className="hidden text-xs tracking-[0.2em] text-text-subtle uppercase lg:inline">
