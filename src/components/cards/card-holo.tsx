@@ -3,6 +3,7 @@
 import "./holo.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EffectProfile } from "@/lib/catalog/rarity";
+import { cardFrame } from "@/lib/holo/frame";
 import {
   REST,
   STILL_POINT,
@@ -16,6 +17,8 @@ import {
 
 type Props = {
   profile: EffectProfile;
+  /** Positions the artwork window for classic and reverse holo (layouts differ by era). */
+  setId: string;
   children: ReactNode;
   /**
    * detail: always on, plays a short sweep on open, follows touch drags.
@@ -29,7 +32,7 @@ type Props = {
  * CSS custom properties (see holo.css). Animation runs on requestAnimationFrame only while the
  * spring is moving. Reduced-motion users get a still sheen without tilt.
  */
-export function CardHolo({ profile, children, mode = "detail" }: Props) {
+export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const spring = useRef<SpringState>({ value: { ...REST }, velocity: { x: 0, y: 0, o: 0 } });
   const target = useRef<HoloPoint>({ ...REST });
@@ -118,6 +121,7 @@ export function CardHolo({ profile, children, mode = "detail" }: Props) {
       ref={root}
       className="holo"
       data-profile={profile}
+      data-frame={cardFrame(setId)}
       data-mode={mode}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}

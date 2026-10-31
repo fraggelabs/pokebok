@@ -43,11 +43,49 @@
     rgb(255 255 255 / 0.32) 2px 2.6px,
     transparent 2.6px 4px
   );
-  /* The artwork window of a standard S / SV era card. */
-  --art-size: 84% 37%;
-  --art-pos: 50% 16.7%;
+  /* The artwork window (data-frame, by era). Measured as left/top/width/height in % of the card;
+     mask-position percentages mean left / (100 - width), top / (100 - height).
+     Default: Sword & Shield, Scarlet & Violet, Mega Evolution (7.5 / 9 / 85 / 38.5). */
+  --art-size: 85% 38.5%;
+  --art-pos: 50% 14.6%;
 
   perspective: 900px;
+}
+
+/* Base Set to Neo, Legendary Collection (10 / 11.5 / 81.3 / 40). */
+.holo[data-frame="wotc"] {
+  --art-size: 81.3% 40%;
+  --art-pos: 53.5% 19.2%;
+}
+/* e-Card (9.7 / 13.6 / 86.6 / 32.2). */
+.holo[data-frame="ecard"] {
+  --art-size: 86.6% 32.2%;
+  --art-pos: 72.4% 20.1%;
+}
+/* EX and POP (2.5 / 9.7 / 91.2 / 37). */
+.holo[data-frame="ex"] {
+  --art-size: 91.2% 37%;
+  --art-pos: 28.4% 15.4%;
+}
+/* Diamond & Pearl, Platinum (6.7 / 8.7 / 86.6 / 41.6). */
+.holo[data-frame="dp"] {
+  --art-size: 86.6% 41.6%;
+  --art-pos: 50% 14.9%;
+}
+/* HeartGold & SoulSilver, Call of Legends (5 / 10.3 / 91.3 / 42.4). */
+.holo[data-frame="hgss"] {
+  --art-size: 91.3% 42.4%;
+  --art-pos: 57.5% 17.9%;
+}
+/* Black & White, XY (8.3 / 10.7 / 83.4 / 38.8). */
+.holo[data-frame="bw"] {
+  --art-size: 83.4% 38.8%;
+  --art-pos: 50% 17.5%;
+}
+/* Sun & Moon (5.8 / 10.7 / 88.4 / 36.6). */
+.holo[data-frame="sm"] {
+  --art-size: 88.4% 36.6%;
+  --art-pos: 50% 16.9%;
 }
 
 /* The detail card follows a horizontal drag, so only vertical page scrolling stays with the browser.
