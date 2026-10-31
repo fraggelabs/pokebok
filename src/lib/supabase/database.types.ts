@@ -113,6 +113,40 @@ export type Database = {
           },
         ];
       };
+      collection_items: {
+        Row: { added_at: string; card_id: string; user_id: string };
+        Insert: { added_at?: string; card_id: string; user_id?: string };
+        Update: { added_at?: string; card_id?: string; user_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "collection_items_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      wishlist_items: {
+        Row: { added_at: string; card_id: string; user_id: string };
+        Insert: { added_at?: string; card_id: string; user_id?: string };
+        Update: { added_at?: string; card_id?: string; user_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_items_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: { created_at: string; display_name: string | null; updated_at: string; user_id: string };
+        Insert: { created_at?: string; display_name?: string | null; updated_at?: string; user_id: string };
+        Update: { created_at?: string; display_name?: string | null; updated_at?: string; user_id?: string };
+        Relationships: [];
+      };
       illustrators: {
         Row: { bio_en: string | null; id: number; name: string; slug: string };
         Insert: { bio_en?: string | null; name: string; slug: string };
@@ -199,6 +233,10 @@ export type Database = {
       };
     };
     Views: {
+      my_set_progress: {
+        Row: { owned: number | null; set_id: string | null };
+        Relationships: [];
+      };
       illustrator_stats: {
         Row: {
           card_count: number | null;

@@ -59,6 +59,26 @@ Decided after the [data source spike](spikes/2026-10-31-data-sources.md): TCGdex
 - **Known for Phase 6:** TCGdex rarity names do not map 1:1 to Japanese finishes (e.g. the gold UR Arceus VSTAR
   S12a 262 is "Secret Rare"), so effect profiles need per-series rules and overrides.
 
+## 007 — Phase 4: accounts, collection and wishlist (2026-10-31)
+
+- **Auth:** Supabase Auth, email + password (min. 10 characters) with email confirmation. Forms are Server Functions
+  (work without JavaScript). Links in auth emails land on `/auth/callback` (PKCE `code` or `token_hash`). Sign-in errors
+  never reveal whether an email has an account. `next` redirects only accept local paths (`safeNextPath`).
+- **Private data:** `profiles`, `collection_items`, `wishlist_items`, all with RLS scoped to `auth.uid()`.
+  `user_id` defaults to `auth.uid()` and clients may only write `card_id` (column grants), so a client cannot
+  write rows for anyone else. Anonymous visitors have no access. Collecting a card removes it from the wishlist
+  (trigger). Deleting the auth user cascades to all of the user's rows.
+- **Where it runs:** card and set pages stay static; the collection buttons and set progress read the user's
+  state in the browser through RLS. `/collection` and `/account` render per request.
+- **GDPR:** JSON export at `/account/export`; account deletion (typed confirmation) uses the secret key server-side
+  only after verifying the session. Privacy Policy and Terms are drafts that need legal review before launch.
+- **Tests:** `npm run test:integration` checks data isolation with two throwaway users against the real database;
+  Playwright covers sign-in, collection, wishlist, filters, export, sign-out and deletion with throwaway users.
+- `createClient()` (server) calls `connection()` first, because the auth client reads the clock and Next.js must not
+  prerender it.
+- **Not done yet:** Google sign-in (needs Google Cloud OAuth credentials), CAPTCHA (needs a provider key), and a custom
+  SMTP provider for production email. The full email-confirmation round trip has not been tested with a real inbox.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

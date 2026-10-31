@@ -1,6 +1,8 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
+import type { Database } from "./database.types";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
 /**
@@ -12,9 +14,12 @@ import { supabasePublishableKey, supabaseUrl } from "./env";
  * Function; never trust a user id sent by the client.
  */
 export async function createClient() {
+  // The auth client reads the clock (token expiry); mark this as request-time work so
+  // Next.js never tries to prerender it.
+  await connection();
   const cookieStore = await cookies();
 
-  return createServerClient(supabaseUrl(), supabasePublishableKey(), {
+  return createServerClient<Database>(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
       getAll() {
         return cookieStore.getAll();
