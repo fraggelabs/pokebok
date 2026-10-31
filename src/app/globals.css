@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* `dark:` follows the resolved theme attribute, not just the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens. Components use only these semantic tokens (via the Tailwind
+ * names in @theme below), never raw colors, so both themes stay in sync.
+ * Card images are never filtered or recolored by any theme.
+ */
+:root,
+[data-theme="light"] {
+  --bg: #f4f2ee;
+  --surface: #faf9f6;
+  --surface-raised: #fdfcfa;
+  --surface-sunken: #ebe8e2;
+  --text: #1e1c19;
+  --text-muted: #67625a;
+  --text-subtle: #8f897f;
+  --border: #e0dcd4;
+  --border-strong: #cbc5ba;
+  --accent: #3d4a8f;
+  --accent-contrast: #ffffff;
+  --focus-ring: #3d4a8f;
+  --card-shadow: 0 1px 2px rgb(30 28 25 / 0.08), 0 8px 24px -8px rgb(30 28 25 / 0.18);
+  --card-shadow-hover: 0 2px 4px rgb(30 28 25 / 0.1), 0 18px 40px -12px rgb(30 28 25 / 0.28);
+  --header-bg: rgb(244 242 238 / 0.82);
+}
+
+/* Dark values, shared by the explicit choice and the no-JS OS fallback. */
+[data-theme="dark"] {
+  --bg: #121214;
+  --surface: #19191c;
+  --surface-raised: #212125;
+  --surface-sunken: #0d0d0f;
+  --text: #ecebe7;
+  --text-muted: #a3a19b;
+  --text-subtle: #75736e;
+  --border: #2a2a2f;
+  --border-strong: #3a3a40;
+  --accent: #a9b3ef;
+  --accent-contrast: #14151c;
+  --focus-ring: #a9b3ef;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.7);
+  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 22px 48px -14px rgb(0 0 0 / 0.85);
+  --header-bg: rgb(18 18 20 / 0.8);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #121214;
+    --surface: #19191c;
+    --surface-raised: #212125;
+    --surface-sunken: #0d0d0f;
+    --text: #ecebe7;
+    --text-muted: #a3a19b;
+    --text-subtle: #75736e;
+    --border: #2a2a2f;
+    --border-strong: #3a3a40;
+    --accent: #a9b3ef;
+    --accent-contrast: #14151c;
+    --focus-ring: #a9b3ef;
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.7);
+    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 22px 48px -14px rgb(0 0 0 / 0.85);
+    --header-bg: rgb(18 18 20 / 0.8);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-header: var(--header-bg);
+  --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --aspect-card: 63 / 88;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+}
+
+/* Physical card corner radius: ~3 mm on a 63 x 88 mm card. */
+@utility rounded-card {
+  border-radius: 4.8% / 3.4%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
