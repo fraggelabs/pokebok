@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { contactEmail, operatorName } from "@/lib/legal";
 import { LegalPage } from "../legal-page";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
@@ -11,6 +12,19 @@ export default function PrivacyPage() {
         Pokébok is a non-commercial fan site. We collect only what is needed to keep your card collection and
         wishlist in your account. We do not sell personal data, show ads, or use analytics or tracking
         cookies.
+      </p>
+
+      <h2>Who is responsible</h2>
+      <p>
+        Pokébok is run by {operatorName() ?? "a private individual"} as a hobby project, who is the controller
+        of your personal data.{" "}
+        {contactEmail() ? (
+          <>
+            Contact: <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>.
+          </>
+        ) : (
+          "A contact address will be published here before launch."
+        )}
       </p>
 
       <h2>What we store</h2>
@@ -52,8 +66,14 @@ export default function PrivacyPage() {
           region. The UK has an EU adequacy decision.
         </li>
         <li>
-          <strong>Our hosting provider</strong> serves the website and may process technical data such as IP
-          addresses in server logs.
+          <strong>Vercel</strong> hosts the website and processes technical data such as IP addresses in
+          server logs. Vercel is a US company; transfers are covered by the EU–US Data Privacy Framework and
+          Standard Contractual Clauses.
+        </li>
+        <li>
+          <strong>Cloudflare Turnstile</strong> checks that sign-up, sign-in and password-reset requests come
+          from a person rather than a bot. On those pages only, it processes your IP address and browser
+          signals. It sets no tracking cookies.
         </li>
         <li>
           <strong>TCGdex</strong> (assets.tcgdex.net) hosts the card images your browser loads. Like any
@@ -74,7 +94,8 @@ export default function PrivacyPage() {
         You can see and change your data in your account, download all of it as a file (Account → Export my
         data), and delete your account at any time (Account → Delete account). Deleting your account
         permanently removes your profile, collection and wishlist. You may also contact us with questions or
-        to exercise your other GDPR rights, and you can complain to your data protection authority.
+        to exercise your other GDPR rights, and you can complain to your data protection authority (in Sweden:
+        Integritetsskyddsmyndigheten, IMY).
       </p>
 
       <h2>Retention</h2>

@@ -59,4 +59,4 @@ is no flash. Without a saved choice the OS preference is used.
 
 ## Decisions
 
-See [docs/decisions.md](docs/decisions.md).
+See [docs/decisions.md](docs/decisions.md). Going live: [docs/launch.md](docs/launch.md).

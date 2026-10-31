@@ -411,3 +411,47 @@ export async function getPokemon(slug: string): Promise<{
     cards: (cards as unknown as CardSummaryRow[]).map(toSummary),
   };
 }
+
+// ---------- Sitemap ----------
+
+/** Paths worth indexing: sets, cards with a Japanese image, illustrators and Pokémon with images. */
+export async function getSitemapPaths(): Promise<{
+  sets: string[];
+  cards: string[];
+  illustrators: string[];
+  pokemon: string[];
+}> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const cards: string[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("cards")
+      .select("id")
+      .eq("has_image", true)
+      .order("id")
+      .range(from, from + 999);
+    if (error) fail("sitemap cards", error);
+    cards.push(...data.map((c) => c.id));
+    if (data.length < 1000) break;
+  }
+  const [sets, illustrators, pokemon] = await Promise.all([
+    db.from("sets").select("id"),
+    db.from("illustrator_stats").select("slug").gt("image_count", 0).limit(5000),
+    db
+      .from("pokemon")
+      .select("slug, card_pokemon!inner(cards!inner(has_image))")
+      .eq("card_pokemon.cards.has_image", true)
+      .limit(5000),
+  ]);
+  if (sets.error) fail("sitemap sets", sets.error);
+  if (illustrators.error) fail("sitemap illustrators", illustrators.error);
+  if (pokemon.error) fail("sitemap pokemon", pokemon.error);
+  return {
+    sets: sets.data.map((s) => s.id),
+    cards,
+    illustrators: illustrators.data.map((i) => i.slug!).filter(Boolean),
+    pokemon: [...new Set(pokemon.data.map((p) => p.slug))],
+  };
+}

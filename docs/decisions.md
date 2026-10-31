@@ -144,6 +144,30 @@ activity and has no automatic backups, so:
 - `search_cards` now returns whole rows (`(m.card).*`) instead of a hand-written column list, which broke when the
   effect columns were added.
 
+## 011 — Phase 7: security and launch readiness (2026-10-31)
+
+- **Security headers** (`src/lib/security/headers.ts`, applied in `next.config.ts`): CSP, `nosniff`,
+  `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, HSTS in production, no `X-Powered-By`.
+  The CSP follows the Next.js "without nonces" variant: nonces would force every page to render per request
+  and rule out Partial Prerendering, so inline scripts stay allowed. It still limits images to the site and
+  TCGdex, connections to the site and Supabase, frames and scripts from elsewhere to Cloudflare Turnstile,
+  and forbids plugins, framing and foreign form targets. E2E checks that the policy blocks nothing.
+- **CAPTCHA:** Cloudflare Turnstile (free) on sign-up, sign-in and password reset, passed to Supabase Auth as
+  `captchaToken`. Off until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set and CAPTCHA is enabled in Supabase.
+  Verified with Cloudflare's always-pass test key: token issued, sent, reset after a failed attempt, no CSP
+  violations.
+- **Dependencies:** `npm audit --omit=dev` reports 0 vulnerabilities; 16 moderate ones are in lint tooling only.
+- **Accessibility:** axe (WCAG 2.1 A/AA) runs on 13 pages in both themes (`e2e/a11y.spec.ts`). Fixed: subtle and
+  muted text colours raised to ≥ 4.5:1 contrast, the logo link's accessible name now matches its visible text,
+  and a "Skip to content" link was added. Automated checks do not replace a screen-reader pass.
+- **Search engines:** `sitemap.xml` (sets, cards with a Japanese image, illustrators, Pokémon, themes, tags),
+  `robots.txt` (personal, admin, auth and API routes excluded), canonical URLs and card images as share previews.
+- **Errors:** `error.tsx` and `global-error.tsx` show a retry page; server error details never reach the browser.
+- **CI:** `.github/workflows/ci.yml` runs `npm run check` on every push.
+- **Owner steps** (accounts, domain, SMTP, CAPTCHA keys, legal review) are in [launch.md](launch.md). The Privacy
+  Policy reads the controller's contact details from `NEXT_PUBLIC_CONTACT_EMAIL` / `NEXT_PUBLIC_OPERATOR_NAME`
+  and now names Vercel and Cloudflare Turnstile.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every
