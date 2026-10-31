@@ -15,7 +15,7 @@ export function SiteFooter() {
           </Link>
         </nav>
         <p>
-          Pokébok is an unofficial, non-commercial fan site. Pokémon and all related names, card images and
+          PokeBok is an unofficial, non-commercial fan site. Pokémon and all related names, card images and
           artwork are trademarks and © of Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company.
           This site is not affiliated with or endorsed by them.
         </p>

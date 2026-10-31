@@ -28,7 +28,7 @@ export function SetTile({ set }: { set: SetSummary }) {
 /** A sideways-scrolling row of sets, like CardRow. */
 export function SetRow({ sets }: { sets: SetSummary[] }) {
   return (
-    <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
+    <ul className="-mx-4 -mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-3 pb-4 sm:-mx-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
       {sets.map((set) => (
         <li key={set.id} className="w-40 shrink-0 snap-start sm:w-48">
           <SetTile set={set} />

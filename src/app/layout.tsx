@@ -21,11 +21,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Pokébok — The art of collecting",
-    template: "%s · Pokébok",
+    default: "PokeBok — The art of collecting",
+    template: "%s · PokeBok",
   },
   description: "Explore every Pokémon card set, discover illustrators and track your collection.",
-  openGraph: { siteName: "Pokébok", type: "website" },
+  openGraph: { siteName: "PokeBok", type: "website" },
 };
 
 export const viewport: Viewport = {

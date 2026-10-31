@@ -23,7 +23,7 @@ export function encryptBackup(plaintext: Buffer, passphrase: string): Buffer {
 }
 
 export function decryptBackup(file: Buffer, passphrase: string): Buffer {
-  if (!file.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error("Not a Pokébok backup file.");
+  if (!file.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error("Not a PokeBok backup file.");
   let offset = MAGIC.length;
   const salt = file.subarray(offset, (offset += 16));
   const iv = file.subarray(offset, (offset += 12));

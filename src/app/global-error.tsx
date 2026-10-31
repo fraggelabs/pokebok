@@ -18,10 +18,10 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           textAlign: "center",
         }}
       >
-        <title>Something went wrong · Pokébok</title>
+        <title>Something went wrong · PokeBok</title>
         <main style={{ padding: 24 }}>
           <h1 style={{ fontSize: 24, fontWeight: 600 }}>Something went wrong</h1>
-          <p style={{ opacity: 0.75 }}>Pokébok could not be loaded. Please try again in a moment.</p>
+          <p style={{ opacity: 0.75 }}>PokeBok could not be loaded. Please try again in a moment.</p>
           <button type="button" onClick={() => retry()} style={{ marginTop: 16, padding: "8px 20px" }}>
             Try again
           </button>

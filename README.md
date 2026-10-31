@@ -1,4 +1,4 @@
-# Pokébok
+# PokeBok
 
 A gallery and collection tracker for English Pokémon cards.
 The cards are the stars.
