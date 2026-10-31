@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardGrid } from "@/components/cards/card-tile";
+import { SetProgress } from "@/components/collection/collection-buttons";
 import { PageContainer } from "@/components/layout/page-intro";
 import { formatReleaseDate } from "@/lib/catalog/display";
 import { getSet, getSetIds } from "@/lib/catalog/queries";
@@ -51,6 +52,7 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
             />
           )}
         </dl>
+        <SetProgress setId={set.id} total={set.cardCount} />
         {missing > 0 && (
           <p className="mt-6 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-muted">
             {set.imageCount === 0

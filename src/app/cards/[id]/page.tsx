@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CardImage } from "@/components/cards/card-image";
 import { CardRow } from "@/components/cards/card-tile";
 import { CardTilt } from "@/components/cards/card-tilt";
+import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { PageContainer } from "@/components/layout/page-intro";
 import { cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "@/lib/catalog/display";
 import { getCard, getFeaturedCardIds, getRelatedCards } from "@/lib/catalog/queries";
@@ -122,7 +123,9 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
             )}
           </dl>
 
-          <p className="mt-10 text-xs text-text-subtle">Collection and wishlist arrive with user accounts.</p>
+          <div className="mt-10">
+            <CollectionButtons cardId={card.id} />
+          </div>
         </div>
       </div>
 

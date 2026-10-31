@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, type ReactNode } from "react";
+import type { FormState } from "@/app/auth/actions";
+
+type Field = {
+  name: string;
+  label: string;
+  type: "email" | "password" | "text";
+  autoComplete: string;
+  hint?: string;
+};
+
+type Props = {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  fields: Field[];
+  submitLabel: string;
+  pendingLabel: string;
+  hidden?: Record<string, string>;
+  /** Shown above the submit button, e.g. a terms checkbox. */
+  extra?: ReactNode;
+  defaultEmail?: string;
+};
+
+export function AuthForm({ action, fields, submitLabel, pendingLabel, hidden, extra, defaultEmail }: Props) {
+  const [state, formAction, pending] = useActionState(action, { email: defaultEmail });
+
+  if (state.message) {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-border bg-surface px-4 py-3 text-sm leading-relaxed"
+      >
+        {state.message}
+      </p>
+    );
+  }
+
+  return (
+    <form action={formAction} className="space-y-5" noValidate>
+      {hidden &&
+        Object.entries(hidden).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+      {fields.map((field) => (
+        <div key={field.name}>
+          <label htmlFor={field.name} className="block text-sm font-medium">
+            {field.label}
+          </label>
+          <input
+            id={field.name}
+            name={field.name}
+            type={field.type}
+            autoComplete={field.autoComplete}
+            defaultValue={field.type === "email" ? state.email : undefined}
+            required
+            aria-describedby={field.hint ? `${field.name}-hint` : undefined}
+            className="mt-1.5 w-full rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base outline-none focus:border-accent"
+          />
+          {field.hint && (
+            <p id={`${field.name}-hint`} className="mt-1.5 text-xs text-text-subtle">
+              {field.hint}
+            </p>
+          )}
+        </div>
+      ))}
+      {extra}
+      {state.error && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+          {state.error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90 disabled:opacity-60"
+      >
+        {pending ? pendingLabel : submitLabel}
+      </button>
+    </form>
+  );
+}
+
+export function AuthShell({
+  title,
+  children,
+  footer,
+}: {
+  title: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-sm px-4 pt-16 sm:pt-24">
+      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <div className="mt-8">{children}</div>
+      {footer && <div className="mt-8 space-y-2 text-sm text-text-muted">{footer}</div>}
+    </div>
+  );
+}
+
+export function AuthLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="text-text underline underline-offset-4 hover:text-accent">
+      {children}
+    </Link>
+  );
+}

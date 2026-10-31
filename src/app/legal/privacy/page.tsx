@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { LegalPage } from "../legal-page";
+
+export const metadata: Metadata = { title: "Privacy Policy" };
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy Policy" updated="October 31, 2026">
+      <h2>Summary</h2>
+      <p>
+        Pokébok is a non-commercial fan site. We collect only what is needed to keep your card collection and
+        wishlist in your account. We do not sell personal data, show ads, or use analytics or tracking
+        cookies.
+      </p>
+
+      <h2>What we store</h2>
+      <ul>
+        <li>
+          <strong>Account:</strong> your email address and a securely hashed password (managed by our
+          authentication provider), plus sign-in timestamps.
+        </li>
+        <li>
+          <strong>Profile:</strong> an optional display name.
+        </li>
+        <li>
+          <strong>Collection and wishlist:</strong> which cards you marked, and when.
+        </li>
+        <li>
+          <strong>Preferences:</strong> your light/dark theme choice, stored in a cookie in your browser only.
+        </li>
+      </ul>
+      <p>Your collection and wishlist are private. No other user can see them.</p>
+
+      <h2>Why (legal basis)</h2>
+      <p>
+        We process account, profile and collection data to provide the service you sign up for (performance of
+        a contract, GDPR Art. 6(1)(b)). Security logs are kept to protect the service (legitimate interest,
+        Art. 6(1)(f)).
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        We use only strictly necessary cookies: a session cookie that keeps you signed in, and a theme cookie
+        that remembers light or dark mode. No consent banner is needed for these, and we use no third-party
+        tracking cookies.
+      </p>
+
+      <h2>Service providers</h2>
+      <ul>
+        <li>
+          <strong>Supabase</strong> (database and authentication). Your data is stored in the London (UK)
+          region. The UK has an EU adequacy decision.
+        </li>
+        <li>
+          <strong>Our hosting provider</strong> serves the website and may process technical data such as IP
+          addresses in server logs.
+        </li>
+        <li>
+          <strong>TCGdex</strong> (assets.tcgdex.net) hosts the card images your browser loads. Like any
+          website you load content from, it receives your IP address and browser information when images are
+          requested.
+        </li>
+        <li>
+          <strong>Email delivery</strong> for account confirmation and password resets.
+        </li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>
+        You can see and change your data in your account, download all of it as a file (Account → Export my
+        data), and delete your account at any time (Account → Delete account). Deleting your account
+        permanently removes your profile, collection and wishlist. You may also contact us with questions or
+        to exercise your other GDPR rights, and you can complain to your data protection authority.
+      </p>
+
+      <h2>Retention</h2>
+      <p>
+        Data is kept while your account exists and deleted when you delete your account. Backups held by our
+        database provider expire on their normal schedule.
+      </p>
+    </LegalPage>
+  );
+}
