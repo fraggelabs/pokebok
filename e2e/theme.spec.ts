@@ -56,11 +56,20 @@ test.describe("theme", () => {
 test("main navigation reaches every section", async ({ page, isMobile }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-  for (const label of ["Explore", "Sets", "Illustrators", "Collection"]) {
+  for (const label of ["Explore", "Sets", "Illustrators"]) {
     await nav.getByRole("link", { name: label }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Wait for the new page itself: under parallel load a heavy page (Illustrators) can take a
+    // while, and the previous page's heading would otherwise still satisfy the check.
+    await expect(page).toHaveURL(new RegExp(`/${label.toLowerCase()}$`), { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1, name: label })).toBeVisible();
     await expect(nav.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
   }
+  // The collection is personal: signed-out visitors are sent to sign in and come back afterwards.
+  await nav.getByRole("link", { name: "Collection" }).click();
+  await expect(page).toHaveURL(/\/auth\/sign-in\?next=%2Fcollection|\/auth\/sign-in\?next=\/collection/, {
+    timeout: 15_000,
+  });
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   if (isMobile) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
