@@ -11,10 +11,12 @@ import { CardHolo } from "./card-holo";
  */
 export function CardFinishViewer({
   profile,
+  setId,
   reverseAvailable,
   children,
 }: {
   profile: EffectProfile;
+  setId: string;
   reverseAvailable: boolean;
   children: ReactNode;
 }) {
@@ -23,7 +25,9 @@ export function CardFinishViewer({
 
   return (
     <div>
-      <CardHolo profile={shown}>{children}</CardHolo>
+      <CardHolo profile={shown} setId={setId}>
+        {children}
+      </CardHolo>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs text-text-subtle">
         {reverseAvailable ? (
           <div

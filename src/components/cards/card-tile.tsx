@@ -25,7 +25,7 @@ export function CardTile({
     >
       <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
         {card.imageBaseUrl ? (
-          <CardHolo profile={card.effectProfile} mode="tile">
+          <CardHolo profile={card.effectProfile} setId={card.setId} mode="tile">
             <CardImage
               baseUrl={card.imageBaseUrl}
               alt={`${name} (${cardNumber(card)})`}
