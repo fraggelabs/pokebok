@@ -32,6 +32,9 @@ Database migrations live in `supabase/migrations/` and are applied to the Supaba
 | `npm run check:search`      | Run the search quality checks against the database                                 |
 | `npm run test:integration`  | Data isolation (RLS) tests against the real database (needs the secret key)        |
 | `npm run backup:user-data`  | Encrypted backup of user data (`-- --decrypt=file.bin` to read one)                |
+| `npm run tags:sheets`       | Contact sheets of artwork cards for visual tagging (`.cache/sheets`)               |
+| `npm run tags:import`       | Load artwork tags from a TSV (`-- --file=… --source=ai`)                           |
+| `npm run set-admin`         | Grant the admin role to an account (`-- --email=…`, `--remove` to revoke)          |
 
 ## Project layout
 

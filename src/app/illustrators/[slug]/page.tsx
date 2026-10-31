@@ -1,3 +1,4 @@
+import { cardCount } from "@/lib/catalog/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export default async function IllustratorPage({ params }: PageProps<"/illustrato
       </nav>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{illustrator.name}</h1>
       <p className="mt-3 text-text-muted">
-        {illustrator.cards.length} Japanese cards
+        {cardCount(illustrator.cards.length, "Japanese")}
         {withImages < illustrator.cards.length && ` · ${withImages} with images`}
       </p>
       <div className="mt-12">

@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { CardImage } from "@/components/cards/card-image";
 import { CardRow } from "@/components/cards/card-tile";
 import { CardTilt } from "@/components/cards/card-tilt";
+import { AdminCardLink } from "@/components/admin/admin-card-link";
 import { CollectionButtons } from "@/components/collection/collection-buttons";
+import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
 import { cardDisplayName, cardNumber, formatReleaseDate, isUntranslated } from "@/lib/catalog/display";
 import { getCard, getFeaturedCardIds, getRelatedCards } from "@/lib/catalog/queries";
@@ -32,7 +34,7 @@ const NAME_NOTES: Record<string, string> = {
 export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) notFound();
-  const related = await getRelatedCards(card);
+  const [related, tags] = await Promise.all([getRelatedCards(card), getCardTags(card.id)]);
   const name = cardDisplayName(card);
   const released = formatReleaseDate(card.set.releaseDate);
 
@@ -123,9 +125,25 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
             )}
           </dl>
 
+          {tags.length > 0 && (
+            <ul aria-label="Artwork tags" className="mt-6 flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <li key={tag.slug}>
+                  <Link
+                    href={`/tags/${tag.slug}`}
+                    className="inline-block rounded-full border border-border px-3 py-1 text-xs text-text-muted hover:border-accent hover:text-accent"
+                  >
+                    {tag.nameEn}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
           <div className="mt-10">
             <CollectionButtons cardId={card.id} />
           </div>
+          <AdminCardLink cardId={card.id} />
         </div>
       </div>
 

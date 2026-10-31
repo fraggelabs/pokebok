@@ -97,6 +97,27 @@ activity and has no automatic backups, so:
   re-created and asked to reset their password. The catalog is not backed up; it is re-importable.
 - **Email:** a free tier (Resend 100/day or Brevo 300/day) is enough for auth emails; chosen at launch.
 
+## 009 — Phase 5: artwork tags, themes, modular homepage, recommendations (2026-10-31)
+
+- **Tags** describe what an illustration shows. They live in our own tables (`tags`, `card_tags`), independent of
+  TCGdex. `card_tags.status` is `approved`, `pending` or `rejected`. Only approved tags are public and feed themes,
+  tag pages, tag search and recommendations. Rejected rows are kept, so a suggestion is never re-imported.
+- **AI-assisted pilot:** 183 illustration-rarity cards were tagged visually from contact sheets (121 cards,
+  166 tags; high confidence approved, medium pending). See [ai-tagging.md](ai-tagging.md) for method, accuracy
+  caveats and the cost of scaling (Haiku 5.5 Batch API ≈ $0.13 for all cards with images).
+- **Themes** are lists of tag slugs. The weekly theme rotates every ISO week (Monday) among active themes with at
+  least 5 approved cards. The featured illustrator rotates weekly among illustrators with at least N cards with images.
+  Discovery data is cached for an hour (`cacheTag("discovery")`); admin actions call `updateTag`.
+- **Homepage sections** (`homepage_sections`: kind, position, active, config) are rendered in order. Admins
+  reorder, hide or configure them at `/admin` without code changes.
+- **Recommendations:** the `recommend_cards()` SQL function (security invoker, so RLS applies) scores unowned cards
+  with images: same illustrator ×3, same Pokémon ×2, shared approved tag ×1, weighted collection 2 : wishlist 1, with
+  at most 3 per set. It runs in the browser for signed-in users, so the homepage stays static.
+- **Admin:** `app_metadata.role = "admin"`, which only the secret key can set (`npm run set-admin -- --email=…`).
+  It is checked in Server Functions (`requireAdmin`) and again by RLS (`is_admin()`). Non-admins get a 404 at
+  `/admin`. Admin pages: homepage sections, themes, illustrator introductions, tag review queue, tag list,
+  per-card tag editor.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

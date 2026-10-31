@@ -9,6 +9,11 @@ export function isUntranslated(card: Pick<CardSummary, "nameEn">): boolean {
   return card.nameEn === null;
 }
 
+/** "1 card", "12 cards". */
+export function cardCount(n: number, adjective = ""): string {
+  return `${n} ${adjective ? `${adjective} ` : ""}${n === 1 ? "card" : "cards"}`;
+}
+
 /** Card number as printed: "201" in set "SV2a" → "SV2a 201". */
 export function cardNumber(card: Pick<CardSummary, "setId" | "localId">): string {
   return `${card.setId} ${card.localId}`;

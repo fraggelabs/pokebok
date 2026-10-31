@@ -1,3 +1,4 @@
+import { cardCount } from "@/lib/catalog/display";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
@@ -19,7 +20,7 @@ export default async function IllustratorsPage() {
               className="flex items-baseline justify-between gap-3 border-b border-border py-3 transition-colors hover:text-accent"
             >
               <span className="truncate">{i.name}</span>
-              <span className="shrink-0 text-xs text-text-subtle">{i.imageCount} cards</span>
+              <span className="shrink-0 text-xs text-text-subtle">{cardCount(i.imageCount)}</span>
             </Link>
           </li>
         ))}

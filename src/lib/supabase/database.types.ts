@@ -141,6 +141,94 @@ export type Database = {
           },
         ];
       };
+      tags: {
+        Row: { created_at: string; description: string | null; id: number; name_en: string; slug: string };
+        Insert: { created_at?: string; description?: string | null; name_en: string; slug: string };
+        Update: { created_at?: string; description?: string | null; name_en?: string; slug?: string };
+        Relationships: [];
+      };
+      card_tags: {
+        Row: {
+          card_id: string;
+          confidence: number | null;
+          created_at: string;
+          reviewed_at: string | null;
+          source: string;
+          status: string;
+          tag_id: number;
+        };
+        Insert: {
+          card_id: string;
+          confidence?: number | null;
+          created_at?: string;
+          reviewed_at?: string | null;
+          source: string;
+          status?: string;
+          tag_id: number;
+        };
+        Update: {
+          card_id?: string;
+          confidence?: number | null;
+          created_at?: string;
+          reviewed_at?: string | null;
+          source?: string;
+          status?: string;
+          tag_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "card_tags_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "card_tags_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      themes: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          description: string | null;
+          id: number;
+          slug: string;
+          sort_order: number;
+          tag_slugs: string[];
+          title: string;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          description?: string | null;
+          slug: string;
+          sort_order?: number;
+          tag_slugs?: string[];
+          title: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          description?: string | null;
+          slug?: string;
+          sort_order?: number;
+          tag_slugs?: string[];
+          title?: string;
+        };
+        Relationships: [];
+      };
+      homepage_sections: {
+        Row: { active: boolean; config: Json; id: number; kind: string; position: number };
+        Insert: { active?: boolean; config?: Json; kind: string; position?: number };
+        Update: { active?: boolean; config?: Json; kind?: string; position?: number };
+        Relationships: [];
+      };
       profiles: {
         Row: { created_at: string; display_name: string | null; updated_at: string; user_id: string };
         Insert: { created_at?: string; display_name?: string | null; updated_at?: string; user_id: string };
@@ -261,6 +349,11 @@ export type Database = {
       };
     };
     Functions: {
+      is_admin: { Args: never; Returns: boolean };
+      recommend_cards: {
+        Args: { max_results?: number };
+        Returns: { card_id: string; score: number }[];
+      };
       search_cards: {
         Args: { max_results?: number; q: string; with_images_only?: boolean };
         Returns: CardRow[];
