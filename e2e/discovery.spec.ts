@@ -49,6 +49,23 @@ test("themes page lists themes and tags", async ({ page }) => {
   expect(await hasApprovedTag(decodeURIComponent(first!.slice("/cards/".length)), tag!.slug)).toBe(true);
 });
 
+test("long themes are split into pages of 48 cards", async ({ page }) => {
+  await page.goto("/themes/big-skies");
+  const pager = page.getByRole("navigation", { name: "Pages" });
+  test.skip(!(await pager.isVisible()), "the theme fits on one page");
+  await expect(page.locator('main a[href^="/cards/"]')).toHaveCount(48);
+  await pager.getByRole("link", { name: "Next" }).click();
+  await expect(page).toHaveURL(/\/themes\/big-skies\/page\/2$/);
+  await expect(pager.locator('[aria-current="page"]')).toHaveText("2");
+  await expect(page.locator('main a[href^="/cards/"]').first()).toBeVisible();
+  // There is no /page/1 (page 1 is the theme itself), and no page past the end. (A streamed page
+  // can already have sent status 200, so check what it shows.)
+  for (const path of ["/themes/big-skies/page/1", "/themes/big-skies/page/9999"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Not found" })).toBeVisible();
+  }
+});
+
 /** Whether these cards carry the approved tag, as a subset of the ids (one query; tags span thousands of cards). */
 async function approvedCardIds(slug: string, cardIds: string[]): Promise<Set<string>> {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {

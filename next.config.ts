@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
     ];
   },
   partialPrefetching: true,
+  // The build prerenders a few hundred pages against the free Supabase database, whose 3 s
+  // statement timeout trips when every worker queries at once. Fewer pages in flight, and a retry.
+  experimental: {
+    staticGenerationMaxConcurrency: 4,
+    staticGenerationRetryCount: 2,
+  },
   turbopack: {
     rules: {
       "*.css": {

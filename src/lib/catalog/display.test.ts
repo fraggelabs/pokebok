@@ -6,6 +6,7 @@ describe("card display", () => {
   it("pluralizes card counts", () => {
     expect(cardCount(1)).toBe("1 card");
     expect(cardCount(12)).toBe("12 cards");
+    expect(cardCount(6164)).toBe("6,164 cards");
     expect(cardCount(1, "holo")).toBe("1 holo card");
   });
 

@@ -55,11 +55,11 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
 }
 
 /** Approved, image-bearing cards that carry any of the given tags (newest first). */
-async function cardsWithTags(tagSlugs: string[], limit: number): Promise<CardSummary[]> {
+async function cardsWithTags(tagSlugs: string[], limit: number, skip = 0): Promise<CardSummary[]> {
   if (tagSlugs.length === 0) return [];
   // A database function: the equivalent join through PostgREST times out with many tags.
   const { data, error } = await createPublicClient()
-    .rpc("tagged_cards", { tag_slugs: tagSlugs, max_cards: limit })
+    .rpc("tagged_cards", { tag_slugs: tagSlugs, max_cards: limit, skip })
     .select(`${CARD_SELECT}, source_updated_at`)
     .order("source_updated_at", { ascending: false, nullsFirst: false })
     .order("id");
@@ -67,8 +67,32 @@ async function cardsWithTags(tagSlugs: string[], limit: number): Promise<CardSum
   return (data as unknown as CardRow[]).map(toSummary);
 }
 
+async function countTagged(tagSlugs: string[]): Promise<number> {
+  if (tagSlugs.length === 0) return 0;
+  const { data, error } = await createPublicClient().rpc("tagged_card_count", { tag_slugs: tagSlugs });
+  if (error) throw new Error(`tagged card count: ${error.message}`);
+  return data;
+}
+
+/** Theme and tag pages show this many cards a page (fills rows of 2, 3, 4 and 6). */
+export const CARDS_PER_PAGE = 48;
+
+export type CardPage = { cards: CardSummary[]; page: number; pageCount: number; total: number };
+
+/** One page of the cards with any of the tags; null when the page does not exist. */
+async function taggedPage(tagSlugs: string[], page: number): Promise<CardPage | null> {
+  const total = await countTagged(tagSlugs);
+  const pageCount = Math.max(1, Math.ceil(total / CARDS_PER_PAGE));
+  if (!Number.isInteger(page) || page < 1 || page > pageCount) return null;
+  const cards = await cardsWithTags(tagSlugs, CARDS_PER_PAGE, (page - 1) * CARDS_PER_PAGE);
+  return { cards, page, pageCount, total };
+}
+
 export type Theme = { slug: string; title: string; description: string | null; tagSlugs: string[] };
-export type ThemeWithCards = Theme & { cards: CardSummary[] };
+/** A theme with its newest cards (a preview for lists and the homepage) and the full count. */
+export type ThemeWithCards = Theme & { cards: CardSummary[]; cardCount: number };
+
+const THEME_PREVIEW_CARDS = 20;
 
 export async function getThemes(): Promise<ThemeWithCards[]> {
   "use cache";
@@ -80,27 +104,32 @@ export async function getThemes(): Promise<ThemeWithCards[]> {
     .order("sort_order");
   if (error) throw new Error(`themes: ${error.message}`);
   return Promise.all(
-    data.map(async (t) => ({
-      slug: t.slug,
-      title: t.title,
-      description: t.description,
-      tagSlugs: t.tag_slugs,
-      cards: await cardsWithTags(t.tag_slugs, 200),
-    })),
+    data.map(async (t) => {
+      const [cards, cardCount] = await Promise.all([
+        cardsWithTags(t.tag_slugs, THEME_PREVIEW_CARDS),
+        countTagged(t.tag_slugs),
+      ]);
+      return { slug: t.slug, title: t.title, description: t.description, tagSlugs: t.tag_slugs, cards, cardCount };
+    }),
   );
 }
 
-export async function getTheme(slug: string): Promise<ThemeWithCards | null> {
+export async function getThemePage(slug: string, page: number): Promise<(Theme & CardPage) | null> {
   "use cache";
   cached();
-  return (await getThemes()).find((t) => t.slug === slug) ?? null;
+  const theme = (await getThemes()).find((t) => t.slug === slug);
+  if (!theme) return null;
+  const cards = await taggedPage(theme.tagSlugs, page);
+  if (!cards) return null;
+  const { slug: s, title, description, tagSlugs } = theme;
+  return { slug: s, title, description, tagSlugs, ...cards };
 }
 
 /** This week's theme among themes with enough cards; rotates every Monday. */
 export async function getWeeklyTheme(): Promise<ThemeWithCards | null> {
   "use cache";
   cached();
-  const eligible = (await getThemes()).filter((t) => t.cards.length >= MIN_THEME_CARDS);
+  const eligible = (await getThemes()).filter((t) => t.cardCount >= MIN_THEME_CARDS);
   return pickForWeek(eligible, new Date());
 }
 
@@ -125,12 +154,13 @@ export async function getTags(): Promise<TagSummary[]> {
   }));
 }
 
-export async function getTag(slug: string): Promise<(TagSummary & { cards: CardSummary[] }) | null> {
+export async function getTagPage(slug: string, page: number): Promise<(TagSummary & CardPage) | null> {
   "use cache";
   cached();
   const tag = (await getTags()).find((t) => t.slug === slug);
   if (!tag) return null;
-  return { ...tag, cards: await cardsWithTags([slug], 500) };
+  const cards = await taggedPage([slug], page);
+  return cards && { ...tag, ...cards };
 }
 
 export async function getCardTags(cardId: string): Promise<{ slug: string; nameEn: string }[]> {

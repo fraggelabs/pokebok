@@ -377,8 +377,12 @@ export type Database = {
         Args: never;
         Returns: { tag_id: number; count: number }[];
       };
+      tagged_card_count: {
+        Args: { tag_slugs: string[] };
+        Returns: number;
+      };
       tagged_cards: {
-        Args: { max_cards: number; tag_slugs: string[] };
+        Args: { max_cards: number; skip?: number; tag_slugs: string[] };
         Returns: CardRow[];
         SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
       };
