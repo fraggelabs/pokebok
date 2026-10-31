@@ -13,8 +13,8 @@ export function SiteHeader() {
         {/* The visible text is the accessible name ("Pokébok The art of collecting"), as voice control
             expects; the mark is decorative. */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, already sized */}
-          <img src="/brand/pokebok-mark.png" alt="" width={36} height={36} className="size-9" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG; nothing to optimize */}
+          <img src="/brand/pokebok-mark.svg" alt="" width={36} height={36} className="size-9" />
           <span className="flex items-baseline gap-2">
             <span className="text-lg font-semibold tracking-tight">Pokébok</span>
             <span className="hidden text-xs tracking-[0.2em] text-text-subtle uppercase lg:inline">
