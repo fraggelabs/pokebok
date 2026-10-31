@@ -38,18 +38,18 @@ export function describeIllustrator(name: string, cards: IllustratorCardFacts[])
   const last = years.length ? Math.max(...years) : null;
   const span = first && last && first !== last ? ` from ${first} to ${last}` : first ? ` in ${first}` : "";
 
-  const [mainSeries] = top(
-    cards.map((c) => c.series).filter((s): s is string => !!s),
-    1,
-    1,
-  );
-  const seriesCount = new Set(cards.map((c) => c.series).filter(Boolean)).size;
+  const seriesNames = cards.map((c) => c.series).filter((s): s is string => !!s);
+  const [mainSeries] = top(seriesNames, 1, 1);
+  const share = mainSeries ? seriesNames.filter((s) => s === mainSeries).length / cards.length : 0;
+  // Only claim a main era when it is true: all, most (over half) or many (a quarter or more).
   const seriesPart =
-    seriesCount > 1 && mainSeries
-      ? `, most of them in the ${mainSeries} era`
-      : mainSeries
-        ? `, all in the ${mainSeries} era`
-        : "";
+    share === 1
+      ? `, all in the ${mainSeries} era`
+      : share > 0.5
+        ? `, most of them in the ${mainSeries} era`
+        : share >= 0.25
+          ? `, many of them in the ${mainSeries} era`
+          : "";
 
   const sentences = [
     `${name} has illustrated ${count} ${cards.length === 1 ? "card" : "cards"} in our catalog${span}${seriesPart}.`,
