@@ -9,6 +9,11 @@ import type { SetSummary } from "@/lib/catalog/queries";
  */
 const SHARED_LOGO = /^(basep|np|dpp|hgssp|bwp|xyp|smp|swshp|svp|mep|pop\d+)$/;
 
+/** Full-bleed covers of our own (public/brand/sets), used only while TCGdex has no logo for the set. */
+const LOCAL_COVERS: Record<string, string> = {
+  "30th": "/brand/sets/30th.webp",
+};
+
 /**
  * A set's cover: its logo on a light panel (logos are made for light backgrounds), sized so wide
  * and square logos carry similar weight and small files are never blown up. Sets without a logo,
@@ -24,6 +29,20 @@ export function SetCover({
   className?: string;
 }) {
   const shared = SHARED_LOGO.test(set.id);
+  const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
+  if (localCover) {
+    return (
+      <div className={`overflow-hidden rounded-xl bg-logo-panel ${className}`}>
+        <img
+          src={localCover}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-logo-panel p-4 text-logo-panel-text ${className}`}
