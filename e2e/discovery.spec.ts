@@ -45,13 +45,12 @@ test("themes page lists themes and tags", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Winter Wonderland/ })).toBeVisible();
   await page.goto(`/tags/${tag!.slug}`);
   await expect(page.getByRole("heading", { level: 1, name: tag!.name_en })).toBeVisible();
-  const tagged = await approvedCardIds(tag!.slug);
   const first = await page.locator('main a[href^="/cards/"]').first().getAttribute("href");
-  expect(tagged.has(decodeURIComponent(first!.slice("/cards/".length)))).toBe(true);
+  expect(await hasApprovedTag(decodeURIComponent(first!.slice("/cards/".length)), tag!.slug)).toBe(true);
 });
 
-/** Ids of the cards that carry an approved tag. */
-async function approvedCardIds(slug: string): Promise<Set<string>> {
+/** Whether these cards carry the approved tag, as a subset of the ids (one query; tags span thousands of cards). */
+async function approvedCardIds(slug: string, cardIds: string[]): Promise<Set<string>> {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false },
   });
@@ -60,8 +59,12 @@ async function approvedCardIds(slug: string): Promise<Set<string>> {
     .select("card_id, tags!inner(slug)")
     .eq("status", "approved")
     .eq("tags.slug", slug)
-    .limit(10000);
+    .in("card_id", cardIds);
   return new Set((data ?? []).map((r) => r.card_id));
+}
+
+async function hasApprovedTag(cardId: string, slug: string): Promise<boolean> {
+  return (await approvedCardIds(slug, [cardId])).has(cardId);
 }
 
 test("search finds cards by artwork tag", async ({ page }) => {
@@ -69,7 +72,6 @@ test("search finds cards by artwork tag", async ({ page }) => {
   test.skip(!tag, "no approved artwork tags yet");
   // A popular tag matches more cards than one results page shows, so check that the results
   // include tagged cards rather than one particular card.
-  const tagged = await approvedCardIds(tag!.slug);
   await page.goto(`/?q=${encodeURIComponent(tag!.name_en)}`);
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.locator('a[href^="/cards/"]').first()).toBeVisible();
@@ -78,7 +80,7 @@ test("search finds cards by artwork tag", async ({ page }) => {
     .evaluateAll((links) =>
       links.map((a) => decodeURIComponent(a.getAttribute("href")!.slice("/cards/".length))),
     );
-  expect(hrefs.some((id) => tagged.has(id))).toBe(true);
+  expect((await approvedCardIds(tag!.slug, hrefs)).size).toBeGreaterThan(0);
 });
 
 test("card page links its artwork tags", async ({ page }) => {

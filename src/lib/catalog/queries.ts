@@ -45,9 +45,11 @@ function fail(context: string, error: { message: string }): never {
   throw new Error(`Catalog query failed (${context}): ${error.message}`);
 }
 
-function cached(profile: "hours" | "days" = "days") {
+// Weeks, not days: there are ~20,000 card pages, and every refresh of one counts against
+// Vercel's free ISR-write quota. Imports and admin edits revalidate the tag right away.
+function cached(profile: "hours" | "weeks" = "weeks") {
   if (profile === "hours") cacheLife("hours");
-  else cacheLife("days");
+  else cacheLife("weeks");
   cacheTag("catalog");
 }
 

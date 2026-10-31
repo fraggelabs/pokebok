@@ -16,7 +16,13 @@ export function CardTile({
 }) {
   const name = card.nameEn;
   return (
-    <Link href={`/cards/${encodeURIComponent(card.id)}`} className="group block focus-visible:outline-none">
+    // No prefetch: a page shows dozens of cards, and each prefetch makes Vercel render and store
+    // that card's page (ISR writes, limited on the free plan). Card pages are static and quick anyway.
+    <Link
+      href={`/cards/${encodeURIComponent(card.id)}`}
+      prefetch={false}
+      className="group block focus-visible:outline-none"
+    >
       <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
         {card.imageBaseUrl ? (
           <CardHolo profile={card.effectProfile} mode="tile">

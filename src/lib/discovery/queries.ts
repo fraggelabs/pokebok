@@ -57,18 +57,14 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
 /** Approved, image-bearing cards that carry any of the given tags (newest first). */
 async function cardsWithTags(tagSlugs: string[], limit: number): Promise<CardSummary[]> {
   if (tagSlugs.length === 0) return [];
+  // A database function: the equivalent join through PostgREST times out with many tags.
   const { data, error } = await createPublicClient()
-    .from("cards")
-    .select(`${CARD_SELECT}, card_tags!inner(status, tags!inner(slug))`)
-    .eq("card_tags.status", "approved")
-    .in("card_tags.tags.slug", tagSlugs)
-    .eq("has_image", true)
+    .rpc("tagged_cards", { tag_slugs: tagSlugs, max_cards: limit })
+    .select(`${CARD_SELECT}, source_updated_at`)
     .order("source_updated_at", { ascending: false, nullsFirst: false })
-    .limit(limit);
+    .order("id");
   if (error) throw new Error(`tagged cards: ${error.message}`);
-  // A card with two matching tags appears once per tag in the join; keep the first.
-  const seen = new Set<string>();
-  return (data as unknown as CardRow[]).filter((c) => !seen.has(c.id) && seen.add(c.id)).map(toSummary);
+  return (data as unknown as CardRow[]).map(toSummary);
 }
 
 export type Theme = { slug: string; title: string; description: string | null; tagSlugs: string[] };
@@ -116,12 +112,11 @@ export async function getTags(): Promise<TagSummary[]> {
   const db = createPublicClient();
   const [{ data: tags, error }, { data: links, error: linkError }] = await Promise.all([
     db.from("tags").select("id, slug, name_en, description").order("name_en"),
-    db.from("card_tags").select("tag_id").eq("status", "approved"),
+    db.rpc("tag_counts"),
   ]);
   if (error) throw new Error(`tags: ${error.message}`);
   if (linkError) throw new Error(`card tags: ${linkError.message}`);
-  const counts = new Map<number, number>();
-  for (const l of links) counts.set(l.tag_id, (counts.get(l.tag_id) ?? 0) + 1);
+  const counts = new Map<number, number>(links.map((l) => [l.tag_id, l.count]));
   return tags.map((t) => ({
     slug: t.slug,
     nameEn: t.name_en,
@@ -140,7 +135,10 @@ export async function getTag(slug: string): Promise<(TagSummary & { cards: CardS
 
 export async function getCardTags(cardId: string): Promise<{ slug: string; nameEn: string }[]> {
   "use cache";
-  cached();
+  // Weeks, unlike the rest: an hourly lifetime here would refresh every card page each hour.
+  // Tag reviews revalidate "discovery" right away.
+  cacheLife("weeks");
+  cacheTag("discovery");
   const { data, error } = await createPublicClient()
     .from("card_tags")
     .select("tags!inner(slug, name_en)")
