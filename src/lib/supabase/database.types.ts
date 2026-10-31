@@ -373,6 +373,15 @@ export type Database = {
         Returns: CardRow[];
         SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
       };
+      tag_counts: {
+        Args: never;
+        Returns: { tag_id: number; count: number }[];
+      };
+      tagged_cards: {
+        Args: { max_cards: number; tag_slugs: string[] };
+        Returns: CardRow[];
+        SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
+      };
     };
     Enums: {
       card_category: CardCategory;
