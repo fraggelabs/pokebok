@@ -96,6 +96,37 @@ export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   }));
 }
 
+/** The newest sets that have card images, newest first. */
+export async function getLatestSets(limit = 12): Promise<SetSummary[]> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: sets, error } = await db
+    .from("sets")
+    .select("id, name_en, release_date, card_count_listed, card_count_with_image")
+    .gt("card_count_with_image", 0)
+    .order("release_date", { ascending: false, nullsFirst: false })
+    .limit(limit);
+  if (error) fail("latest sets", error);
+  const { data: covers, error: coversError } = await db
+    .from("set_covers")
+    .select("set_id, base_url")
+    .in(
+      "set_id",
+      sets.map((s) => s.id),
+    );
+  if (coversError) fail("latest set covers", coversError);
+  const coverBySet = new Map(covers.map((c) => [c.set_id, c.base_url]));
+  return sets.map((set) => ({
+    id: set.id,
+    nameEn: set.name_en,
+    releaseDate: set.release_date,
+    cardCount: set.card_count_listed,
+    imageCount: set.card_count_with_image,
+    coverBaseUrl: coverBySet.get(set.id) ?? null,
+  }));
+}
+
 export async function getSetIds(): Promise<string[]> {
   "use cache";
   cached();

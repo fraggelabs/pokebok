@@ -48,6 +48,11 @@
   --art-pos: 50% 16.7%;
 
   perspective: 900px;
+}
+
+/* The detail card follows a horizontal drag, so only vertical page scrolling stays with the browser.
+   Tiles ignore touch, so a finger can scroll card rows sideways as well as the page. */
+.holo[data-mode="detail"] {
   touch-action: pan-y;
 }
 

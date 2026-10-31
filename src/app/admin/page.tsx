@@ -6,7 +6,8 @@ import { AdminSkeleton, Panel, SubmitButton, input } from "./ui";
 const SECTION_LABELS: Record<string, string> = {
   weekly_theme: "Weekly theme",
   featured_illustrator: "Featured illustrator",
-  latest_releases: "Latest releases",
+  latest_sets: "Latest sets",
+  latest_cards: "Latest cards",
   recommendations: "Cards you might like (signed-in users)",
 };
 

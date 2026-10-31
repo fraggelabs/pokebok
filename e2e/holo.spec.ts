@@ -74,3 +74,12 @@ test("touch keeps vertical page scrolling on the card", async ({ page }) => {
     .evaluate((el) => getComputedStyle(el).touchAction);
   expect(touchAction).toBe("pan-y");
 });
+
+test("card rows can be swiped sideways on touch screens", async ({ page }) => {
+  await page.goto("/sets/sv03.5");
+  const touchAction = await page
+    .locator('.holo[data-mode="tile"]')
+    .first()
+    .evaluate((el) => getComputedStyle(el).touchAction);
+  expect(touchAction).toBe("auto");
+});

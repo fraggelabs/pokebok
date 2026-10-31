@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Pokébok — Pokémon card gallery & collection",
+    default: "Pokébok — The art of collecting",
     template: "%s · Pokébok",
   },
   description: "Explore every Pokémon card set, discover illustrators and track your collection.",

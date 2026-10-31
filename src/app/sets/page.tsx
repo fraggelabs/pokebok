@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CardImage } from "@/components/cards/card-image";
+import { SetTile } from "@/components/cards/set-tile";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
-import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
-import { getSeriesWithSets, type SetSummary } from "@/lib/catalog/queries";
+import { getSeriesWithSets } from "@/lib/catalog/queries";
 
 export const metadata: Metadata = { title: "Sets" };
 
@@ -33,27 +31,5 @@ export default async function SetsPage() {
         </section>
       ))}
     </PageContainer>
-  );
-}
-
-function SetTile({ set }: { set: SetSummary }) {
-  return (
-    <Link href={`/sets/${encodeURIComponent(set.id)}`} className="group block">
-      <div className="relative mx-auto w-3/4 pt-3">
-        {/* A slightly fanned stack suggests a set without competing with real card art. */}
-        <div className="absolute inset-x-0 top-3 aspect-card translate-x-2 rotate-3 rounded-card bg-surface-sunken" />
-        <div className="absolute inset-x-0 top-3 aspect-card translate-x-1 rotate-[1.5deg] rounded-card bg-border" />
-        <div className="relative rounded-card shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card-hover">
-          <CardImage baseUrl={set.coverBaseUrl} alt="" name={set.nameEn} sizes="160px" />
-        </div>
-      </div>
-      <div className="mt-4">
-        <p className="text-sm leading-snug font-medium group-hover:text-accent">{set.nameEn}</p>
-        <p className="mt-0.5 text-xs text-text-subtle">
-          <span className="font-mono">{set.id}</span> · {formatReleaseDate(set.releaseDate, "year")} ·{" "}
-          {cardCount(set.imageCount)}
-        </p>
-      </div>
-    </Link>
   );
 }
