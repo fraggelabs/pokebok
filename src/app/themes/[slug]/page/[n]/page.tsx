@@ -18,7 +18,9 @@ async function load(params: PageProps<"/themes/[slug]/page/[n]">["params"]) {
 
 export async function generateMetadata({ params }: PageProps<"/themes/[slug]/page/[n]">): Promise<Metadata> {
   const theme = await load(params);
-  return theme ? { title: pageTitle(theme.title, theme.page), description: theme.description ?? undefined } : {};
+  return theme
+    ? { title: pageTitle(theme.title, theme.page), description: theme.description ?? undefined }
+    : {};
 }
 
 export default async function ThemePageN({ params }: PageProps<"/themes/[slug]/page/[n]">) {
