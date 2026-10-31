@@ -19,14 +19,17 @@ Database migrations live in `supabase/migrations/` and are applied to the Supaba
 
 ## Scripts
 
-| Script             | What it does                                   |
-| ------------------ | ---------------------------------------------- |
-| `npm run dev`      | Development server                             |
-| `npm run build`    | Production build                               |
-| `npm run check`    | Lint, typecheck, formatting and unit tests     |
-| `npm test`         | Unit tests (Vitest)                            |
-| `npm run test:e2e` | End-to-end tests in Chromium, desktop + mobile |
-| `npm run format`   | Format the codebase with Prettier              |
+| Script                      | What it does                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`               | Development server                                                                 |
+| `npm run build`             | Production build                                                                   |
+| `npm run check`             | Lint, typecheck, formatting and unit tests                                         |
+| `npm test`                  | Unit tests (Vitest)                                                                |
+| `npm run test:e2e`          | End-to-end tests in Chromium, desktop + mobile                                     |
+| `npm run format`            | Format the codebase with Prettier                                                  |
+| `npm run import:tcgdex`     | Import/refresh the Japanese catalog from TCGdex (`-- --dry-run` for a report only) |
+| `npm run verify:card-names` | Check curated "official" English names against TCGdex's English cards              |
+| `npm run check:search`      | Run the search quality checks against the database                                 |
 
 ## Project layout
 

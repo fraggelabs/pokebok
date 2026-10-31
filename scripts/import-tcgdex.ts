@@ -24,6 +24,7 @@ import {
   type Species,
 } from "../src/lib/catalog/names";
 import { mapRarity, type Rarity } from "../src/lib/catalog/rarity";
+import { normalizeSearchText } from "../src/lib/catalog/search";
 import { SERIES_NAMES } from "../src/lib/catalog/series";
 
 const API = "https://api.tcgdex.net/v2/ja";
@@ -190,7 +191,11 @@ async function main() {
   const species = await loadSpecies();
   console.log(`PokeAPI species: ${species.size}`);
 
-  const setList = (await fetchJson<TcgdexSetBrief[]>(`${API}/sets`)) ?? [];
+  const rawSetList = (await fetchJson<TcgdexSetBrief[]>(`${API}/sets`)) ?? [];
+  // TCGdex lists a few sets twice (seen: BW3a, BW8a); ids are our keys, so keep the first.
+  const setList = [...new Map(rawSetList.map((s) => [s.id, s])).values()];
+  const duplicateSetIds = rawSetList.length - setList.length;
+  if (duplicateSetIds) console.log(`Skipped ${duplicateSetIds} duplicate set entries from TCGdex`);
   const selected = onlySets ? setList.filter((s) => onlySets.includes(s.id)) : setList;
   console.log(`TCGdex sets: ${setList.length} (importing ${selected.length})`);
 
@@ -249,8 +254,10 @@ async function main() {
 
   const rarities = new Map<string, Rarity>();
   const cardRows: CardRow[] = [];
+  const seenCards = new Set<string>();
   for (const { setId, card } of cardDetails) {
-    if (!card) continue;
+    if (!card || seenCards.has(card.id)) continue;
+    seenCards.add(card.id);
     const set = setById.get(setId)!;
     const category = CATEGORY[card.category];
     let dexIds = (card.dexId ?? []).filter((d) => {
@@ -262,6 +269,7 @@ async function main() {
       dexIds = findSpeciesInName(card.name, allSpecies).map((s) => s.dexId);
       if (dexIds.length) inferredDex++;
     }
+    dexIds = [...new Set(dexIds)];
     const cardSpecies = dexIds.map((d) => species.get(d)!);
     const name = translateCardName({
       nameJa: card.name,
@@ -314,7 +322,9 @@ async function main() {
       regulation_mark: card.regulationMark ?? null,
       variants: card.variants ?? null,
       has_image: !!card.image,
-      search_text: [...new Set(searchTerms.filter(Boolean))].join(" "),
+      search_text: [...new Set(searchTerms.filter((t): t is string => !!t).map(normalizeSearchText))].join(
+        " ",
+      ),
       source_updated_at: card.updated ?? null,
       dex_ids: dexIds,
       image_base_url: card.image ?? null,

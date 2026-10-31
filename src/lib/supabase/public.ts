@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
 /**
@@ -7,7 +8,7 @@ import { supabasePublishableKey, supabaseUrl } from "./env";
  * Row Level Security limits it to publicly readable tables.
  */
 export function createPublicClient() {
-  return createClient(supabaseUrl(), supabasePublishableKey(), {
+  return createClient<Database>(supabaseUrl(), supabasePublishableKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

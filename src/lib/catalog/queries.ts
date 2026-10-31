@@ -1,0 +1,405 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/public";
+import type { Database } from "@/lib/supabase/database.types";
+
+/**
+ * Catalog reads. Everything here is public, cookie-free and cached ("catalog" tag), so pages
+ * stay static; the import can refresh it by revalidating the tag.
+ */
+
+type NameSource = Database["public"]["Enums"]["name_source"];
+
+export type CardSummary = {
+  id: string;
+  setId: string;
+  localId: string;
+  nameEn: string | null;
+  nameJa: string;
+  nameSource: NameSource;
+  imageBaseUrl: string | null;
+};
+
+const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, name_ja, name_source, card_images(base_url)";
+
+type CardSummaryRow = {
+  id: string;
+  set_id: string;
+  local_id: string;
+  name_en: string | null;
+  name_ja: string;
+  name_source: NameSource;
+  card_images: { base_url: string }[] | null;
+};
+
+function toSummary(row: CardSummaryRow): CardSummary {
+  return {
+    id: row.id,
+    setId: row.set_id,
+    localId: row.local_id,
+    nameEn: row.name_en,
+    nameJa: row.name_ja,
+    nameSource: row.name_source,
+    imageBaseUrl: row.card_images?.[0]?.base_url ?? null,
+  };
+}
+
+function fail(context: string, error: { message: string }): never {
+  throw new Error(`Catalog query failed (${context}): ${error.message}`);
+}
+
+function cached(profile: "hours" | "days" = "days") {
+  if (profile === "hours") cacheLife("hours");
+  else cacheLife("days");
+  cacheTag("catalog");
+}
+
+// ---------- Sets ----------
+
+export type SetSummary = {
+  id: string;
+  nameEn: string;
+  nameJa: string;
+  nameSource: NameSource;
+  releaseDate: string | null;
+  cardCount: number;
+  imageCount: number;
+  coverBaseUrl: string | null;
+};
+
+export type SeriesWithSets = { id: string; nameEn: string; nameJa: string; sets: SetSummary[] };
+
+export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const [series, sets, covers] = await Promise.all([
+    db.from("series").select("id, name_en, name_ja, sort_order").order("sort_order", { ascending: false }),
+    db
+      .from("sets")
+      .select(
+        "id, series_id, name_en, name_ja, name_source, release_date, card_count_listed, card_count_with_image",
+      )
+      .order("release_date", { ascending: false, nullsFirst: false }),
+    db.from("set_covers").select("set_id, base_url"),
+  ]);
+  if (series.error) fail("series", series.error);
+  if (sets.error) fail("sets", sets.error);
+  if (covers.error) fail("set covers", covers.error);
+
+  const coverBySet = new Map(covers.data.map((c) => [c.set_id, c.base_url]));
+  return series.data.map((s) => ({
+    id: s.id,
+    nameEn: s.name_en,
+    nameJa: s.name_ja,
+    sets: sets.data
+      .filter((set) => set.series_id === s.id)
+      .map((set) => ({
+        id: set.id,
+        nameEn: set.name_en,
+        nameJa: set.name_ja,
+        nameSource: set.name_source,
+        releaseDate: set.release_date,
+        cardCount: set.card_count_listed,
+        imageCount: set.card_count_with_image,
+        coverBaseUrl: coverBySet.get(set.id) ?? null,
+      })),
+  }));
+}
+
+export async function getSetIds(): Promise<string[]> {
+  "use cache";
+  cached();
+  const { data, error } = await createPublicClient().from("sets").select("id");
+  if (error) fail("set ids", error);
+  return data.map((s) => s.id);
+}
+
+export type SetDetail = SetSummary & {
+  series: { id: string; nameEn: string };
+  officialCount: number | null;
+  cards: CardSummary[];
+};
+
+export async function getSet(id: string): Promise<SetDetail | null> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: set, error } = await db
+    .from("sets")
+    .select(
+      "id, name_en, name_ja, name_source, release_date, card_count_listed, card_count_with_image, card_count_official, series(id, name_en)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail(`set ${id}`, error);
+  if (!set) return null;
+
+  const { data: cards, error: cardsError } = await db
+    .from("cards")
+    .select(CARD_SUMMARY_SELECT)
+    .eq("set_id", id)
+    .order("sort_number", { ascending: true, nullsFirst: false })
+    .order("local_id");
+  if (cardsError) fail(`cards of ${id}`, cardsError);
+
+  const summaries = (cards as CardSummaryRow[]).map(toSummary);
+  return {
+    id: set.id,
+    nameEn: set.name_en,
+    nameJa: set.name_ja,
+    nameSource: set.name_source,
+    releaseDate: set.release_date,
+    cardCount: set.card_count_listed,
+    imageCount: set.card_count_with_image,
+    officialCount: set.card_count_official,
+    coverBaseUrl: summaries.find((c) => c.imageBaseUrl)?.imageBaseUrl ?? null,
+    series: { id: set.series!.id, nameEn: set.series!.name_en },
+    cards: summaries,
+  };
+}
+
+// ---------- Cards ----------
+
+export type CardDetail = CardSummary & {
+  category: Database["public"]["Enums"]["card_category"];
+  rarity: { code: string; nameEn: string; effectProfile: string } | null;
+  illustrator: { name: string; slug: string } | null;
+  set: { id: string; nameEn: string; nameJa: string; nameSource: NameSource; releaseDate: string | null };
+  series: { id: string; nameEn: string };
+  pokemon: { dexId: number; nameEn: string; nameJa: string; slug: string }[];
+  hp: number | null;
+  types: string[] | null;
+  regulationMark: string | null;
+};
+
+export async function getCard(id: string): Promise<CardDetail | null> {
+  "use cache";
+  cached();
+  const { data, error } = await createPublicClient()
+    .from("cards")
+    .select(
+      `${CARD_SUMMARY_SELECT}, category, hp, types, regulation_mark,
+       rarities(code, name_en, effect_profile),
+       illustrators(name, slug),
+       sets(id, name_en, name_ja, name_source, release_date, series(id, name_en)),
+       card_pokemon(pokemon(dex_id, name_en, name_ja, slug))`,
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail(`card ${id}`, error);
+  if (!data) return null;
+
+  const set = data.sets!;
+  return {
+    ...toSummary(data as unknown as CardSummaryRow),
+    category: data.category,
+    hp: data.hp,
+    types: data.types,
+    regulationMark: data.regulation_mark,
+    rarity: data.rarities
+      ? {
+          code: data.rarities.code,
+          nameEn: data.rarities.name_en,
+          effectProfile: data.rarities.effect_profile,
+        }
+      : null,
+    illustrator: data.illustrators,
+    set: {
+      id: set.id,
+      nameEn: set.name_en,
+      nameJa: set.name_ja,
+      nameSource: set.name_source,
+      releaseDate: set.release_date,
+    },
+    series: { id: set.series!.id, nameEn: set.series!.name_en },
+    pokemon: data.card_pokemon
+      .map((cp) => cp.pokemon)
+      .filter((p): p is NonNullable<typeof p> => !!p)
+      .map((p) => ({ dexId: p.dex_id, nameEn: p.name_en, nameJa: p.name_ja, slug: p.slug })),
+  };
+}
+
+/** A small sample of card ids to prerender at build time; the rest render on first visit. */
+export async function getFeaturedCardIds(limit = 24): Promise<string[]> {
+  "use cache";
+  cached();
+  const cards = await getLatestCards(limit);
+  return cards.map((c) => c.id);
+}
+
+export async function getLatestCards(limit = 48): Promise<CardSummary[]> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: sets, error } = await db
+    .from("sets")
+    .select("id")
+    .gt("card_count_with_image", 0)
+    .order("release_date", { ascending: false })
+    .limit(3);
+  if (error) fail("latest sets", error);
+  const { data, error: cardsError } = await db
+    .from("cards")
+    .select(CARD_SUMMARY_SELECT)
+    .in(
+      "set_id",
+      sets.map((s) => s.id),
+    )
+    .eq("has_image", true)
+    .order("sort_number", { ascending: false })
+    .limit(limit);
+  if (cardsError) fail("latest cards", cardsError);
+  return (data as CardSummaryRow[]).map(toSummary);
+}
+
+export type RelatedCards = { samePokemon: CardSummary[]; sameIllustrator: CardSummary[] };
+
+export async function getRelatedCards(card: CardDetail, limit = 12): Promise<RelatedCards> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const dexIds = card.pokemon.map((p) => p.dexId);
+
+  const samePokemon = dexIds.length
+    ? await db
+        .from("cards")
+        .select(`${CARD_SUMMARY_SELECT}, card_pokemon!inner(dex_id)`)
+        .in("card_pokemon.dex_id", dexIds)
+        .eq("has_image", true)
+        .neq("id", card.id)
+        .order("source_updated_at", { ascending: false, nullsFirst: false })
+        .limit(limit)
+    : { data: [], error: null };
+  if (samePokemon.error) fail("related by Pokémon", samePokemon.error);
+
+  let sameIllustrator: CardSummary[] = [];
+  if (card.illustrator) {
+    const { data, error } = await db
+      .from("cards")
+      .select(`${CARD_SUMMARY_SELECT}, illustrators!inner(slug)`)
+      .eq("illustrators.slug", card.illustrator.slug)
+      .eq("has_image", true)
+      .neq("id", card.id)
+      .limit(limit);
+    if (error) fail("related by illustrator", error);
+    sameIllustrator = (data as unknown as CardSummaryRow[]).map(toSummary);
+  }
+
+  return {
+    samePokemon: (samePokemon.data as unknown as CardSummaryRow[]).map(toSummary),
+    sameIllustrator,
+  };
+}
+
+// ---------- Search ----------
+
+export async function searchCards(normalizedQuery: string, withImagesOnly: boolean): Promise<CardSummary[]> {
+  "use cache";
+  cached("hours");
+  const db = createPublicClient();
+  const { data, error } = await db.rpc("search_cards", {
+    q: normalizedQuery,
+    with_images_only: withImagesOnly,
+    max_results: 120,
+  });
+  if (error) fail("search", error);
+  if (!data.length) return [];
+
+  // The RPC returns cards in rank order; fetch their images and keep that order.
+  const ids = data.map((c) => c.id);
+  const { data: images, error: imagesError } = await db
+    .from("card_images")
+    .select("card_id, base_url")
+    .in("card_id", ids);
+  if (imagesError) fail("search images", imagesError);
+  const imageByCard = new Map(images.map((i) => [i.card_id, i.base_url]));
+  return data.map((c) => ({
+    id: c.id,
+    setId: c.set_id,
+    localId: c.local_id,
+    nameEn: c.name_en,
+    nameJa: c.name_ja,
+    nameSource: c.name_source,
+    imageBaseUrl: imageByCard.get(c.id) ?? null,
+  }));
+}
+
+// ---------- Illustrators & Pokémon ----------
+
+export type IllustratorSummary = { name: string; slug: string; cardCount: number; imageCount: number };
+
+export async function getIllustrators(): Promise<IllustratorSummary[]> {
+  "use cache";
+  cached();
+  const { data, error } = await createPublicClient()
+    .from("illustrator_stats")
+    .select("name, slug, card_count, image_count")
+    .order("image_count", { ascending: false })
+    .order("card_count", { ascending: false });
+  if (error) fail("illustrators", error);
+  return data.map((i) => ({
+    name: i.name!,
+    slug: i.slug!,
+    cardCount: i.card_count ?? 0,
+    imageCount: i.image_count ?? 0,
+  }));
+}
+
+export async function getIllustrator(
+  slug: string,
+): Promise<{ name: string; slug: string; cards: CardSummary[] } | null> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: illustrator, error } = await db
+    .from("illustrators")
+    .select("id, name, slug")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) fail(`illustrator ${slug}`, error);
+  if (!illustrator) return null;
+  const { data: cards, error: cardsError } = await db
+    .from("cards")
+    .select(CARD_SUMMARY_SELECT)
+    .eq("illustrator_id", illustrator.id)
+    .order("has_image", { ascending: false })
+    .order("source_updated_at", { ascending: false, nullsFirst: false });
+  if (cardsError) fail(`cards by ${slug}`, cardsError);
+  return {
+    name: illustrator.name,
+    slug: illustrator.slug,
+    cards: (cards as CardSummaryRow[]).map(toSummary),
+  };
+}
+
+export async function getPokemon(slug: string): Promise<{
+  dexId: number;
+  nameEn: string;
+  nameJa: string;
+  cards: CardSummary[];
+} | null> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const { data: pokemon, error } = await db
+    .from("pokemon")
+    .select("dex_id, name_en, name_ja")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) fail(`pokemon ${slug}`, error);
+  if (!pokemon) return null;
+  const { data: cards, error: cardsError } = await db
+    .from("cards")
+    .select(`${CARD_SUMMARY_SELECT}, card_pokemon!inner(dex_id)`)
+    .eq("card_pokemon.dex_id", pokemon.dex_id)
+    .order("has_image", { ascending: false })
+    .order("source_updated_at", { ascending: false, nullsFirst: false });
+  if (cardsError) fail(`cards of ${slug}`, cardsError);
+  return {
+    dexId: pokemon.dex_id,
+    nameEn: pokemon.name_en,
+    nameJa: pokemon.name_ja,
+    cards: (cards as unknown as CardSummaryRow[]).map(toSummary),
+  };
+}
