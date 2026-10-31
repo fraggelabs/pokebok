@@ -118,6 +118,32 @@ activity and has no automatic backups, so:
   `/admin`. Admin pages: homepage sections, themes, illustrator introductions, tag review queue, tag list,
   per-card tag editor.
 
+## 010 — Phase 6: holographic effects (2026-10-31)
+
+- **Our own implementation** (see 003): `src/components/cards/card-holo.tsx` + `holo.css`. The card image is never
+  changed; foil, sparkle and glare are blend-mode layers on top, driven by CSS custom properties that a damped spring
+  (`src/lib/holo/motion.ts`) updates on `requestAnimationFrame` only while something moves. Textures are generated
+  (CSS gradients, SVG noise); no third-party assets.
+- **Profiles:** none, holo-classic (foil only in the artwork window), reverse-holo (everything but the window),
+  holo-full (ex/V/VMAX), full-art-texture (SR/CSR, etched lines), illustration-rare (AR/SAR/CHR, gentle foil and
+  glitter), rainbow (HR), gold (UR), shiny (S/SSR), cosmos (radiant), ace-spec.
+- **Which card gets which profile:** TCGdex has no foil data. `resolveEffectProfile` (`src/lib/catalog/effects.ts`)
+  combines rarity, per-series rules (S-era "Secret Rare" = gold UR), the holo flag (Japanese R cards) and curated number
+  ranges for unrated secret cards (`effect-ranges.ts`, read off contact sheets of 13 sets, e.g. SV4a 191–337 shiny).
+  The import stores the result in `cards.effect_profile_auto`; `npm run effects:apply` recomputes it after rule changes.
+- **Overrides:** admins set a finish per card at `/admin/cards/[id]` (`card_effect_overrides`, admin-only RLS). Triggers
+  keep `cards.effect_profile` = override or automatic value, so the import never needs to know about overrides.
+- **Interaction:** the card page plays a short sweep on open, follows the mouse, and follows horizontal finger drags
+  (`touch-action: pan-y` keeps vertical scrolling native). Gallery tiles mount light layers on the first mouse hover only;
+  touch never arms them. Cards printed both plain and reverse holo get a finish switch. Gyroscope tilt was left out
+  (iOS needs a permission prompt for little gain).
+- **Reduced motion:** a still sheen, no tilt, no sweep (also enforced in CSS).
+- **Measured:** ~60 fps while dragging, on desktop and on a Pixel 7 profile with 4× CPU throttling (p95 frame 33 ms
+  there); the animation loop stops when the card rests. Headless Chromium renders without a GPU, so real devices
+  should do at least as well; not yet checked on a physical phone.
+- `search_cards` now returns whole rows (`(m.card).*`) instead of a hand-written column list, which broke when the
+  effect columns were added.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

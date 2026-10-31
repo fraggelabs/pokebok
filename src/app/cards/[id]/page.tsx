@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CardImage } from "@/components/cards/card-image";
+import { CardImage, MissingCardImage } from "@/components/cards/card-image";
+import { CardFinishViewer } from "@/components/cards/card-finish-viewer";
 import { CardRow } from "@/components/cards/card-tile";
-import { CardTilt } from "@/components/cards/card-tilt";
+import { hasReverseVariant } from "@/lib/catalog/effects";
 import { AdminCardLink } from "@/components/admin/admin-card-link";
 import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { getCardTags } from "@/lib/discovery/queries";
@@ -52,17 +53,25 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
 
       <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-16">
         <div className="mx-auto w-full max-w-sm md:max-w-none">
-          <CardTilt>
-            <div className="rounded-card shadow-card-hover">
-              <CardImage
-                baseUrl={card.imageBaseUrl}
-                alt={`${name} (${cardNumber(card)}), Japanese card`}
-                nameJa={card.nameJa}
-                variant="detail"
-                priority
-              />
-            </div>
-          </CardTilt>
+          {card.imageBaseUrl ? (
+            <CardFinishViewer
+              key={card.id}
+              profile={card.effectProfile}
+              reverseAvailable={hasReverseVariant(card.variants)}
+            >
+              <div className="rounded-card shadow-card-hover">
+                <CardImage
+                  baseUrl={card.imageBaseUrl}
+                  alt={`${name} (${cardNumber(card)}), Japanese card`}
+                  nameJa={card.nameJa}
+                  variant="detail"
+                  priority
+                />
+              </div>
+            </CardFinishViewer>
+          ) : (
+            <MissingCardImage nameJa={card.nameJa} />
+          )}
         </div>
 
         <div>

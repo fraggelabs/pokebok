@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { CardSummary } from "@/lib/catalog/queries";
 import { cardDisplayName, cardNumber, isUntranslated } from "@/lib/catalog/display";
-import { CardImage } from "./card-image";
+import { CardHolo } from "./card-holo";
+import { CardImage, MissingCardImage } from "./card-image";
 
 export function CardTile({
   card,
@@ -16,13 +17,19 @@ export function CardTile({
   return (
     <Link href={`/cards/${encodeURIComponent(card.id)}`} className="group block focus-visible:outline-none">
       <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
-        <CardImage
-          baseUrl={card.imageBaseUrl}
-          alt={`${name} (${cardNumber(card)})`}
-          nameJa={card.nameJa}
-          sizes={sizes}
-          priority={priority}
-        />
+        {card.imageBaseUrl ? (
+          <CardHolo profile={card.effectProfile} mode="tile">
+            <CardImage
+              baseUrl={card.imageBaseUrl}
+              alt={`${name} (${cardNumber(card)})`}
+              nameJa={card.nameJa}
+              sizes={sizes}
+              priority={priority}
+            />
+          </CardHolo>
+        ) : (
+          <MissingCardImage nameJa={card.nameJa} />
+        )}
       </div>
       <div className="mt-2.5 px-0.5">
         <p

@@ -24,7 +24,7 @@ export function Recommendations() {
       const ids = picks.map((p) => p.card_id);
       const { data } = await supabase
         .from("cards")
-        .select("id, set_id, local_id, name_en, name_ja, name_source, card_images(base_url)")
+        .select("id, set_id, local_id, name_en, name_ja, name_source, effect_profile, card_images(base_url)")
         .in("id", ids);
       if (!data || cancelled) return;
       const byId = new Map(data.map((c) => [c.id, c]));
@@ -40,6 +40,7 @@ export function Recommendations() {
             nameJa: c.name_ja,
             nameSource: c.name_source,
             imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
+            effectProfile: c.effect_profile,
           })),
       );
     })();

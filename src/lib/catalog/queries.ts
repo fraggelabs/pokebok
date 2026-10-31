@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
+import type { EffectProfile } from "./rarity";
 
 /**
  * Catalog reads. Everything here is public, cookie-free and cached ("catalog" tag), so pages
@@ -18,9 +19,11 @@ export type CardSummary = {
   nameJa: string;
   nameSource: NameSource;
   imageBaseUrl: string | null;
+  effectProfile: EffectProfile;
 };
 
-const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, name_ja, name_source, card_images(base_url)";
+const CARD_SUMMARY_SELECT =
+  "id, set_id, local_id, name_en, name_ja, name_source, effect_profile, card_images(base_url)";
 
 type CardSummaryRow = {
   id: string;
@@ -29,6 +32,7 @@ type CardSummaryRow = {
   name_en: string | null;
   name_ja: string;
   name_source: NameSource;
+  effect_profile: EffectProfile;
   card_images: { base_url: string }[] | null;
 };
 
@@ -41,6 +45,7 @@ function toSummary(row: CardSummaryRow): CardSummary {
     nameJa: row.name_ja,
     nameSource: row.name_source,
     imageBaseUrl: row.card_images?.[0]?.base_url ?? null,
+    effectProfile: row.effect_profile,
   };
 }
 
@@ -171,6 +176,7 @@ export type CardDetail = CardSummary & {
   hp: number | null;
   types: string[] | null;
   regulationMark: string | null;
+  variants: Record<string, boolean> | null;
 };
 
 export async function getCard(id: string): Promise<CardDetail | null> {
@@ -179,7 +185,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
   const { data, error } = await createPublicClient()
     .from("cards")
     .select(
-      `${CARD_SUMMARY_SELECT}, category, hp, types, regulation_mark,
+      `${CARD_SUMMARY_SELECT}, category, hp, types, regulation_mark, variants,
        rarities(code, name_en, effect_profile),
        illustrators(name, slug),
        sets(id, name_en, name_ja, name_source, release_date, series(id, name_en)),
@@ -197,6 +203,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
     hp: data.hp,
     types: data.types,
     regulationMark: data.regulation_mark,
+    variants: (data.variants as Record<string, boolean> | null) ?? null,
     rarity: data.rarities
       ? {
           code: data.rarities.code,
@@ -322,6 +329,7 @@ export async function searchCards(normalizedQuery: string, withImagesOnly: boole
     nameJa: c.name_ja,
     nameSource: c.name_source,
     imageBaseUrl: imageByCard.get(c.id) ?? null,
+    effectProfile: c.effect_profile,
   }));
 }
 

@@ -6,8 +6,23 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 type NameSource = "official" | "community" | "translation" | "auto" | "untranslated";
 type CardCategory = "pokemon" | "trainer" | "energy";
 
+type EffectProfile =
+  | "none"
+  | "holo-classic"
+  | "reverse-holo"
+  | "holo-full"
+  | "full-art-texture"
+  | "illustration-rare"
+  | "rainbow"
+  | "gold"
+  | "shiny"
+  | "cosmos"
+  | "ace-spec";
+
 type CardRow = {
   category: CardCategory;
+  effect_profile: EffectProfile;
+  effect_profile_auto: EffectProfile;
   has_image: boolean;
   hp: number | null;
   id: string;
@@ -36,6 +51,20 @@ export type Database = {
   };
   public: {
     Tables: {
+      card_effect_overrides: {
+        Row: { card_id: string; effect_profile: EffectProfile; note: string | null; updated_at: string };
+        Insert: { card_id: string; effect_profile: EffectProfile; note?: string | null; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["card_effect_overrides"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "card_effect_overrides_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: true;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       card_images: {
         Row: {
           base_url: string;
