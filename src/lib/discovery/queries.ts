@@ -109,7 +109,14 @@ export async function getThemes(): Promise<ThemeWithCards[]> {
         cardsWithTags(t.tag_slugs, THEME_PREVIEW_CARDS),
         countTagged(t.tag_slugs),
       ]);
-      return { slug: t.slug, title: t.title, description: t.description, tagSlugs: t.tag_slugs, cards, cardCount };
+      return {
+        slug: t.slug,
+        title: t.title,
+        description: t.description,
+        tagSlugs: t.tag_slugs,
+        cards,
+        cardCount,
+      };
     }),
   );
 }
