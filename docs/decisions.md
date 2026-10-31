@@ -79,6 +79,24 @@ Decided after the [data source spike](spikes/2026-10-31-data-sources.md): TCGdex
 - **Not done yet:** Google sign-in (needs Google Cloud OAuth credentials), CAPTCHA (needs a provider key), and a custom
   SMTP provider for production email. The full email-confirmation round trip has not been tested with a real inbox.
 
+## 008 — Zero-cost operations: daily sync and encrypted backups (2026-10-31)
+
+The owner wants a hobby site that costs only the domain. Supabase Free pauses projects after ~7 days of low
+activity and has no automatic backups, so:
+
+- **Daily sync** (`/api/cron/daily`, Vercel Cron `0 4 * * *`, allowed once a day on Hobby): compares all TCGdex sets
+  with the database and imports only new or changed sets (card list or image count), up to ~1 500 cards per run;
+  the rest follows the next day. Runs are logged in `import_runs` and the catalog cache is revalidated when something
+  changed. Protected by `CRON_SECRET` (Vercel sends it as a Bearer token). Each run is genuine database activity, which
+  also keeps the project from pausing. Name dictionary edits still need a full `npm run import:tcgdex`.
+- The import is shared code in `src/lib/import/tcgdex.ts` (CLI and cron). New illustrators get slugs that never
+  collide with existing ones, and existing slugs never change.
+- **Backups:** `npm run backup:user-data` exports users (id, email, dates), profiles, collections and wishlists,
+  encrypted with AES-256-GCM using `BACKUP_PASSPHRASE`. `.github/workflows/backup.yml` runs it weekly and keeps
+  artifacts for 90 days once the code is on GitHub. Passwords cannot be exported: after a total loss, users would be
+  re-created and asked to reset their password. The catalog is not backed up; it is re-importable.
+- **Email:** a free tier (Resend 100/day or Brevo 300/day) is enough for auth emails; chosen at launch.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every

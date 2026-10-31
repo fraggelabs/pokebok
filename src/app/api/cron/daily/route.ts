@@ -1,0 +1,34 @@
+import { timingSafeEqual } from "node:crypto";
+import { revalidateTag } from "next/cache";
+import { connection, NextResponse, type NextRequest } from "next/server";
+import { runDailySync } from "@/lib/import/daily-sync";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+// Vercel Hobby allows up to 300 s per invocation; the sync's card budget keeps well under that.
+export const maxDuration = 300;
+
+function authorized(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const given = Buffer.from(request.headers.get("authorization") ?? "");
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/**
+ * Daily job (vercel.json → crons). Vercel calls it with "Authorization: Bearer $CRON_SECRET".
+ * Imports new or changed Japanese sets and refreshes the catalog cache when something changed.
+ */
+export async function GET(request: NextRequest) {
+  await connection();
+  if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const result = await runDailySync(createAdminClient());
+    if (result.importedSets.length) revalidateTag("catalog", "max");
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("Daily sync failed", error);
+    return NextResponse.json({ error: "Sync failed" }, { status: 500 });
+  }
+}
