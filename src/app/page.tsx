@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { CardSlot } from "@/components/cards/card-slot";
+import { CardRow } from "@/components/cards/card-tile";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
+import { getLatestCards } from "@/lib/catalog/queries";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const latest = await getLatestCards(16);
   return (
     <PageContainer>
       <PageIntro eyebrow="Japanese Pokémon cards" title="A gallery for the cards you love.">
@@ -25,20 +27,19 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <section aria-labelledby="weekly-theme" className="mt-20">
-        <div className="flex items-end justify-between gap-4">
+      <section aria-labelledby="latest-releases" className="mt-20">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs tracking-[0.2em] text-text-subtle uppercase">Weekly theme</p>
-            <h2 id="weekly-theme" className="mt-2 text-2xl font-semibold tracking-tight">
-              Coming soon
+            <p className="text-xs tracking-[0.2em] text-text-subtle uppercase">New in Japan</p>
+            <h2 id="latest-releases" className="mt-2 text-2xl font-semibold tracking-tight">
+              Latest releases
             </h2>
           </div>
+          <Link href="/explore" className="shrink-0 text-sm text-text-muted hover:text-text">
+            View all
+          </Link>
         </div>
-        <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:gap-6 [&::-webkit-scrollbar]:hidden">
-          {Array.from({ length: 6 }, (_, i) => (
-            <CardSlot key={i} className="w-40 shrink-0 snap-start sm:w-52" />
-          ))}
-        </div>
+        <CardRow cards={latest} />
       </section>
     </PageContainer>
   );

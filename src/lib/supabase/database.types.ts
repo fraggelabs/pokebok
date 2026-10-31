@@ -1,0 +1,240 @@
+// Generated from the Supabase schema (generate_typescript_types). Do not edit by hand;
+// regenerate after migrations. Generic helper types from the generator are omitted.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type NameSource = "official" | "community" | "translation" | "auto" | "untranslated";
+type CardCategory = "pokemon" | "trainer" | "energy";
+
+type CardRow = {
+  category: CardCategory;
+  has_image: boolean;
+  hp: number | null;
+  id: string;
+  illustrator_id: number | null;
+  local_id: string;
+  name_en: string | null;
+  name_ja: string;
+  name_source: NameSource;
+  rarity_code: string | null;
+  regulation_mark: string | null;
+  search_text: string;
+  set_id: string;
+  sort_number: number | null;
+  source: string;
+  source_updated_at: string | null;
+  stage: string | null;
+  suffix: string | null;
+  types: string[] | null;
+  updated_at: string;
+  variants: Json | null;
+};
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "14.18";
+  };
+  public: {
+    Tables: {
+      card_images: {
+        Row: {
+          base_url: string;
+          card_id: string;
+          height: number | null;
+          is_japanese: boolean;
+          source: string;
+          width: number | null;
+        };
+        Insert: {
+          base_url: string;
+          card_id: string;
+          height?: number | null;
+          is_japanese?: boolean;
+          source: string;
+          width?: number | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["card_images"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "card_images_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      card_pokemon: {
+        Row: { card_id: string; dex_id: number };
+        Insert: { card_id: string; dex_id: number };
+        Update: { card_id?: string; dex_id?: number };
+        Relationships: [
+          {
+            foreignKeyName: "card_pokemon_card_id_fkey";
+            columns: ["card_id"];
+            isOneToOne: false;
+            referencedRelation: "cards";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "card_pokemon_dex_id_fkey";
+            columns: ["dex_id"];
+            isOneToOne: false;
+            referencedRelation: "pokemon";
+            referencedColumns: ["dex_id"];
+          },
+        ];
+      };
+      cards: {
+        Row: CardRow;
+        Insert: Partial<CardRow> & Pick<CardRow, "category" | "id" | "local_id" | "name_ja" | "set_id">;
+        Update: Partial<CardRow>;
+        Relationships: [
+          {
+            foreignKeyName: "cards_illustrator_id_fkey";
+            columns: ["illustrator_id"];
+            isOneToOne: false;
+            referencedRelation: "illustrators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "cards_rarity_code_fkey";
+            columns: ["rarity_code"];
+            isOneToOne: false;
+            referencedRelation: "rarities";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "cards_set_id_fkey";
+            columns: ["set_id"];
+            isOneToOne: false;
+            referencedRelation: "sets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      illustrators: {
+        Row: { bio_en: string | null; id: number; name: string; slug: string };
+        Insert: { bio_en?: string | null; name: string; slug: string };
+        Update: { bio_en?: string | null; name?: string; slug?: string };
+        Relationships: [];
+      };
+      import_runs: {
+        Row: {
+          error: string | null;
+          finished_at: string | null;
+          id: number;
+          source: string;
+          started_at: string;
+          stats: Json | null;
+          status: string;
+        };
+        Insert: {
+          error?: string | null;
+          finished_at?: string | null;
+          source: string;
+          started_at?: string;
+          stats?: Json | null;
+          status?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["import_runs"]["Insert"]>;
+        Relationships: [];
+      };
+      pokemon: {
+        Row: { dex_id: number; name_en: string; name_ja: string; name_ja_roma: string | null; slug: string };
+        Insert: {
+          dex_id: number;
+          name_en: string;
+          name_ja: string;
+          name_ja_roma?: string | null;
+          slug: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["pokemon"]["Insert"]>;
+        Relationships: [];
+      };
+      rarities: {
+        Row: { code: string; effect_profile: string; name_en: string; sort_order: number };
+        Insert: { code: string; effect_profile?: string; name_en: string; sort_order?: number };
+        Update: Partial<Database["public"]["Tables"]["rarities"]["Insert"]>;
+        Relationships: [];
+      };
+      series: {
+        Row: { id: string; name_en: string; name_ja: string; sort_order: number; updated_at: string };
+        Insert: { id: string; name_en: string; name_ja: string; sort_order: number; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["series"]["Insert"]>;
+        Relationships: [];
+      };
+      sets: {
+        Row: {
+          card_count_listed: number;
+          card_count_official: number | null;
+          card_count_total: number | null;
+          card_count_with_image: number;
+          id: string;
+          logo_url: string | null;
+          name_en: string;
+          name_ja: string;
+          name_source: NameSource;
+          release_date: string | null;
+          series_id: string;
+          source: string;
+          symbol_url: string | null;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["sets"]["Row"]> &
+          Pick<
+            Database["public"]["Tables"]["sets"]["Row"],
+            "id" | "name_en" | "name_ja" | "name_source" | "series_id"
+          >;
+        Update: Partial<Database["public"]["Tables"]["sets"]["Row"]>;
+        Relationships: [
+          {
+            foreignKeyName: "sets_series_id_fkey";
+            columns: ["series_id"];
+            isOneToOne: false;
+            referencedRelation: "series";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      illustrator_stats: {
+        Row: {
+          card_count: number | null;
+          id: number | null;
+          image_count: number | null;
+          name: string | null;
+          slug: string | null;
+        };
+        Relationships: [];
+      };
+      set_covers: {
+        Row: { base_url: string | null; card_id: string | null; set_id: string | null };
+        Relationships: [
+          {
+            foreignKeyName: "cards_set_id_fkey";
+            columns: ["set_id"];
+            isOneToOne: false;
+            referencedRelation: "sets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Functions: {
+      search_cards: {
+        Args: { max_results?: number; q: string; with_images_only?: boolean };
+        Returns: CardRow[];
+        SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
+      };
+    };
+    Enums: {
+      card_category: CardCategory;
+      name_source: NameSource;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};

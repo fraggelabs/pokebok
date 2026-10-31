@@ -35,6 +35,30 @@ The UK has an EU adequacy decision, so this is acceptable for GDPR; it is listed
 - The session-refreshing proxy runs only on personal routes (`/account`, `/collection`, `/auth`), so catalog pages stay static.
   Server Functions must verify the user with `getClaims()` themselves.
 
+## 006 — Phase 3 catalog: TCGdex only, image-first discovery (2026-10-31)
+
+Decided after the [data source spike](spikes/2026-10-31-data-sources.md): TCGdex is the only source for now.
+
+- **Import** (`npm run import:tcgdex`): 202 sets, 13 156 cards, 3 882 with Japanese images. Idempotent upserts on
+  TCGdex ids; TCGdex duplicates (BW3a, BW8a listed twice; repeated dex ids) are de-duplicated. Each run is logged
+  in `import_runs` (private table).
+- **English names:** set names for all sets in `data/set-names.tsv` (Bulbapedia translations, source-tagged).
+  Pokémon card names are built from PokeAPI species names plus prefix/suffix rules; trainers, energy and special
+  forms come from `data/card-names.tsv`. Names marked `official` are verified against TCGdex's English card list
+  (`npm run verify:card-names`). Unknown parts are never guessed: the Japanese name is shown instead.
+  Coverage: 97 % of cards with images, 77 % overall.
+- **Search:** `search_cards()` RPC. Text and query are normalized the same way (`src/lib/catalog/search.ts`:
+  case, Latin accents, full/half width, hiragana = katakana). PGroonga matches English, Japanese, romaji, set names,
+  card numbers and illustrators; trigram similarity (≥ 0.5) is only a fallback for typos. Checked with
+  `npm run check:search` (16 queries from the brief).
+- **Pages** are cached with `"use cache"` + `cacheTag("catalog")`. All set pages are prerendered; card pages
+  render on first visit and are then cached. Unknown ids show the not-found page with status 200 + `noindex`
+  (Next.js behavior once a loading state has streamed).
+- Sets without images are listed separately ("Images coming soon"); cards without an image show a labeled
+  placeholder. Images from other editions are never substituted.
+- **Known for Phase 6:** TCGdex rarity names do not map 1:1 to Japanese finishes (e.g. the gold UR Arceus VSTAR
+  S12a 262 is "Secret Rare"), so effect profiles need per-series rules and overrides.
+
 ## 004 — Theme stored in a cookie, applied by an inline script (2026-10-31)
 
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every
