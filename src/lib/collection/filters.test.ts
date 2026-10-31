@@ -10,6 +10,7 @@ function card(overrides: Partial<CollectionCard> & Pick<CollectionCard, "id">): 
     nameJa: "フシギダネ",
     nameSource: "auto",
     imageBaseUrl: null,
+    effectProfile: "none",
     addedAt: "2026-10-01T00:00:00Z",
     setNameEn: "Pokémon Card 151",
     setReleaseDate: "2023-06-16",

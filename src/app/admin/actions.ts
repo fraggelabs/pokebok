@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { readString } from "@/lib/auth/validation";
+import { isEffectProfile } from "@/lib/catalog/effects";
 
 /** Admin mutations. Each re-checks the role; RLS (is_admin) enforces it again in the database. */
 
@@ -206,5 +207,29 @@ export async function updateIllustratorBio(formData: FormData) {
         .eq("slug", readString(formData, "slug"))
     ).error,
   );
+  refresh();
+}
+
+/** Overrides the holo finish of one card ("auto" returns it to the import's rules). */
+export async function setCardEffect(formData: FormData) {
+  const db = await requireAdmin();
+  const cardId = readString(formData, "card_id");
+  const profile = readString(formData, "effect_profile");
+  const note = readString(formData, "note").slice(0, 200) || null;
+  if (profile === "auto") {
+    fail("clear effect", (await db.from("card_effect_overrides").delete().eq("card_id", cardId)).error);
+  } else {
+    if (!isEffectProfile(profile)) throw new Error("Invalid effect profile");
+    fail(
+      "set effect",
+      (
+        await db
+          .from("card_effect_overrides")
+          .upsert({ card_id: cardId, effect_profile: profile, note, updated_at: new Date().toISOString() })
+      ).error,
+    );
+  }
+  // Card pages and tiles are cached with the catalog.
+  updateTag("catalog");
   refresh();
 }

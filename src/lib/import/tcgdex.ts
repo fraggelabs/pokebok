@@ -14,7 +14,8 @@ import {
   type NameSource,
   type Species,
 } from "@/lib/catalog/names";
-import { mapRarity, type Rarity } from "@/lib/catalog/rarity";
+import { mapRarity, type EffectProfile, type Rarity } from "@/lib/catalog/rarity";
+import { resolveEffectProfile } from "@/lib/catalog/effects";
 import { normalizeSearchText } from "@/lib/catalog/search";
 import { SERIES_NAMES } from "@/lib/catalog/series";
 
@@ -172,6 +173,7 @@ export type CardRow = {
   suffix: string | null;
   regulation_mark: string | null;
   variants: Record<string, boolean> | null;
+  effect_profile_auto: EffectProfile;
   has_image: boolean;
   search_text: string;
   source_updated_at: string | null;
@@ -328,6 +330,14 @@ export function transform(input: {
       suffix: card.suffix ?? null,
       regulation_mark: card.regulationMark ?? null,
       variants: card.variants ?? null,
+      effect_profile_auto: resolveEffectProfile({
+        rarityCode: rarity?.code ?? null,
+        setId,
+        seriesId: set.serie.id,
+        localId: card.localId,
+        officialCount: set.cardCount?.official ?? null,
+        variants: card.variants ?? null,
+      }),
       has_image: !!card.image,
       search_text: [...new Set(searchTerms.filter((t): t is string => !!t).map(normalizeSearchText))].join(
         " ",

@@ -1,13 +1,14 @@
 /**
  * Maps TCGdex rarity strings to our rarity codes, display names and default
- * holo effect profiles. Effect profiles are refined in Phase 6; unknown
- * rarities get a slug code and no effect, and are reported by the import.
+ * holo effect profiles (refined per series in effects.ts). Unknown rarities
+ * get a slug code and no effect, and are reported by the import.
  */
 
 export type EffectProfile =
   | "none"
   | "holo-classic"
   | "reverse-holo"
+  | "holo-full"
   | "cosmos"
   | "full-art-texture"
   | "rainbow"
@@ -24,8 +25,8 @@ const KNOWN: Record<string, Omit<Rarity, "code">> = {
   rare: { nameEn: "Rare", sortOrder: 30, effectProfile: "none" },
   "holo-rare": { nameEn: "Holo Rare", sortOrder: 40, effectProfile: "holo-classic" },
   "rare-holo": { nameEn: "Holo Rare", sortOrder: 40, effectProfile: "holo-classic" },
-  "double-rare": { nameEn: "Double Rare", sortOrder: 50, effectProfile: "holo-classic" },
-  "triple-rare": { nameEn: "Triple Rare", sortOrder: 55, effectProfile: "holo-classic" },
+  "double-rare": { nameEn: "Double Rare", sortOrder: 50, effectProfile: "holo-full" },
+  "triple-rare": { nameEn: "Triple Rare", sortOrder: 55, effectProfile: "holo-full" },
   "character-rare": { nameEn: "Character Rare", sortOrder: 60, effectProfile: "illustration-rare" },
   "illustration-rare": { nameEn: "Illustration Rare", sortOrder: 65, effectProfile: "illustration-rare" },
   "ultra-rare": { nameEn: "Ultra Rare", sortOrder: 70, effectProfile: "full-art-texture" },
@@ -59,6 +60,11 @@ function slug(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** Default effect for one of our rarity codes; null for codes we do not know. */
+export function rarityEffect(code: string): EffectProfile | null {
+  return KNOWN[code]?.effectProfile ?? null;
 }
 
 /** Returns null for missing rarities ("", "None"): unknown is stored as unknown, never guessed. */

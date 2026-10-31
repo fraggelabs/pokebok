@@ -35,6 +35,7 @@ Database migrations live in `supabase/migrations/` and are applied to the Supaba
 | `npm run tags:sheets`       | Contact sheets of artwork cards for visual tagging (`.cache/sheets`)               |
 | `npm run tags:import`       | Load artwork tags from a TSV (`-- --file=… --source=ai`)                           |
 | `npm run set-admin`         | Grant the admin role to an account (`-- --email=…`, `--remove` to revoke)          |
+| `npm run effects:apply`     | Recompute each card's holo finish from the rules (`-- --dry-run` for a report)     |
 
 ## Project layout
 
