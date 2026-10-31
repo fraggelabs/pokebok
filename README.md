@@ -31,6 +31,7 @@ Database migrations live in `supabase/migrations/` and are applied to the Supaba
 | `npm run verify:card-names` | Check curated "official" English names against TCGdex's English cards              |
 | `npm run check:search`      | Run the search quality checks against the database                                 |
 | `npm run test:integration`  | Data isolation (RLS) tests against the real database (needs the secret key)        |
+| `npm run backup:user-data`  | Encrypted backup of user data (`-- --decrypt=file.bin` to read one)                |
 
 ## Project layout
 

@@ -63,6 +63,10 @@ export default function PrivacyPage() {
         <li>
           <strong>Email delivery</strong> for account confirmation and password resets.
         </li>
+        <li>
+          <strong>GitHub</strong> stores our weekly backups of account and collection data. Backups are
+          encrypted before upload and cannot be read without our passphrase. They are deleted after 90 days.
+        </li>
       </ul>
 
       <h2>Your rights</h2>
@@ -75,8 +79,8 @@ export default function PrivacyPage() {
 
       <h2>Retention</h2>
       <p>
-        Data is kept while your account exists and deleted when you delete your account. Backups held by our
-        database provider expire on their normal schedule.
+        Data is kept while your account exists and deleted when you delete your account. Encrypted backups
+        that still contain it expire within 90 days.
       </p>
     </LegalPage>
   );
