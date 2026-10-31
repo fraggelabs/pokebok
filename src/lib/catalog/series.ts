@@ -1,0 +1,20 @@
+/** English names for TCGdex's Japanese series ids, in release order. Era names follow Bulbapedia. */
+export const SERIES_NAMES: Record<string, { nameEn: string; sortOrder: number }> = {
+  PMCG: { nameEn: "Original", sortOrder: 10 },
+  neo: { nameEn: "neo", sortOrder: 20 },
+  VS: { nameEn: "VS", sortOrder: 30 },
+  web: { nameEn: "web", sortOrder: 40 },
+  e: { nameEn: "e-Card", sortOrder: 50 },
+  ADV: { nameEn: "ADV", sortOrder: 60 },
+  PCG: { nameEn: "PCG", sortOrder: 70 },
+  DP: { nameEn: "Diamond & Pearl", sortOrder: 80 },
+  DPt: { nameEn: "Platinum", sortOrder: 85 },
+  L: { nameEn: "LEGEND", sortOrder: 90 },
+  BW: { nameEn: "Black & White", sortOrder: 100 },
+  XY: { nameEn: "XY", sortOrder: 110 },
+  XYb: { nameEn: "XY BREAK", sortOrder: 115 },
+  SM: { nameEn: "Sun & Moon", sortOrder: 120 },
+  S: { nameEn: "Sword & Shield", sortOrder: 130 },
+  SV: { nameEn: "Scarlet & Violet", sortOrder: 140 },
+  M: { nameEn: "MEGA", sortOrder: 150 },
+};

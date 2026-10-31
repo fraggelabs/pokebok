@@ -1,0 +1,268 @@
+# English names for Japanese trainer, energy and special Pokémon card names, keyed by the exact
+# Japanese card name. Pokémon names are otherwise built automatically from species names.
+# Columns: name_ja <TAB> name_en <TAB> name_source (official | community | translation)
+# "official"   = name printed on an English card; verified by scripts/verify-card-names.ts against
+#                TCGdex's English card list.
+# "translation" = our own translation; no matching English card name was found.
+# Names not listed here stay untranslated (shown in Japanese) rather than guessed.
+#
+# --- Pokémon forms the automatic rules cannot build ---
+オーガポン みどりのめんex	Teal Mask Ogerpon ex	official
+オーガポン かまどのめんex	Hearthflame Mask Ogerpon ex	official
+オーガポン いどのめんex	Wellspring Mask Ogerpon ex	official
+オーガポン いしずえのめんex	Cornerstone Mask Ogerpon ex	official
+オーガポン みどりのめん	Teal Mask Ogerpon	official
+オーガポン かまどのめん	Hearthflame Mask Ogerpon	official
+オーガポン いどのめん	Wellspring Mask Ogerpon	official
+オーガポン いしずえのめん	Cornerstone Mask Ogerpon	official
+ガチグマ アカツキex	Bloodmoon Ursaluna ex	official
+ガチグマ アカツキ	Bloodmoon Ursaluna	official
+オリジンパルキアVSTAR	Origin Forme Palkia VSTAR	official
+オリジンパルキアV	Origin Forme Palkia V	official
+オリジンディアルガVSTAR	Origin Forme Dialga VSTAR	official
+オリジンディアルガV	Origin Forme Dialga V	official
+ブラックキュレムex	Black Kyurem ex	official
+スピンロトム	Fan Rotom	official
+カットロトム	Mow Rotom	official
+ヒートロトム	Heat Rotom	official
+ウォッシュロトム	Wash Rotom	official
+フロストロトム	Frost Rotom	official
+ポワルン たいようのすがた	Castform Sunny Form	official
+かがやくヒスイ オオニューラ	Radiant Hisuian Sneasler	official
+#
+# --- Supporters ---
+博士の研究	Professor's Research	official
+博士の研究(オーリム博士)	Professor's Research (Professor Sada)	community
+博士の研究(フトゥー博士)	Professor's Research (Professor Turo)	community
+博士の研究(ナナカマド博士)	Professor's Research (Professor Rowan)	community
+ボスの指令	Boss's Orders	official
+ボスの指令(ゲーチス)	Boss's Orders (Ghetsis)	community
+ボスの指令(アカギ)	Boss's Orders (Cyrus)	community
+ナンジャモ	Iono	official
+アカマツ	Crispin	official
+ペパー	Arven	official
+スグリ	Kieran	official
+アクロマの実験	Colress's Experiment	official
+アクロマの執念	Colress's Tenacity	official
+スイレンのお世話	Lana's Aid	official
+ボタン	Penny	official
+カイ	Irida	official
+ツツジ	Roxanne	official
+タロ	Lacey	official
+ネリネ	Amarys	official
+カキツバタ	Drayton	official
+メロコ	Mela	official
+ピーニャ	Giacomo	official
+ビワ	Eri	official
+シュウメイ	Atticus	official
+オルティガ	Ortega	official
+フトゥー博士のシナリオ	Professor Turo's Scenario	official
+オーリム博士の気迫	Professor Sada's Vitality	official
+シロナの覇気	Cynthia's Ambition	official
+チェレンの気くばり	Cheren's Care	official
+ザクロ	Grant	official
+ジャッジマン	Judge	official
+ネモ	Nemona	official
+ゼイユ	Carmine	official
+アンズの秘技	Janine's Secret Art	official
+ブライア	Briar	official
+マツバの確信	Morty's Conviction	official
+オモダカ	Geeta	official
+サカキのカリスマ	Giovanni's Charisma	official
+パルデアの学生	Paldean Student	official
+ウォロ	Volo	official
+おじょうさま	Lady	official
+ルチアのアピール	Lisia's Appeal	official
+サザレ	Perrin	official
+ポピー	Poppy	official
+ジニア	Jacq	official
+グルーシャ	Grusha	official
+チリ	Rika	official
+探検家の先導	Explorer's Guidance	official
+ヒビキの冒険	Ethan's Adventure	official
+カシオペア	Cassiopeia	official
+クラベル	Clavell	official
+ネルケ	Clive	official
+エリカの招待	Erika's Invitation	official
+サワロ	Saguaro	official
+キハダ	Dendra	official
+パラソルおねえさん	Parasol Lady	official
+リップ	Tulip	official
+ミモザ	Miriam	official
+ジンダイ	Brandon	official
+スズナ	Candice	official
+ワタル	Lance	official
+ネジキ	Thorton	official
+メリッサ	Fantina	official
+セレナ	Serena	official
+ミクリ	Wallace	official
+野盗三姉妹	Miss Fortune Sisters	official
+シマボシ	Cyllene	official
+デンボク	Kamado	official
+セキ	Adaman	official
+キバナ	Raihan	official
+アイリスの闘志	Iris's Fighting Spirit	official
+メロン	Melony	official
+サーファー	Surfer	official
+カミツレのきらめき	Elesa's Sparkle	official
+MCの盛り上げ	Emcee's Hype	official
+ドラセナ	Drasna	official
+ゴヨウ	Lucian	official
+クセロシキのたくらみ	Xerosic's Machinations	official
+ハッサク	Hassel	official
+アオキの手際	Larry's Skill	official
+アオキ	Larry	official
+タケシのスカウト	Brock's Scouting	official
+ハイダイ	Kofu	official
+管理人	Caretaker	official
+センリ	Norman	official
+ライム	Ryme	official
+ナナミの手助け	Daisy's Help	official
+マサキの転送	Bill's Transfer	official
+ハヤト	Falkner	official
+シキミ	Shauntal	official
+パルデアの仲間たち	Friends in Paldea	official
+ヒョウタ	Roark	official
+スター団のしたっぱ	Team Star Grunt	official
+カエデ	Katy	official
+シンオウの仲間たち	Friends in Sinnoh	official
+ナタネの活気	Gardenia's Vigor	official
+ヒスイの仲間たち	Friends in Hisui	official
+ロケット団のサカキ	Team Rocket's Giovanni	official
+ロケット団のアテナ	Team Rocket's Ariana	official
+ロケット団のアポロ	Team Rocket's Archer	official
+ロケット団のラムダ	Team Rocket's Petrel	official
+ロケット団のランス	Team Rocket's Proton	official
+ベルのまごころ	Bianca's Devotion	official
+モミ	Cheryl	official
+シトロンの機転	Clemont's Quick Wit	official
+ミカンのまなざし	Jasmine's Gaze	official
+コルサ	Brassius	official
+レホール	Raifort	official
+タイム	Tyme	official
+#
+# --- Items, tools and Pokémon Tools ---
+ポケモンいれかえ	Switch	official
+ハイパーボール	Ultra Ball	official
+ネストボール	Nest Ball	official
+すごいつりざお	Super Rod	official
+ふしぎなアメ	Rare Candy	official
+なかよしポフィン	Buddy-Buddy Poffin	official
+カウンターキャッチャー	Counter Catcher	official
+勇気のおまもり	Bravery Charm	official
+緊急ボード	Rescue Board	official
+大地の器	Earthen Vessel	official
+ロストスイーパー	Lost Vacuum	official
+改造ハンマー	Enhanced Hammer	official
+スーパーエネルギー回収	Superior Energy Retrieval	official
+むしとりセット	Bug Catching Set	official
+テラスタルオーブ	Tera Orb	official
+ワザマシン エヴォリューション	Technical Machine: Evolution	official
+ワザマシン デヴォリューション	Technical Machine: Devolution	official
+ワザマシン エナジーターボ	Technical Machine: Turbo Energize	official
+ワザマシン やみうち	Technical Machine: Blindside	official
+ブーストエナジー 古代	Ancient Booster Energy Capsule	official
+ブーストエナジー 未来	Future Booster Energy Capsule	official
+ゴージャスマント	Luxurious Cape	official
+ダークパッチ	Dark Patch	official
+こだわりベルト	Choice Belt	official
+ポケモンキャッチャー	Pokémon Catcher	official
+ポケギア3.0	Pokégear 3.0	official
+カウンターゲイン	Counter Gain	official
+なぞの化石	Unidentified Fossil	official
+夜のタンカ	Night Stretcher	official
+エネルギーつけかえ	Energy Switch	official
+ガラスのラッパ	Glass Trumpet	official
+まけんきハチマキ	Defiance Band	official
+きらめく結晶	Sparkling Crystal	official
+マキシマムベルト	Maximum Belt	official
+テクノレーダー	Techno Radar	official
+キャプチャーアロマ	Capturing Aroma	official
+森の封印石	Forest Seal Stone	official
+空の封印石	Sky Seal Stone	official
+葉隠れポンチョ	Leafy Camo Poncho	official
+ダメージポンプ	Damage Pump	official
+災いの箱	Box of Disaster	official
+ヒスイのヘビーボール	Hisuian Heavy Ball	official
+学習装置	Exp. Share	official
+Nのポイントアップ	N's PP Up	official
+レベルボール	Level Ball	official
+いいきずぐすり	Super Potion	official
+プライムキャッチャー	Prime Catcher	official
+ホップのバッグ	Hop's Bag	official
+ホップのこだわりハチマキ	Hop's Choice Band	official
+せいなるはい	Sacred Ash	official
+シロナのパワーウエイト	Cynthia's Power Weight	official
+パワータブレット	Power Tablet	official
+アンフェアスタンプ	Unfair Stamp	official
+ハイパーアロマ	Hyper Aroma	official
+ポケバイタルA	Poké Vital A	official
+プレシャスキャリー	Precious Trolley	official
+エネルギーシール	Energy Sticker	official
+ロケット団のスーパーボール	Team Rocket's Great Ball	official
+ロケット団のレシーバー	Team Rocket's Transceiver	official
+古びたふたの化石	Antique Cover Fossil	official
+古びたかいの化石	Antique Helix Fossil	official
+古びたこうらの化石	Antique Dome Fossil	official
+古びたひみつのコハク	Antique Old Amber	official
+スーパーボール	Great Ball	official
+リーリエのしんじゅ	Lillie's Pearl	official
+ペパーのサンドウィッチ	Arven's Sandwich	official
+エネルギー転送PRO	Energy Search Pro	official
+ダークボール	Dusk Ball	official
+メガトンブロアー	Megaton Blower	official
+ラブラブボール	Love Ball	official
+サバイブギプス	Survival Brace	official
+ラッキーメット	Lucky Helmet	official
+はげましのてがみ	Letter of Encouragement	official
+安全ゴーグル	Protective Goggles	official
+大きなふうせん	Big Air Balloon	official
+ガチガチバンド	Rigid Band	official
+たべのこし	Leftovers	official
+シークレットボックス	Secret Box	official
+ハンディサーキュレーター	Handheld Fan	official
+ゴツゴツメット	Rocky Helmet	official
+ピクニックバスケット	Picnic Basket	official
+エレキジェネレーター	Electric Generator	official
+トレッキングシューズ	Trekking Shoes	official
+ガッツのつるはし	Gutsy Pickaxe	official
+#
+# --- Stadiums ---
+ボウルタウン	Artazon	official
+ゼロの大空洞	Area Zero Underdepths	official
+タウンデパート	Town Store	official
+ビーチコート	Beach Court	official
+崩れたスタジアム	Collapsed Stadium	official
+マグマの滝壺	Magma Basin	official
+シンオウ神殿	Temple of Sinnoh	official
+コトブキムラ	Jubilife Village	official
+ジャミングタワー	Jamming Tower	official
+ハッコウシティ	Levincia	official
+ニュートラルセンター	Neutralization Zone	official
+ポケモンリーグ本部	Pokémon League Headquarters	official
+お祭り会場	Festival Grounds	official
+大口の沼	Gapejaw Bog	official
+ミラージュゲート	Mirage Gate	official
+Nの城	N's Castle	official
+ハロンタウン	Postwick	official
+サイクリングロード	Cycling Road	official
+テーブルシティ	Mesagoza	official
+ロストシティ	Lost City	official
+エイチ湖	Lake Acuity	official
+偉大な大樹	Grand Tree	official
+#
+# --- Special energy ---
+ダブルターボエネルギー	Double Turbo Energy	official
+ジェットエネルギー	Jet Energy	official
+ルミナスエネルギー	Luminous Energy	official
+リバーサルエネルギー	Reversal Energy	official
+レガシーエネルギー	Legacy Energy	official
+スパイクエネルギー	Spiky Energy	official
+セラピーエネルギー	Therapeutic Energy	official
+Vガードエネルギー	V Guard Energy	official
+ロケット団エネルギー	Team Rocket's Energy	official
+ブーメランエネルギー	Boomerang Energy	official
+ミストエネルギー	Mist Energy	official
+フュージョンエネルギー	Fusion Strike Energy	official
+ネオアッパーエネルギー	Neo Upper Energy	official
+ギフトエネルギー	Gift Energy	official
