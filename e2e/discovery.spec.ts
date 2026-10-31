@@ -3,6 +3,14 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { createTestUser, deleteTestUser, signIn, type TestUser } from "./helpers/test-user";
 
+test("homepage shows the latest sets and cards", async ({ page }) => {
+  await page.goto("/");
+  const sets = page.getByRole("region", { name: "Latest sets" });
+  await expect(sets.locator('a[href^="/sets/"]').first()).toBeVisible();
+  const cards = page.getByRole("region", { name: "Latest cards" });
+  await expect(cards.locator('a[href^="/cards/"]').first()).toBeVisible();
+});
+
 test("homepage shows a featured illustrator", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Featured illustrator")).toBeVisible();
