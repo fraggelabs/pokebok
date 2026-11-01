@@ -7,7 +7,8 @@ import { PageContainer } from "@/components/layout/page-intro";
 import { MAX_DISPLAY_NAME_LENGTH, PASSWORD_RULES } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../auth/actions";
-import { changePassword, deleteAccount, updateDisplayName, updateEmail } from "./actions";
+import { MfaSetup } from "@/components/account/mfa-setup";
+import { changePassword, deleteAccount, turnOffMfa, updateDisplayName, updateEmail } from "./actions";
 import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
@@ -30,12 +31,14 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) redirect("/auth/sign-in?next=/account");
 
-  const [{ data: userData }, { data: profile }, params] = await Promise.all([
+  const [{ data: userData }, { data: profile }, { data: factors }, params] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("profiles").select("display_name").maybeSingle(),
+    supabase.auth.mfa.listFactors(),
     searchParams,
   ]);
   const user = userData.user;
+  const mfaOn = (factors?.totp.length ?? 0) > 0;
   const pendingEmail = user?.new_email;
 
   return (
@@ -43,6 +46,13 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
       {params.updated === "password" && (
         <p role="status" className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
           Your new password is saved.
+        </p>
+      )}
+      {(params.mfa === "on" || params.mfa === "off") && (
+        <p role="status" className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+          {params.mfa === "on"
+            ? "Two-step verification is on. Next time you sign in, have your authenticator app ready."
+            : "Two-step verification is off."}
         </p>
       )}
 
@@ -80,6 +90,34 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
           />
           <TextField name="confirm" label="Repeat new password" type="password" autoComplete="new-password" />
         </SettingForm>
+      </Section>
+
+      <Section title="Two-step verification">
+        {params.mfa === "admin" && (
+          <p role="status" className="rounded-lg border border-border bg-surface-raised px-4 py-3 text-sm">
+            The admin pages need two-step verification. Turn it on below to open them.
+          </p>
+        )}
+        {mfaOn ? (
+          <>
+            <p className="text-sm text-text-muted">
+              <strong className="text-text">On.</strong> Signing in asks for a code from your authenticator
+              app as well as your password.
+            </p>
+            <SettingForm action={turnOffMfa} submitLabel="Turn off" danger>
+              <TextField name="confirm" label='Type "OFF" to confirm' autoComplete="off" />
+            </SettingForm>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-text-muted">
+              Protect your account with a code from an authenticator app on your phone, asked for every time
+              you sign in. If you lose the phone, email us from your account&apos;s address and we&apos;ll
+              help you back in.
+            </p>
+            <MfaSetup />
+          </>
+        )}
       </Section>
 
       <Section title="Your data">

@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { needsSecondStep, readCode, secondStepPath } from "@/lib/auth/mfa";
 import { readString, safeNextPath, validateEmail, validatePassword } from "@/lib/auth/validation";
 import { siteUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +45,32 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     if (error.code === "invalid_credentials") return { error: "Incorrect email or password.", email };
     return { error: authErrorMessage(error), email };
   }
-  redirect(safeNextPath(readString(formData, "next")));
+  const next = safeNextPath(readString(formData, "next"));
+  if (await needsSecondStep(supabase)) redirect(secondStepPath(next));
+  redirect(next);
+}
+
+/** Second sign-in step for users with two-step verification: the code from their app. */
+export async function verifySecondStep(_prev: FormState, formData: FormData): Promise<FormState> {
+  const code = readCode(readString(formData, "code"));
+  if (!code) return { error: "Enter the 6-digit code from your authenticator app." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) redirect("/auth/sign-in");
+  const next = safeNextPath(readString(formData, "next"));
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const factor = factors?.totp[0];
+  if (!factor) redirect(next);
+
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+  if (error) {
+    if (error.status === 429) return { error: "Too many attempts. Please wait a few minutes and try again." };
+    return {
+      error: "That code didn't work. Check that the time on your phone is right, then try a new code.",
+    };
+  }
+  redirect(next);
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {

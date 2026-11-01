@@ -1,6 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { createTestUser, deleteTestUser, signIn, userExists, type TestUser } from "./helpers/test-user";
+import { createClient } from "@supabase/supabase-js";
+import {
+  createTestUser,
+  deleteTestUser,
+  enrollTotp,
+  setRole,
+  signIn,
+  userExists,
+  type TestUser,
+} from "./helpers/test-user";
+import { totp } from "./helpers/totp";
 
 // Each test gets its own throwaway user; the two projects (desktop, mobile) run in parallel.
 let user: TestUser;
@@ -137,6 +147,57 @@ test("collection pages have no WCAG A/AA violations", async ({ page, isMobile })
       expect(results.violations.map((v) => `${scheme} ${path}: ${v.id}`)).toEqual([]);
     }
   }
+});
+
+test("two-step verification: set it up, then sign-in asks for a code", async ({ page }) => {
+  await signIn(page, user, "/account");
+  await page.getByRole("button", { name: "Set up two-step verification" }).click();
+  await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
+  const secret = (await page.locator("code").first().textContent())!.trim();
+  await page.getByLabel("Code from the app").fill(totp(secret));
+  await page.getByRole("button", { name: "Turn on" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Two-step verification is on" })).toBeVisible();
+  user.totpSecret = secret;
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
+
+  // Password alone opens nothing: the code form comes first, also for direct links.
+  await page.goto("/auth/sign-in?next=/collection");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/auth\/mfa\?next=%2Fcollection/);
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/auth\/mfa\?next=%2Faccount/);
+  await page.getByLabel("Code").fill("000000");
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "didn't work" })).toBeVisible();
+  await page.getByLabel("Code").fill(totp(secret));
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page).toHaveURL("/account");
+});
+
+test("with two-step verification on, a password-only session cannot touch the data", async () => {
+  await enrollTotp(user);
+  const client = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  await client.auth.signInWithPassword({ email: user.email, password: user.password });
+  const insert = await client.from("collection_items").insert({ card_id: "sv03.5-199" });
+  expect(insert.error).not.toBeNull();
+  const read = await client.from("profiles").select("user_id");
+  expect(read.data).toEqual([]);
+});
+
+test("admins without two-step verification are sent to set it up", async ({ page }) => {
+  await setRole(user, "admin");
+  await signIn(page, user, "/account");
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/account\?mfa=admin/);
+  await expect(page.getByText("The admin pages need two-step verification")).toBeVisible();
 });
 
 test("export contains the user's own data", async ({ page }) => {
