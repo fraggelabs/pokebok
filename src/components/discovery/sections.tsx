@@ -72,17 +72,66 @@ export function FeatureCarousel({
   );
 }
 
+/**
+ * The shared layout of the weekly theme and the featured illustrator, which sit side by side:
+ * the same text block height (three lines, clamped), the same card row and the button at the
+ * bottom, so the two panels line up whatever their texts.
+ */
+function FeaturePanel({
+  id,
+  eyebrow,
+  title,
+  text,
+  tone,
+  cards,
+  cardsLabel,
+  href,
+  action,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  tone: string;
+  cards: CardSummary[];
+  cardsLabel: string;
+  href: string;
+  action: string;
+}) {
+  return (
+    <Panel aria-labelledby={id} tone={tone} className="flex h-full flex-col">
+      <p className="mb-1 text-sm font-medium text-accent">{eyebrow}</p>
+      <h2 id={id} className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+        {title}
+      </h2>
+      <p className="mt-2 line-clamp-3 min-h-[3lh] max-w-2xl leading-relaxed text-pretty text-text-muted">
+        {text}
+      </p>
+      <div className="mt-6">
+        <FeatureCarousel cards={cards} label={cardsLabel} bleed="panel" />
+      </div>
+      <div className="mt-auto pt-2">
+        <ButtonLink href={href} variant="secondary">
+          {action}
+        </ButtonLink>
+      </div>
+    </Panel>
+  );
+}
+
 export function WeeklyThemeSection({ theme }: { theme: ThemeWithCards }) {
   return (
-    <Panel aria-labelledby="weekly-theme" tone="var(--stage-glow-2)">
-      <SectionHeader id="weekly-theme" eyebrow="This week's theme" title={theme.title}>
-        {theme.description}
-      </SectionHeader>
-      <FeatureCarousel cards={theme.cards.slice(0, 20)} label={`${theme.title} cards`} bleed="panel" />
-      <ButtonLink href={`/themes/${theme.slug}`} variant="secondary" className="mt-2">
-        Explore the theme
-      </ButtonLink>
-    </Panel>
+    <FeaturePanel
+      id="weekly-theme"
+      eyebrow="This week's theme"
+      title={theme.title}
+      text={theme.description ?? `${cardCount(theme.cardCount)} with this artwork.`}
+      tone="var(--stage-glow-2)"
+      cards={theme.cards.slice(0, 20)}
+      cardsLabel={`${theme.title} cards`}
+      href={`/themes/${theme.slug}`}
+      action="Explore the theme"
+    />
   );
 }
 
@@ -94,21 +143,19 @@ export function FeaturedIllustratorSection({ illustrator }: { illustrator: Featu
         ? `in ${illustrator.firstYear}`
         : null;
   return (
-    <Panel aria-labelledby="featured-illustrator" tone="var(--stage-glow)">
-      <SectionHeader id="featured-illustrator" eyebrow="Featured illustrator" title={illustrator.name}>
-        <p className="line-clamp-4 max-w-xl leading-relaxed">
-          {illustrator.bio ??
-            `${illustrator.name} has illustrated ${illustrator.cardCount} cards in our catalog${span ? `, ${span}` : ""}.`}
-        </p>
-      </SectionHeader>
-      <FeatureCarousel cards={illustrator.cards} label={`Cards by ${illustrator.name}`} bleed="panel" />
-      <ButtonLink
-        href={`/illustrators/${encodeURIComponent(illustrator.slug)}`}
-        variant="secondary"
-        className="mt-2"
-      >
-        See all {cardCount(illustrator.cardCount)}
-      </ButtonLink>
-    </Panel>
+    <FeaturePanel
+      id="featured-illustrator"
+      eyebrow="Featured illustrator"
+      title={illustrator.name}
+      text={
+        illustrator.bio ??
+        `${illustrator.name} has illustrated ${illustrator.cardCount} cards in our catalog${span ? `, ${span}` : ""}.`
+      }
+      tone="var(--stage-glow)"
+      cards={illustrator.cards}
+      cardsLabel={`Cards by ${illustrator.name}`}
+      href={`/illustrators/${encodeURIComponent(illustrator.slug)}`}
+      action={`See all ${cardCount(illustrator.cardCount)}`}
+    />
   );
 }

@@ -29,11 +29,12 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
+        {/* Centred in the space between the name and the buttons on the right. */}
+        <nav aria-label="Main" className="mx-auto hidden md:block">
           <HeaderNavLinks />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
           <Link href="/#search" aria-label="Search cards" className={iconButton}>
             <SearchIcon className="size-5" />
           </Link>
