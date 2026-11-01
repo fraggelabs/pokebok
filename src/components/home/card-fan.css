@@ -8,6 +8,10 @@
  * Coming forward is instant (the card grows as it overlaps its neighbours, so it reads as being
  * lifted towards you); going back, z-index steps down over the same time the card settles, so it
  * slides back behind its neighbours one by one instead of snapping behind them mid-flight.
+ *
+ * A mouse must rest on a card for --intent before it lifts, so sweeping the pointer across the
+ * hand doesn't flick every card forward. Keyboard focus lifts at once. On touch screens there is
+ * no hover: the first tap lifts a card (data-active, set by fan-touch.tsx), the second opens it.
  */
 .fan {
   --spread: 1;
@@ -15,9 +19,15 @@
   height: clamp(12.5rem, 30vw, 22rem);
 }
 
-.fan:hover,
-.fan:focus-within {
+.fan:focus-within,
+.fan:has(.fan__card[data-active]) {
   --spread: 1.25;
+}
+
+@media (hover: hover) {
+  .fan:hover {
+    --spread: 1.25;
+  }
 }
 
 .fan__card {
@@ -25,6 +35,7 @@
   --turn: 1;
   --grow: 1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --intent: 160ms;
   position: absolute;
   bottom: 8%;
   left: 50%;
@@ -41,8 +52,8 @@
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
 
-.fan__card:hover,
-.fan__card:focus-within {
+.fan__card:focus-within,
+.fan__card[data-active] {
   --lift: -1.5rem;
   --turn: 0.45;
   --grow: 1.07;
@@ -50,6 +61,25 @@
   transition:
     transform 650ms var(--ease),
     z-index 0s;
+}
+
+@media (hover: hover) {
+  .fan__card:hover {
+    --lift: -1.5rem;
+    --turn: 0.45;
+    --grow: 1.07;
+    z-index: 11;
+    transition:
+      transform 650ms var(--ease) var(--intent),
+      z-index 0s var(--intent);
+  }
+
+  .fan__card:hover > a {
+    box-shadow:
+      var(--card-shadow-hover),
+      0 28px 40px -18px rgb(20 16 60 / 0.55);
+    transition: box-shadow 650ms var(--ease) var(--intent);
+  }
 }
 
 /* The cards' own shadow: a soft pool of indigo below the hand, deeper under a lifted card. */
@@ -60,8 +90,8 @@
   transition: box-shadow 650ms var(--ease);
 }
 
-.fan__card:hover > a,
-.fan__card:focus-within > a {
+.fan__card:focus-within > a,
+.fan__card[data-active] > a {
   box-shadow:
     var(--card-shadow-hover),
     0 28px 40px -18px rgb(20 16 60 / 0.55);
