@@ -4,9 +4,12 @@ import { LegalPage } from "../legal-page";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
+// Cloudflare Turnstile is only used when it is configured, and the policy only names it then.
+const usesTurnstile = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="October 31, 2026">
+    <LegalPage title="Privacy Policy" updated="November 1, 2026">
       <h2>Summary</h2>
       <p>
         PokeBok is a non-commercial fan site. We collect only what is needed to keep your card collection and
@@ -34,6 +37,11 @@ export default function PrivacyPage() {
           authentication provider), plus sign-in timestamps.
         </li>
         <li>
+          <strong>Sign-in sessions:</strong> for each device you are signed in on, our authentication provider
+          keeps the IP address and browser the session started from, until you sign out or the session
+          expires. It is used to keep you signed in and to protect your account.
+        </li>
+        <li>
           <strong>Profile:</strong> an optional display name.
         </li>
         <li>
@@ -48,7 +56,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Technical data:</strong> IP address and browser details in short-lived server and security
-          logs.
+          logs kept by our hosting provider. Our own code does not log them.
         </li>
       </ul>
       <p>
@@ -60,8 +68,8 @@ export default function PrivacyPage() {
       <h2>Why (legal basis)</h2>
       <p>
         We process account, profile and collection data to provide the service you sign up for (performance of
-        a contract, GDPR Art. 6(1)(b)). Logs and bot checks protect the service against abuse (legitimate
-        interest, Art. 6(1)(f)).
+        a contract, GDPR Art. 6(1)(b)). Session details, logs and abuse protection keep your account and the
+        service safe (legitimate interest, Art. 6(1)(f)).
       </p>
 
       <h2>Children</h2>
@@ -86,21 +94,24 @@ export default function PrivacyPage() {
           outside the EU/UK is covered by Standard Contractual Clauses.
         </li>
         <li>
-          <strong>Vercel</strong> hosts the website and processes technical data such as IP addresses in
-          short-lived server logs. Vercel is a US company; transfers are covered by the EU–US Data Privacy
-          Framework and Standard Contractual Clauses.
+          <strong>Vercel</strong> hosts the website. The site&apos;s server code runs in its London (UK)
+          region, next to our database; pages and files are delivered from the Vercel location nearest to you.
+          It processes technical data such as IP addresses in short-lived server logs. Vercel is a US company;
+          transfers are covered by the EU–US Data Privacy Framework and Standard Contractual Clauses.
         </li>
         <li>
           <strong>Resend</strong> sends account emails (confirmation, password reset, email change). It
           processes your email address and the message, sent from its EU (Ireland) region. Resend is a US
           company; transfers are covered by Standard Contractual Clauses and the EU–US Data Privacy Framework.
         </li>
-        <li>
-          <strong>Cloudflare Turnstile</strong> checks that sign-up, sign-in and password-reset requests come
-          from a person rather than a bot. On those pages only, it processes your IP address and browser
-          signals. It sets no tracking cookies. Cloudflare is a US company covered by the EU–US Data Privacy
-          Framework.
-        </li>
+        {usesTurnstile() && (
+          <li>
+            <strong>Cloudflare Turnstile</strong> checks that sign-up, sign-in and password-reset requests,
+            and changes to your account, come from a person rather than a bot. On those forms only, it
+            processes your IP address and browser signals. It sets no tracking cookies. Cloudflare is a US
+            company covered by the EU–US Data Privacy Framework.
+          </li>
+        )}
         <li>
           <strong>TCGdex</strong> (assets.tcgdex.net) hosts the card images your browser loads. Like any
           website you load content from, it receives your IP address and browser information when images are
@@ -125,15 +136,17 @@ export default function PrivacyPage() {
       <h2>Retention</h2>
       <p>
         Account data is kept while your account exists and deleted when you delete your account. Encrypted
-        backups that still contain it expire within 30 days. Server logs are kept for a short time only, as
-        set by our hosting providers.
+        backups that still contain it expire within 30 days. Session details are removed when you sign out or
+        the session expires. Server logs are kept for a short time only, as set by our hosting providers.
       </p>
 
       <h2>Security and incidents</h2>
       <p>
         Data is encrypted in transit and at rest with our providers, and passwords are never stored in plain
-        text. If a personal data breach puts your rights at risk, we will report it to IMY within 72 hours and
-        inform affected users without undue delay.
+        text. You can turn on two-step verification with an authenticator app (Account → Two-step
+        verification). Changing your email or password, or deleting your account, needs your current password,
+        or a code from your app if two-step verification is on. If a personal data breach puts your rights at
+        risk, we will report it to IMY within 72 hours and inform affected users without undue delay.
       </p>
 
       <h2>Changes</h2>

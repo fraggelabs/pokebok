@@ -78,7 +78,7 @@ export function TextField({
         autoComplete={autoComplete}
         maxLength={maxLength}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-1.5 w-full max-w-sm rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base outline-none focus:border-accent"
+        className="mt-1.5 w-full rounded-xl border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-accent"
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-subtle">
