@@ -58,10 +58,12 @@ export function FeatureBanner({
             decoding="async"
             className="absolute inset-0 -z-10 h-full w-full object-cover"
           />
-          {/* Keeps the text side readable over any artwork, in both themes. */}
+          {/* Keeps the text side readable over any artwork, in both themes: on wide screens the
+              text column is fully covered and the art fades in only beside it, so a bright patch
+              of sky can't shine through behind the title. */}
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel/90 via-panel/60 to-panel/10 sm:bg-gradient-to-r sm:from-panel sm:via-panel/75 sm:to-transparent"
+            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel/90 via-panel/60 to-panel/10 sm:bg-gradient-to-r sm:from-panel sm:from-40% sm:via-panel/70 sm:via-60% sm:to-transparent"
           />
         </>
       ) : (
