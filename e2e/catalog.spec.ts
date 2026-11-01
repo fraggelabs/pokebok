@@ -30,7 +30,7 @@ test("card page shows the card's details", async ({ page }) => {
     "/illustrators/miki-kudo",
   );
   const image = page.getByRole("img", { name: "Charizard ex, 151 199/165" });
-  await expect(image).toHaveAttribute("src", "https://assets.tcgdex.net/en/sv/sv03.5/199/high.png");
+  await expect(image).toHaveAttribute("src", "https://assets.tcgdex.net/en/sv/sv03.5/199/high.webp");
 });
 
 test("cards without an image are left out of a set, with a note", async ({ page }) => {
