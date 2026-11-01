@@ -252,16 +252,55 @@ test("sign out ends the session", async ({ page }) => {
   await expect(page).toHaveURL(/\/auth\/sign-in/);
 });
 
-test("deleting the account requires confirmation and removes the user", async ({ page }) => {
+test("deleting the account requires confirmation and the password, and removes the user", async ({
+  page,
+}) => {
   await signIn(page, user, "/account");
-  const confirm = page.getByLabel('Type "DELETE" to confirm');
+  const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Delete my account" }) });
+  const confirm = form.getByLabel('Type "DELETE" to confirm');
   await confirm.fill("delete");
-  await page.getByRole("button", { name: "Delete my account" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Type DELETE to confirm." })).toBeVisible();
+  await form.getByLabel("Current password").fill(user.password);
+  await form.getByRole("button", { name: "Delete my account" }).click();
+  await expect(form.getByRole("alert")).toHaveText("Type DELETE to confirm.");
   expect(await userExists(user.id)).toBe(true);
 
   await confirm.fill("DELETE");
-  await page.getByRole("button", { name: "Delete my account" }).click();
+  await form.getByLabel("Current password").fill("Not-the-password-1!");
+  await form.getByRole("button", { name: "Delete my account" }).click();
+  await expect(form.getByRole("alert")).toHaveText("That isn't your current password.");
+  expect(await userExists(user.id)).toBe(true);
+
+  // The form clears after each attempt.
+  await confirm.fill("DELETE");
+  await form.getByLabel("Current password").fill(user.password);
+  await form.getByRole("button", { name: "Delete my account" }).click();
   await expect(page).toHaveURL(/\/\?account=deleted/);
   expect(await userExists(user.id)).toBe(false);
+});
+
+test("changing email or password needs the current password", async ({ page }) => {
+  await signIn(page, user, "/account");
+  const emailForm = page.locator("form").filter({ has: page.getByLabel("New email address") });
+  await emailForm.getByLabel("New email address").fill(`changed-${user.email}`);
+  await emailForm.getByRole("button", { name: "Change email" }).click();
+  await expect(emailForm.getByRole("alert")).toHaveText("Enter your current password.");
+
+  const newField = page.getByLabel("New password", { exact: true });
+  const passwordForm = page.locator("form").filter({ has: newField });
+  const newPassword = `${user.password}-New2!`;
+  const fill = async (current: string) => {
+    await newField.fill(newPassword);
+    await passwordForm.getByLabel("Repeat new password").fill(newPassword);
+    await passwordForm.getByLabel("Current password").fill(current);
+  };
+  await fill("Not-the-password-1!");
+  await passwordForm.getByRole("button", { name: "Change password" }).click();
+  await expect(passwordForm.getByRole("alert")).toHaveText("That isn't your current password.");
+
+  await fill(user.password); // the form clears after each attempt
+  await passwordForm.getByRole("button", { name: "Change password" }).click();
+  await expect(passwordForm.getByRole("status")).toHaveText("Your password has been changed.");
+  // The user's own session survives the extra sign-in that checked the password.
+  await page.reload();
+  await expect(page).toHaveURL("/account");
 });

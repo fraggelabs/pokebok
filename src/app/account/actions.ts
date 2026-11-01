@@ -1,11 +1,12 @@
 "use server";
 
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/auth/actions";
 import { needsSecondStep, readCode, secondStepPath } from "@/lib/auth/mfa";
 import { readString, validateDisplayName, validateEmail, validatePassword } from "@/lib/auth/validation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { siteUrl } from "@/lib/supabase/env";
+import { siteUrl, supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -24,16 +25,51 @@ async function requireUser() {
 
 /**
  * For the changes that could hand the account to someone else (email, password, deleting it,
- * turning two-step verification off): users with two-step verification on confirm with a fresh
- * code, so a session left open on a shared screen is not enough. Returns an error message, or null.
+ * turning two-step verification off), a session left open on a shared screen is not enough:
+ * users confirm with a fresh code from their authenticator app when two-step verification is
+ * on, and with their current password otherwise. Returns an error message, or null.
  */
-async function freshCodeIfOn(
+async function confirmIdentity(
   supabase: Awaited<ReturnType<typeof createClient>>,
   formData: FormData,
 ): Promise<string | null> {
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const factor = factors?.totp[0];
-  return factor ? checkFreshCode(supabase, factor.id, readString(formData, "code")) : null;
+  if (factor) return checkFreshCode(supabase, factor.id, readString(formData, "code"));
+  return checkCurrentPassword(supabase, formData);
+}
+
+/**
+ * Checks the current password by signing in once more on a separate, throwaway client (the
+ * user's own session and cookies are untouched), then ends that extra session right away.
+ */
+async function checkCurrentPassword(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  formData: FormData,
+): Promise<string | null> {
+  const password = readString(formData, "current_password");
+  if (!password) return "Enter your current password.";
+  const { data } = await supabase.auth.getClaims();
+  const email = data?.claims?.email;
+  if (!email) return "Something went wrong. Please sign in again.";
+
+  const probe = createSupabaseClient(supabaseUrl(), supabasePublishableKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error } = await probe.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: readString(formData, "captcha_token") || undefined },
+  });
+  if (error) {
+    if (error.code === "invalid_credentials") return "That isn't your current password.";
+    if (error.status === 429 || error.code?.startsWith("over_"))
+      return "Too many attempts. Please wait a few minutes and try again.";
+    if (error.code === "captcha_failed") return "Please complete the security check and try again.";
+    return "Couldn't check your password. Please try again.";
+  }
+  await probe.auth.signOut({ scope: "local" });
+  return null;
 }
 
 /** Checks a code from the user's authenticator app. Returns an error message, or null. */
@@ -67,7 +103,7 @@ export async function updateEmail(_prev: FormState, formData: FormData): Promise
   const email = readString(formData, "email").trim();
   const invalid = validateEmail(email);
   if (invalid) return { error: invalid };
-  const wrong = await freshCodeIfOn(supabase, formData);
+  const wrong = await confirmIdentity(supabase, formData);
   if (wrong) return { error: wrong };
   const { error } = await supabase.auth.updateUser(
     { email },
@@ -86,7 +122,7 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   const invalid = validatePassword(password);
   if (invalid) return { error: invalid };
   if (password !== readString(formData, "confirm")) return { error: "The passwords do not match." };
-  const wrong = await freshCodeIfOn(supabase, formData);
+  const wrong = await confirmIdentity(supabase, formData);
   if (wrong) return { error: wrong };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
@@ -102,7 +138,7 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
 export async function deleteAccount(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, userId } = await requireUser();
   if (readString(formData, "confirm") !== "DELETE") return { error: "Type DELETE to confirm." };
-  const wrong = await freshCodeIfOn(supabase, formData);
+  const wrong = await confirmIdentity(supabase, formData);
   if (wrong) return { error: wrong };
 
   // Deleting the auth user cascades to profile, collection and wishlist (see migrations).
@@ -154,7 +190,7 @@ export async function turnOffMfa(_prev: FormState, formData: FormData): Promise<
   const { supabase } = await requireUser();
   const { data: factors } = await supabase.auth.mfa.listFactors();
   if (!factors?.totp.length) redirect("/account?mfa=off");
-  const wrong = await freshCodeIfOn(supabase, formData);
+  const wrong = await confirmIdentity(supabase, formData);
   if (wrong) return { error: wrong };
   for (const factor of factors.all) {
     const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
