@@ -6,35 +6,14 @@ import { ButtonLink } from "@/components/ui/button";
 import { cardCount, cardNumber } from "@/lib/catalog/display";
 import type { CardSummary } from "@/lib/catalog/queries";
 import type { ThemeWithCards } from "@/lib/discovery/queries";
-
-/**
- * Themes with background art in public/brand/themes/<slug>.webp, made for PokeBok. A theme
- * without one (say, a new theme added by an admin) gets a soft colour wash instead. Images are
- * about 3:1 (1536 x 512), main motif to the right; the left side sits under the text, faded out.
- */
-const THEME_BACKGROUNDS = new Set([
-  "autumn-leaves",
-  "better-together",
-  "big-skies",
-  "city-lights",
-  "cozy-pokemon",
-  "golden-hour",
-  "in-bloom",
-  "into-the-woods",
-  "mountain-air",
-  "ocean-life",
-  "rainy-days",
-  "snack-time",
-  "under-the-stars",
-  "winter-wonderland",
-]);
+import { themeBackground } from "@/lib/discovery/theme-art";
 
 /**
  * A theme as a banner: title, description and a button on the left, three of its showiest cards
  * on the right, over the theme's own background art.
  */
 export function ThemeTile({ theme, cards }: { theme: ThemeWithCards; cards: CardSummary[] }) {
-  const background = THEME_BACKGROUNDS.has(theme.slug) ? `/brand/themes/${theme.slug}.webp` : null;
+  const background = themeBackground(theme.slug);
   const hand = cards.filter((c) => c.imageBaseUrl).slice(0, 3);
   const id = `theme-${theme.slug}`;
 
