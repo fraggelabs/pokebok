@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import { SetTile } from "@/components/cards/set-tile";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
-import { getSeriesWithSets } from "@/lib/catalog/queries";
+import { Panel } from "@/components/ui/panel";
+import { cardCount } from "@/lib/catalog/display";
+import { getSeriesWithSets, type SetSummary } from "@/lib/catalog/queries";
 
 export const metadata: Metadata = { title: "Sets" };
+
+/**
+ * Each series gets a faint wash of its own from the panel's corner, taking turns through these
+ * hues so neighbouring series never match. The same strength reads in light and dark.
+ */
+const SERIES_TONES = ["#8b7cff", "#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8"].map(
+  (hue) => `color-mix(in srgb, ${hue} 22%, transparent)`,
+);
 
 export default async function SetsPage() {
   const series = await getSeriesWithSets();
@@ -16,20 +26,40 @@ export default async function SetsPage() {
     <PageContainer>
       <PageIntro title="Sets">Every English Pokémon card set, by series, newest first.</PageIntro>
 
-      {withImages.map((s) => (
-        <section key={s.id} aria-labelledby={`series-${s.id}`} className="mt-16">
-          <h2 id={`series-${s.id}`} className="text-xl font-semibold tracking-tight">
-            {s.nameEn}
-          </h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 xl:grid-cols-5">
-            {s.sets.map((set) => (
-              <li key={set.id}>
-                <SetTile set={set} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className="mt-12 grid grid-cols-1 gap-6 sm:gap-8">
+        {withImages.map((s, i) => (
+          <Panel key={s.id} aria-labelledby={`series-${s.id}`} tone={SERIES_TONES[i % SERIES_TONES.length]}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2
+                id={`series-${s.id}`}
+                className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
+              >
+                {s.nameEn}
+              </h2>
+              <p className="text-sm text-text-muted">{seriesFacts(s.sets)}</p>
+            </div>
+            <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 xl:grid-cols-5">
+              {s.sets.map((set) => (
+                <li key={set.id}>
+                  <SetTile set={set} />
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ))}
+      </div>
     </PageContainer>
   );
+}
+
+/** "12 sets, 2023 to 2026, 3,412 cards" */
+function seriesFacts(sets: SetSummary[]): string {
+  const years = sets.map((s) => s.releaseDate?.slice(0, 4)).filter((y): y is string => !!y);
+  const first = years.length ? years.reduce((a, b) => (a < b ? a : b)) : null;
+  const last = years.length ? years.reduce((a, b) => (a > b ? a : b)) : null;
+  const span = first && last ? (first === last ? first : `${first} to ${last}`) : null;
+  const cards = sets.reduce((sum, s) => sum + s.imageCount, 0);
+  return [`${sets.length} ${sets.length === 1 ? "set" : "sets"}`, span, cardCount(cards)]
+    .filter(Boolean)
+    .join(", ");
 }
