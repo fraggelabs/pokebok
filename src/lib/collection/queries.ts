@@ -11,6 +11,7 @@ export type CollectionCard = CardSummary & {
   setNameEn: string;
   setReleaseDate: string | null;
   setCardCount: number;
+  setLogoUrl: string | null;
   rarity: { code: string; nameEn: string; sortOrder: number } | null;
   illustrator: { name: string; slug: string } | null;
   pokemon: { nameEn: string; slug: string }[];
@@ -19,7 +20,7 @@ export type CollectionCard = CardSummary & {
 const SELECT = `card_id, added_at,
   cards!inner(id, set_id, local_id, name_en, effect_profile,
     card_images(base_url),
-    sets(name_en, release_date, card_count_listed),
+    sets(name_en, release_date, card_count_listed, logo_url),
     rarities(code, name_en, sort_order),
     illustrators(name, slug),
     card_pokemon(pokemon(name_en, slug)))`;
@@ -57,6 +58,7 @@ export async function getCollection(view: CollectionView): Promise<CollectionCar
         setNameEn: c.sets?.name_en ?? c.set_id,
         setReleaseDate: c.sets?.release_date ?? null,
         setCardCount: c.sets?.card_count_listed ?? 0,
+        setLogoUrl: c.sets?.logo_url ?? null,
         rarity: c.rarities
           ? { code: c.rarities.code, nameEn: c.rarities.name_en, sortOrder: c.rarities.sort_order }
           : null,
@@ -70,6 +72,26 @@ export async function getCollection(view: CollectionView): Promise<CollectionCar
     if (data.length < PAGE) break;
   }
   return cards;
+}
+
+/** The newest cards of a view, for the overview (only what a card tile needs). */
+export async function getPreview(view: CollectionView, limit: number): Promise<CardSummary[]> {
+  const supabase = await createClient();
+  const table = view === "owned" ? "collection_items" : "wishlist_items";
+  const { data, error } = await supabase
+    .from(table)
+    .select("cards!inner(id, set_id, local_id, name_en, effect_profile, card_images(base_url))")
+    .order("added_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not load ${view}: ${error.message}`);
+  return data.map(({ cards: c }) => ({
+    id: c.id,
+    setId: c.set_id,
+    localId: c.local_id,
+    nameEn: c.name_en,
+    imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
+    effectProfile: c.effect_profile,
+  }));
 }
 
 export async function getCounts(): Promise<{ owned: number; wishlist: number }> {
