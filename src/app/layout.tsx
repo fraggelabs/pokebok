@@ -50,6 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <InlineScript html={themeInitScript} />
+        {/* Card images come straight from TCGdex: open the connection before the first one is needed. */}
+        <link rel="preconnect" href="https://assets.tcgdex.net" />
       </head>
       <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <a

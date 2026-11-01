@@ -7,7 +7,10 @@ type Props = {
   alt: string;
   /** Card name, shown on the placeholder when there is no image. */
   name: string;
-  /** Gallery tiles use responsive webp; the detail view uses the full-quality png. */
+  /**
+   * Gallery tiles use responsive webp; the detail view the full-size webp (3-5x smaller than the
+   * png and indistinguishable at display size, which matters on TCGdex's single image server).
+   */
   variant?: "tile" | "detail";
   sizes?: string;
   priority?: boolean;
@@ -26,7 +29,7 @@ export function CardImage({ baseUrl, alt, name, variant = "tile", sizes, priorit
     className: `aspect-card h-auto w-full rounded-card bg-surface-sunken object-contain ${className}`,
   };
 
-  if (variant === "detail") return <img src={cardImageUrl(baseUrl, "high", "png")} alt={alt} {...common} />;
+  if (variant === "detail") return <img src={cardImageUrl(baseUrl, "high")} alt={alt} {...common} />;
   return (
     <img
       alt={alt}
