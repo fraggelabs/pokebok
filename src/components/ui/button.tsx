@@ -1,5 +1,5 @@
 import Link, { type LinkProps } from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -58,13 +58,4 @@ export function ButtonLink({
       {children}
     </Link>
   );
-}
-
-export function Button({
-  variant,
-  size,
-  className,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
-  return <button type="button" {...props} className={buttonClasses(variant, size, className)} />;
 }

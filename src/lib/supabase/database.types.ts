@@ -355,18 +355,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      set_covers: {
-        Row: { base_url: string | null; card_id: string | null; set_id: string | null };
-        Relationships: [
-          {
-            foreignKeyName: "cards_set_id_fkey";
-            columns: ["set_id"];
-            isOneToOne: false;
-            referencedRelation: "sets";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
     };
     Functions: {
       is_admin: { Args: never; Returns: boolean };

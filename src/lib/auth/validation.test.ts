@@ -36,4 +36,18 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/\\evil.example")).toBe("/collection");
     expect(safeNextPath(null, "/account")).toBe("/account");
   });
+
+  it("rejects paths a browser would turn into another origin", () => {
+    // Browsers drop tabs and newlines from URLs, so these mean "//evil.example".
+    expect(safeNextPath("/\t/evil.example")).toBe("/collection");
+    expect(safeNextPath("/\n/evil.example")).toBe("/collection");
+    expect(safeNextPath("/\r\n/evil.example")).toBe("/collection");
+    expect(safeNextPath("/\t\\evil.example")).toBe("/collection");
+    expect(safeNextPath("javascript:alert(1)")).toBe("/collection");
+  });
+
+  it("keeps encoded characters as part of the path", () => {
+    expect(safeNextPath("/%2F%2Fevil.example")).toBe("/%2F%2Fevil.example");
+    expect(safeNextPath("/cards/sv03.5-199#top")).toBe("/cards/sv03.5-199#top");
+  });
 });

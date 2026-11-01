@@ -32,11 +32,22 @@ export function validateDisplayName(name: string): string | null {
   return null;
 }
 
+const LOCAL = "https://local.invalid";
+
 /**
  * Only allows redirects to paths on this site ("/collection"), never to other origins
- * ("//evil.com", "https://…"), so auth links cannot be abused as open redirects.
+ * ("//evil.com", "https://…"), so auth links cannot be abused as open redirects. The path is
+ * resolved the way a browser would (which drops tabs and newlines, so "/\t/evil.com" means
+ * "//evil.com") and must stay on our origin; the normalized path is returned.
  */
 export function safeNextPath(next: string | null | undefined, fallback = "/collection"): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
+  if (!next || !next.startsWith("/")) return fallback;
+  try {
+    const url = new URL(next, LOCAL);
+    if (url.origin !== LOCAL || !url.pathname.startsWith("/") || url.pathname.startsWith("//"))
+      return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }
