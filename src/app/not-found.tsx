@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
+import { buttonClasses } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -8,16 +9,10 @@ export default function NotFound() {
         We couldn&apos;t find that page. The card or set may not be in our catalog.
       </PageIntro>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/#search"
-          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90"
-        >
+        <Link href="/#search" className={buttonClasses("primary")}>
           Search cards
         </Link>
-        <Link
-          href="/sets"
-          className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium hover:bg-surface-sunken"
-        >
+        <Link href="/sets" className={buttonClasses("secondary")}>
           Browse sets
         </Link>
       </div>

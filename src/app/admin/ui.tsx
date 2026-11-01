@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { buttonClasses } from "@/components/ui/button";
 
 /** Small shared building blocks for the admin pages. */
 
@@ -24,11 +25,7 @@ export function SubmitButton({
   return (
     <button
       type="submit"
-      className={
-        variant === "primary"
-          ? "rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-contrast hover:opacity-90"
-          : "rounded-full border border-border-strong px-3 py-1 text-xs hover:bg-surface-sunken"
-      }
+      className={variant === "primary" ? buttonClasses("primary", "sm") : buttonClasses("secondary", "sm")}
     >
       {children}
     </button>

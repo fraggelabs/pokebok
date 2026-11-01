@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { EFFECT_LABELS } from "@/lib/catalog/effects";
 import type { EffectProfile } from "@/lib/catalog/rarity";
+import { segmentOption, segmentTrack } from "@/components/ui/button";
 import { CardHolo } from "./card-holo";
 
 /**
@@ -30,18 +31,14 @@ export function CardFinishViewer({
       </CardHolo>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs text-text-subtle">
         {reverseAvailable ? (
-          <div
-            role="group"
-            aria-label="Finish"
-            className="inline-flex rounded-full border border-border p-0.5"
-          >
+          <div role="group" aria-label="Finish" className={`${segmentTrack} w-fit`}>
             {(["standard", "reverse"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={finish === value}
                 onClick={() => setFinish(value)}
-                className="rounded-full px-3 py-1 text-text-muted transition-colors hover:text-text aria-pressed:bg-surface-sunken aria-pressed:text-text"
+                className={segmentOption}
               >
                 {value === "standard" ? EFFECT_LABELS[profile] : EFFECT_LABELS["reverse-holo"]}
               </button>

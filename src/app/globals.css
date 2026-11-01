@@ -244,6 +244,22 @@
 }
 
 /*
+ * Text links inside running text and facts (an illustrator, a set, a breadcrumb): always in the
+ * link colour and underlined, so they read as tappable on touch screens where nothing hovers.
+ */
+@utility link {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 150ms ease-out;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/*
  * Tactile buttons: raised on a darker edge (--edge), lifted a little on hover and pressed down
  * onto the edge when clicked.
  */

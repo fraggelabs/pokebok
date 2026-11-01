@@ -41,7 +41,7 @@ export function ThemeView({ theme }: { theme: Theme & CardPage }) {
   return (
     <PageContainer>
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
-        <Link href="/themes" className="hover:text-text">
+        <Link href="/themes" className="link">
           Themes
         </Link>
       </nav>
@@ -60,7 +60,7 @@ export function TagView({ tag }: { tag: TagSummary & CardPage }) {
   return (
     <PageContainer>
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
-        <Link href="/themes" className="hover:text-text">
+        <Link href="/themes" className="link">
           Themes
         </Link>{" "}
         / Tags

@@ -2,6 +2,7 @@
 
 import { useActionState, useId, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
+import { buttonClasses } from "@/components/ui/button";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -22,15 +23,7 @@ export function SettingForm({
     <form action={formAction} className="space-y-4">
       {children}
       <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending}
-          className={`rounded-full px-5 py-2 text-sm font-medium transition disabled:opacity-60 ${
-            danger
-              ? "border border-red-700 text-red-700 hover:bg-red-700 hover:text-white dark:border-red-400 dark:text-red-300"
-              : "bg-accent text-accent-contrast hover:opacity-90"
-          }`}
-        >
+        <button type="submit" disabled={pending} className={buttonClasses(danger ? "danger" : "primary")}>
           {pending ? "Saving…" : submitLabel}
         </button>
         {state.message && (

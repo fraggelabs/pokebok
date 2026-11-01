@@ -39,11 +39,11 @@ export default function SignUpPage() {
             <input type="checkbox" name="terms" required className="mt-1 accent-accent" />
             <span>
               I accept the{" "}
-              <Link href="/legal/terms" className="underline underline-offset-4">
+              <Link href="/legal/terms" className="link">
                 Terms
               </Link>{" "}
               and have read the{" "}
-              <Link href="/legal/privacy" className="underline underline-offset-4">
+              <Link href="/legal/privacy" className="link">
                 Privacy Policy
               </Link>
               .

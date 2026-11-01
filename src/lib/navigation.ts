@@ -5,14 +5,14 @@ export type NavItem = {
   href: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Shown in the desktop header; the home link is the wordmark there. */
+  /** Shown in the desktop header (the wordmark links home as well). */
   inHeader: boolean;
   /** Shown in the mobile bottom bar (room for five items). */
   inMobileBar: boolean;
 };
 
 export const mainNav: NavItem[] = [
-  { href: "/", label: "Home", icon: HomeIcon, inHeader: false, inMobileBar: true },
+  { href: "/", label: "Home", icon: HomeIcon, inHeader: true, inMobileBar: true },
   { href: "/sets", label: "Sets", icon: StackIcon, inHeader: true, inMobileBar: true },
   { href: "/themes", label: "Themes", icon: CardsIcon, inHeader: true, inMobileBar: true },
   { href: "/illustrators", label: "Illustrators", icon: BrushIcon, inHeader: true, inMobileBar: true },

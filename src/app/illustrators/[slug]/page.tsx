@@ -29,7 +29,7 @@ export default async function IllustratorPage({ params }: PageProps<"/illustrato
   return (
     <PageContainer>
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
-        <Link href="/illustrators" className="hover:text-text">
+        <Link href="/illustrators" className="link">
           Illustrators
         </Link>
       </nav>
@@ -40,10 +40,7 @@ export default async function IllustratorPage({ params }: PageProps<"/illustrato
         {profile?.bio && (
           <p className="text-xs text-text-subtle">
             Biography based on{" "}
-            <a
-              href="https://bulbapedia.bulbagarden.net/"
-              className="underline underline-offset-2 hover:text-text"
-            >
+            <a href="https://bulbapedia.bulbagarden.net/" className="link">
               Bulbapedia
             </a>{" "}
             (CC BY-NC-SA 2.5).

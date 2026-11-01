@@ -8,6 +8,7 @@ import { MAX_DISPLAY_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validat
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../auth/actions";
 import { changePassword, deleteAccount, updateDisplayName, updateEmail } from "./actions";
+import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
@@ -85,26 +86,19 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
         <p className="text-sm text-text-muted">
           Download everything we store about you: your account details, profile, collection and wishlist. Read
           our{" "}
-          <Link href="/legal/privacy" className="underline underline-offset-4">
+          <Link href="/legal/privacy" className="link">
             Privacy Policy
           </Link>
           .
         </p>
-        <a
-          href="/account/export"
-          download
-          className="inline-block rounded-full border border-border-strong px-5 py-2 text-sm font-medium hover:bg-surface-sunken"
-        >
+        <a href="/account/export" download className={buttonClasses("secondary")}>
           Export my data (JSON)
         </a>
       </Section>
 
       <Section title="Sign out">
         <form action={signOut}>
-          <button
-            type="submit"
-            className="rounded-full border border-border-strong px-5 py-2 text-sm font-medium hover:bg-surface-sunken"
-          >
+          <button type="submit" className={buttonClasses("secondary")}>
             Sign out
           </button>
         </form>

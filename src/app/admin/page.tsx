@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { saveTheme, updateIllustratorBio, updateSection } from "./actions";
 import { AdminSkeleton, Panel, SubmitButton, input } from "./ui";
+import { buttonClasses } from "@/components/ui/button";
 
 const SECTION_LABELS: Record<string, string> = {
   weekly_theme: "Weekly theme",
@@ -37,7 +38,7 @@ async function AdminHomeContent() {
       {!!pending && (
         <p className="text-sm text-text-muted">
           {pending} AI tag suggestions are waiting in{" "}
-          <a href="/admin/review" className="underline underline-offset-4">
+          <a href="/admin/review" className="link">
             Tag review
           </a>
           .
@@ -62,7 +63,7 @@ async function AdminHomeContent() {
                     <button
                       type="submit"
                       disabled={(op === "up" && i === 0) || (op === "down" && i === sections.length - 1)}
-                      className="rounded-full border border-border-strong px-3 py-1 text-xs hover:bg-surface-sunken disabled:opacity-40"
+                      className={buttonClasses("secondary", "sm")}
                     >
                       {op === "toggle" ? (s.active ? "Hide" : "Show") : op === "up" ? "Move up" : "Move down"}
                     </button>

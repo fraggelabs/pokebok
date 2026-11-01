@@ -60,7 +60,7 @@ async function TagsAdmin() {
             {tags?.map((t) => (
               <tr key={t.id}>
                 <td className="py-2.5">
-                  <a href={`/tags/${t.slug}`} className="hover:underline">
+                  <a href={`/tags/${t.slug}`} className="link">
                     {t.name_en}
                   </a>
                   <span className="ml-2 font-mono text-xs text-text-subtle">{t.slug}</span>

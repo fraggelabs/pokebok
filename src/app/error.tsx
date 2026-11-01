@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { buttonClasses } from "@/components/ui/button";
 
 /** Unexpected errors inside a page. Server error details never reach the browser in production. */
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
@@ -16,17 +17,10 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         This page could not be loaded. It may be a temporary problem; please try again.
       </p>
       <div className="mt-8 flex justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90"
-        >
+        <button type="button" onClick={() => retry()} className={buttonClasses("primary")}>
           Try again
         </button>
-        <Link
-          href="/"
-          className="rounded-full border border-border px-5 py-2.5 text-sm hover:bg-surface-sunken"
-        >
+        <Link href="/" className={buttonClasses("secondary")}>
           Home
         </Link>
       </div>
