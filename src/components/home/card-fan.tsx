@@ -6,6 +6,7 @@ import { CardImage } from "@/components/cards/card-image";
 import { cardNumber } from "@/lib/catalog/display";
 import { pickShowpieces } from "@/lib/catalog/effects";
 import type { CardSummary } from "@/lib/catalog/queries";
+import { FanList } from "./fan-touch";
 
 // Placement of up to five cards, from the left: offset, drop and tilt (multiplied by --spread).
 const PLACES = [
@@ -33,7 +34,7 @@ export function CardFan({ cards, label }: { cards: CardSummary[]; label: string 
   const places = PLACES.slice((5 - hand.length) >> 1);
 
   return (
-    <ul aria-label={label} className="fan">
+    <FanList label={label}>
       {hand.map((card, i) => {
         const place = places[i];
         const edge = i === 0 || i === hand.length - 1;
@@ -66,6 +67,6 @@ export function CardFan({ cards, label }: { cards: CardSummary[]; label: string 
           </li>
         );
       })}
-    </ul>
+    </FanList>
   );
 }
