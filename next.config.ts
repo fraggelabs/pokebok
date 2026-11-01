@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
           isDev: process.env.NODE_ENV === "development",
         }),
       },
+      {
+        // Our own images (logo, theme art, set covers) rarely change: browsers keep them a day
+        // and may show a stored copy for a week while checking for a new one in the background.
+        // Files in public/ otherwise get "max-age=0", a round trip on every page view.
+        source: "/brand/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
   partialPrefetching: true,
