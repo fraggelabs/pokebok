@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { SettingForm, TextField } from "@/components/account/account-forms";
 import { PageContainer } from "@/components/layout/page-intro";
-import { MAX_DISPLAY_NAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
+import { MAX_DISPLAY_NAME_LENGTH, PASSWORD_RULES } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../auth/actions";
 import { changePassword, deleteAccount, updateDisplayName, updateEmail } from "./actions";
@@ -76,7 +76,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
             label="New password"
             type="password"
             autoComplete="new-password"
-            hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+            hint={PASSWORD_RULES}
           />
           <TextField name="confirm" label="Repeat new password" type="password" autoComplete="new-password" />
         </SettingForm>

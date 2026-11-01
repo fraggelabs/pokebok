@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm, AuthShell } from "@/components/auth/auth-form";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
+import { PASSWORD_RULES } from "@/lib/auth/validation";
 import { updatePassword } from "../actions";
 
 export const metadata: Metadata = { title: "Choose a new password" };
@@ -18,7 +18,7 @@ export default function UpdatePasswordPage() {
             label: "New password",
             type: "password",
             autoComplete: "new-password",
-            hint: `At least ${MIN_PASSWORD_LENGTH} characters.`,
+            hint: PASSWORD_RULES,
           },
           { name: "confirm", label: "Repeat new password", type: "password", autoComplete: "new-password" },
         ]}

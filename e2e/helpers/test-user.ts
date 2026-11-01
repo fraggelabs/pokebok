@@ -18,7 +18,8 @@ export type TestUser = { id: string; email: string; password: string };
 
 export async function createTestUser(): Promise<TestUser> {
   const email = `e2e-${randomUUID()}@example.com`;
-  const password = randomBytes(18).toString("base64url");
+  // Random, plus one of each character kind the password rules ask for.
+  const password = `${randomBytes(18).toString("base64url")}Aa1!`;
   const { data, error } = await admin().auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw error;
   return { id: data.user.id, email, password };

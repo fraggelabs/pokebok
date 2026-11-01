@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForm, AuthLink, AuthShell } from "@/components/auth/auth-form";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
+import { PASSWORD_RULES } from "@/lib/auth/validation";
 import { signUp } from "../actions";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -31,7 +31,7 @@ export default function SignUpPage() {
             label: "Password",
             type: "password",
             autoComplete: "new-password",
-            hint: `At least ${MIN_PASSWORD_LENGTH} characters.`,
+            hint: PASSWORD_RULES,
           },
         ]}
         extra={

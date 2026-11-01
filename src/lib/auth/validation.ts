@@ -18,11 +18,19 @@ export function validateEmail(email: string): string | null {
   return null;
 }
 
+/** The symbols Supabase Auth counts for its "symbols" password requirement. */
+const SYMBOLS = /[!@#$%^&*()_+\-=[\]{};':"|<>?,./`~]/;
+
+/** What a password must contain; mirrors the Supabase Auth settings (Authentication → Email). */
+export const PASSWORD_RULES = `At least ${MIN_PASSWORD_LENGTH} characters, with a lowercase and an uppercase letter, a digit and a symbol.`;
+
 export function validatePassword(password: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH)
     return `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`;
   if (password.length > MAX_PASSWORD_LENGTH)
     return `Use at most ${MAX_PASSWORD_LENGTH} characters for your password.`;
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !SYMBOLS.test(password))
+    return "Use a lowercase and an uppercase letter, a digit and a symbol (such as ! or ?) in your password.";
   return null;
 }
 
