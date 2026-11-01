@@ -12,9 +12,6 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const firstValue = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-/** One example of each kind of search; each is a link that runs it. */
-const EXAMPLES = ["Charizard", "151 199", "miki kudo", "winter"];
-
 export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   return (
     <form id="search" action="/" role="search" className="mt-8 max-w-xl scroll-mt-24">
@@ -28,8 +25,7 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
           name="q"
           type="search"
           defaultValue={defaultValue}
-          placeholder="Card, Pokémon, set, number or illustrator…"
-          aria-describedby="search-hint"
+          placeholder="Pokémon, illustrator, scene, anything…"
           maxLength={100}
           autoComplete="off"
           className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-text-subtle"
@@ -37,21 +33,6 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
         <button type="submit" className={buttonClasses("primary", "md")}>
           Search
         </button>
-      </div>
-      <div id="search-hint" className="mt-4 flex flex-wrap items-center gap-2 px-1 text-sm">
-        <span className="opacity-75">Try</span>
-        {EXAMPLES.map((example) => (
-          <Link
-            key={example}
-            href={`/?q=${encodeURIComponent(example)}#search`}
-            className="rounded-full border border-current/15 bg-surface-raised/50 px-3 py-1 backdrop-blur transition hover:border-current/40 hover:bg-surface-raised active:scale-95"
-          >
-            {example}
-          </Link>
-        ))}
-        <span className="basis-full pt-1 opacity-75">
-          Names, set numbers, illustrators and what the artwork shows all work. Typos are fine.
-        </span>
       </div>
     </form>
   );

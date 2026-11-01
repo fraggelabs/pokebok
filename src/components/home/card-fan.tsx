@@ -53,7 +53,7 @@ export function CardFan({ cards, label }: { cards: CardSummary[]; label: string 
             }
           >
             <Link href={`/cards/${encodeURIComponent(card.id)}`} prefetch={false}>
-              <CardHolo profile={card.effectProfile} setId={card.setId} mode="tile">
+              <CardHolo profile={card.effectProfile} setId={card.setId} mode="showcase">
                 <CardImage
                   baseUrl={card.imageBaseUrl}
                   alt={`${card.nameEn} (${cardNumber(card)})`}

@@ -22,9 +22,10 @@ type Props = {
   children: ReactNode;
   /**
    * detail: always on, plays a short sweep on open, follows touch drags.
+   * showcase: like detail with the gentler tilt of a tile (the homepage's hand of cards).
    * tile: light layers mount on the first mouse hover only; touch scrolling stays untouched.
    */
-  mode?: "detail" | "tile";
+  mode?: "detail" | "showcase" | "tile";
 };
 
 /**
@@ -39,7 +40,8 @@ export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
   const frame = useRef(0);
   const intro = useRef<{ start: number | null } | null>(null);
   const still = useRef(false);
-  const [armed, setArmed] = useState(mode === "detail");
+  const alwaysOn = mode !== "tile";
+  const [armed, setArmed] = useState(alwaysOn);
   const maxTilt = mode === "detail" ? 14 : 9;
 
   function apply(point: HoloPoint, tilt = maxTilt) {
@@ -77,7 +79,7 @@ export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     still.current = media.matches;
-    if (mode === "detail") {
+    if (alwaysOn) {
       if (still.current) apply(STILL_POINT, 0);
       else if (profile !== "none") {
         intro.current = { start: null };

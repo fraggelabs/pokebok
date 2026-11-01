@@ -45,11 +45,3 @@ test("highlights advance on their own otherwise", async ({ page }) => {
   await page.clock.runFor(8_000);
   await expect(visibleSlide(page)).toHaveAttribute("aria-label", /^2 of \d+/);
 });
-
-test("a search example runs that search", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Charizard", exact: true }).click();
-  await expect(page).toHaveURL(/\?q=Charizard/);
-  const results = page.getByRole("region", { name: "Search results" });
-  await expect(results.getByRole("link", { name: /Charizard/ }).first()).toBeVisible();
-});
