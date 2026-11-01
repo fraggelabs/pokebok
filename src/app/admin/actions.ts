@@ -233,3 +233,27 @@ export async function setCardEffect(formData: FormData) {
   updateTag("catalog");
   refresh();
 }
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** An announced set, shown on the homepage as coming soon until its release date has passed. */
+export async function addUpcomingRelease(formData: FormData) {
+  const db = await requireAdmin();
+  const name = readString(formData, "name_en").trim();
+  const date = readString(formData, "release_date");
+  if (!name || name.length > 80) throw new Error("Invalid name");
+  if (!DATE.test(date)) throw new Error("Invalid date");
+  const { error } = await db.from("upcoming_releases").insert({ name_en: name, release_date: date });
+  fail("add upcoming release", error);
+  refresh();
+}
+
+export async function deleteUpcomingRelease(formData: FormData) {
+  const db = await requireAdmin();
+  const { error } = await db
+    .from("upcoming_releases")
+    .delete()
+    .eq("id", Number(readString(formData, "id")));
+  fail("delete upcoming release", error);
+  refresh();
+}
