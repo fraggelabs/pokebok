@@ -66,6 +66,18 @@ test("old Explore links land on the homepage search", async ({ page }) => {
   await expect(results.getByRole("link", { name: /Pikachu/ }).first()).toBeVisible();
 });
 
+test("narrow phones never scroll sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  // The illustrator list once grew to its longest name; the header must fit as well.
+  for (const path of ["/illustrators", "/", "/sets", "/themes"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBe(0);
+  }
+});
+
 test("the illustrator list filters as you type", async ({ page }) => {
   await page.goto("/illustrators");
   const links = page.locator('main a[href^="/illustrators/"]');

@@ -45,9 +45,10 @@ export function IllustratorList({ illustrators }: { illustrators: Illustrator[] 
       </div>
 
       {shown.length > 0 ? (
-        <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        // grid-cols-1 (not the implicit column), so a long name truncates instead of widening the page.
+        <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((i) => (
-            <li key={i.slug}>
+            <li key={i.slug} className="min-w-0">
               <Link
                 href={`/illustrators/${encodeURIComponent(i.slug)}`}
                 className="flex items-baseline justify-between gap-3 border-b border-border py-3 transition-colors hover:text-accent"
