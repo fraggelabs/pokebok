@@ -46,7 +46,7 @@ for (const scheme of ["light", "dark"] as const) {
         for (let j = 0; j < buf.length; j++) worst = Math.max(worst, Math.abs(buf[j] - withoutArt[k][j]));
       });
       // Up to a few levels of difference is invisible (paper grain and rounding).
-      expect(worst, await banner.getAttribute("aria-labelledby")).toBeLessThanOrEqual(12);
+      expect(worst, (await banner.getAttribute("aria-labelledby")) ?? undefined).toBeLessThanOrEqual(12);
     }
   });
 }
