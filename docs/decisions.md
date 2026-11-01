@@ -200,3 +200,21 @@ Supersedes the Japanese scope of 002 and 006, and the Japanese name and finish r
 Follows the Next.js 16 guide "Preventing flash before hydration". Reading the cookie on the server would make every
 page dynamic; the inline script keeps pages statically renderable and still avoids a flash. Removing the cookie
 returns to the OS preference.
+
+## 013 — Visual direction "Night foil" (2026-11-01)
+
+- **Why:** the site read as a quiet document page (beige paper, small caps labels, plain rows). The owner asked for
+  a premium, playful collector's gallery: clear rounded sections, depth, tactile buttons, a card showcase and a
+  compact animated carousel, consistent in light and dark.
+- **Palette:** ink-indigo night (dark, `#131226`) and lavender paper (light, `#f3f1fa`); Pikachu-yellow tactile
+  call to action (`--cta`); indigo links; the holo spectrum only as a thin rim light (`foil-rim`). Shadows are
+  tinted indigo. Token names stay the same, so every page follows (`globals.css`).
+- **Type:** Bricolage Grotesque for headings (`font-display`, all h1/h2), Geist for text as before. No uppercase
+  tracked labels.
+- **Homepage:** one bold moment, the stage (headline, search with example searches, and a fanned hand of the
+  weekly theme's showiest cards, dealt in once on load); then a highlights carousel (theme, newest set,
+  illustrator; 7 s autoplay that stops on hover, focus, hidden tab, a pause button and reduced motion); then the
+  database-managed sections as panels, with a weekly theme and a featured illustrator side by side when they
+  follow each other.
+- **Components:** `ui/button.tsx` (primary, secondary, ghost), `ui/panel.tsx`, `home/*`, and `ROW_BLEED` so rows
+  run to the edge of a page or a panel.

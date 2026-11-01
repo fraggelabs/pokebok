@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CardSummary } from "@/lib/catalog/queries";
 import { cardNumber } from "@/lib/catalog/display";
-import { ScrollRow } from "@/components/ui/scroll-row";
+import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
 import { CardHolo } from "./card-holo";
 import { CardImage, MissingCardImage } from "./card-image";
 
@@ -62,11 +62,19 @@ export function CardGrid({ cards, priorityCount = 0 }: { cards: CardSummary[]; p
 
 // A sideways scroller also clips vertically, so the row keeps room above the cards (pt-3, offset
 // by -mt-3) for the hover lift and tilt; without it the top corners are cut off square.
-export function CardRow({ cards, label }: { cards: CardSummary[]; label?: string }) {
+export function CardRow({
+  cards,
+  label,
+  bleed = "page",
+}: {
+  cards: CardSummary[];
+  label?: string;
+  bleed?: RowBleed;
+}) {
   return (
     <ScrollRow
       label={label}
-      className="-mx-4 -mt-3 snap-x snap-mandatory scroll-px-4 gap-4 px-4 pt-3 pb-4 sm:-mx-6 sm:scroll-px-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+      className={`-mt-3 snap-x snap-mandatory gap-4 pt-3 pb-4 sm:gap-6 ${ROW_BLEED[bleed]}`}
     >
       {cards.map((card) => (
         <li key={card.id} className="w-36 shrink-0 snap-start sm:w-44">

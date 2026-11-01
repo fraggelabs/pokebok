@@ -1,0 +1,59 @@
+/*
+ * The homepage's hand of cards. Each card is placed by --x, --y and --r (set per card), scaled by
+ * --spread on the hand: hovering or focusing the hand fans it out, and the card under the pointer
+ * lifts (--lift) above the others. The cards are dealt in once on load (backwards fill only, so
+ * the hover transforms take over afterwards); reduced motion skips it (globals.css).
+ */
+.fan {
+  --spread: 1;
+  position: relative;
+  height: clamp(12.5rem, 30vw, 22rem);
+}
+
+.fan:hover,
+.fan:focus-within {
+  --spread: 1.25;
+}
+
+.fan__card {
+  --lift: 0rem;
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  width: clamp(7.5rem, 13vw, 10.5rem);
+  z-index: var(--z);
+  transform-origin: 50% 120%;
+  transform: translateX(-50%)
+    translate(calc(var(--x) * var(--spread)), calc(var(--y) * var(--spread) + var(--lift)))
+    rotate(calc(var(--r) * var(--spread)));
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: fan-deal 760ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 90ms + 120ms);
+}
+
+.fan__card:hover,
+.fan__card:focus-within {
+  --lift: -1.25rem;
+  z-index: 10;
+}
+
+/* The cards' own shadow: a soft pool of indigo below the hand. */
+.fan__card > a {
+  display: block;
+  border-radius: 4.8% / 3.4%;
+  box-shadow: var(--card-shadow-hover);
+}
+
+@keyframes fan-deal {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translate(0, 3.5rem) rotate(0deg) scale(0.92);
+  }
+}
+
+/* Phones show the middle three cards. */
+@media (max-width: 639px) {
+  .fan__card[data-edge] {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- set logos are served as-is from TCGdex */
 import Link from "next/link";
-import { ScrollRow } from "@/components/ui/scroll-row";
+import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
 import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
 import type { SetSummary } from "@/lib/catalog/queries";
 
@@ -69,13 +69,20 @@ export function SetCover({
   );
 }
 
+/**
+ * A set as a booster pack on the shelf: the cover lifts on hover and a band of foil light sweeps
+ * across it once, like a pack turned under a lamp.
+ */
 export function SetTile({ set }: { set: SetSummary }) {
   return (
-    <Link href={`/sets/${encodeURIComponent(set.id)}`} className="group block">
-      <SetCover
-        set={set}
-        className="aspect-[16/10] border border-border shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card-hover"
-      />
+    <Link href={`/sets/${encodeURIComponent(set.id)}`} className="group block active:scale-[0.98]">
+      <div className="relative overflow-hidden rounded-2xl border border-border shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card-hover">
+        <SetCover set={set} className="aspect-[16/10]" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent opacity-0 transition-[left,opacity] duration-700 ease-out group-hover:left-[120%] group-hover:opacity-100 motion-reduce:hidden"
+        />
+      </div>
       <div className="mt-3">
         <p className="text-sm leading-snug font-medium group-hover:text-accent">{set.nameEn}</p>
         <p className="mt-0.5 text-xs text-text-subtle">
@@ -88,9 +95,9 @@ export function SetTile({ set }: { set: SetSummary }) {
 }
 
 /** A sideways-scrolling row of sets, like CardRow. */
-export function SetRow({ sets }: { sets: SetSummary[] }) {
+export function SetRow({ sets, bleed = "page" }: { sets: SetSummary[]; bleed?: RowBleed }) {
   return (
-    <ScrollRow className="-mx-4 -mt-3 snap-x snap-mandatory scroll-px-4 gap-4 px-4 pt-3 pb-4 sm:-mx-6 sm:scroll-px-6 sm:gap-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8">
+    <ScrollRow className={`-mt-3 snap-x snap-mandatory gap-4 pt-3 pb-4 sm:gap-6 ${ROW_BLEED[bleed]}`}>
       {sets.map((set) => (
         <li key={set.id} className="w-56 shrink-0 snap-start sm:w-64">
           <SetTile set={set} />
