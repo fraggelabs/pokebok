@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Page } from "@playwright/test";
+import { totp } from "./totp";
 
 /**
  * Throwaway, pre-confirmed users for end-to-end tests, created with the secret key so no
@@ -14,7 +15,8 @@ function admin() {
   return createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export type TestUser = { id: string; email: string; password: string };
+/** totpSecret is set once the user has two-step verification on (see enrollTotp). */
+export type TestUser = { id: string; email: string; password: string; totpSecret?: string };
 
 export async function createTestUser(): Promise<TestUser> {
   const email = `e2e-${randomUUID()}@example.com`;
@@ -34,10 +36,39 @@ export async function userExists(id: string): Promise<boolean> {
   return !!data.user;
 }
 
+export async function setRole(user: TestUser, role: "admin") {
+  const { error } = await admin().auth.admin.updateUserById(user.id, { app_metadata: { role } });
+  if (error) throw error;
+}
+
+/** Turns on two-step verification for the user, as they would with an authenticator app. */
+export async function enrollTotp(user: TestUser): Promise<void> {
+  const client = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const signedIn = await client.auth.signInWithPassword({ email: user.email, password: user.password });
+  if (signedIn.error) throw signedIn.error;
+  const { data, error } = await client.auth.mfa.enroll({ factorType: "totp" });
+  if (error) throw error;
+  const verified = await client.auth.mfa.challengeAndVerify({
+    factorId: data.id,
+    code: totp(data.totp.secret),
+  });
+  if (verified.error) throw verified.error;
+  user.totpSecret = data.totp.secret;
+}
+
 export async function signIn(page: Page, user: TestUser, next = "/collection") {
   await page.goto(`/auth/sign-in?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
+  if (user.totpSecret) {
+    await page.waitForURL((url) => url.pathname === "/auth/mfa");
+    await page.getByLabel("Code").fill(totp(user.totpSecret));
+    await page.getByRole("button", { name: "Verify" }).click();
+  }
   await page.waitForURL((url) => url.pathname === next.split("?")[0]);
 }

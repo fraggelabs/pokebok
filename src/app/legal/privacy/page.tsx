@@ -37,6 +37,10 @@ export default function PrivacyPage() {
           <strong>Profile:</strong> an optional display name.
         </li>
         <li>
+          <strong>Two-step verification:</strong> if you turn it on, the key your authenticator app uses,
+          stored by our authentication provider so it can check your codes.
+        </li>
+        <li>
           <strong>Collection and wishlist:</strong> which cards you marked, and when.
         </li>
         <li>

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { createTestUser, deleteTestUser, signIn, type TestUser } from "./helpers/test-user";
+import { createTestUser, deleteTestUser, enrollTotp, signIn, type TestUser } from "./helpers/test-user";
 
 test("homepage shows the latest sets and cards", async ({ page }) => {
   await page.goto("/");
@@ -143,6 +143,7 @@ test.describe("admin", () => {
     try {
       user = await createTestUser();
       await db.auth.admin.updateUserById(user.id, { app_metadata: { role: "admin" } });
+      await enrollTotp(user); // admin pages need two-step verification
       await signIn(page, user, "/admin/review");
 
       // The innermost list item is the tag row (inside the card's list item).

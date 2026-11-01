@@ -10,6 +10,7 @@ type Field = {
   name: string;
   label: string;
   type: "email" | "password" | "text";
+  inputMode?: "numeric";
   autoComplete: string;
   hint?: string;
 };
@@ -66,6 +67,7 @@ export function AuthForm({
             name={field.name}
             type={field.type}
             autoComplete={field.autoComplete}
+            inputMode={field.inputMode}
             defaultValue={field.type === "email" ? state.email : undefined}
             required
             aria-describedby={field.hint ? `${field.name}-hint` : undefined}
