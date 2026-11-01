@@ -6,6 +6,16 @@ import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 const DRAG_THRESHOLD = 6; // px a mouse must move before a press becomes a drag (and not a click)
 
 /**
+ * Rows bleed to the edge of what holds them, so cards scroll out of view at the edge rather
+ * than at the text column: the page (its responsive gutter) or a Panel (its padding).
+ */
+export const ROW_BLEED = {
+  page: "-mx-4 scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8",
+  panel: "-mx-5 scroll-px-5 px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8",
+} as const;
+export type RowBleed = keyof typeof ROW_BLEED;
+
+/**
  * A sideways-scrolling list (cards, sets). Touch scrolls natively; with a mouse the row can be
  * dragged, and arrow buttons page through it. A drag never counts as a click on the card under
  * the pointer. The arrows only show on devices with a fine pointer and hide at either end.

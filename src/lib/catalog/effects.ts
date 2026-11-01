@@ -37,6 +37,32 @@ export const EFFECT_LABELS: Record<EffectProfile, string> = {
   "ace-spec": "ACE SPEC",
 };
 
+/** Finishes that put on the best show, most striking first (anything else ranks after them). */
+const SHOWPIECE_ORDER: EffectProfile[] = [
+  "illustration-rare",
+  "rainbow",
+  "gold",
+  "full-art-texture",
+  "holo-full",
+  "shiny",
+  "cosmos",
+  "ace-spec",
+  "holo-classic",
+];
+
+/** The `count` showiest cards by finish; ties keep their given order. */
+export function pickShowpieces<T extends { effectProfile: EffectProfile }>(cards: T[], count: number): T[] {
+  const rank = (card: T) => {
+    const i = SHOWPIECE_ORDER.indexOf(card.effectProfile);
+    return i < 0 ? SHOWPIECE_ORDER.length : i;
+  };
+  return cards
+    .map((card, i) => ({ card, i }))
+    .sort((a, b) => rank(a.card) - rank(b.card) || a.i - b.i)
+    .slice(0, count)
+    .map(({ card }) => card);
+}
+
 export function isEffectProfile(value: unknown): value is EffectProfile {
   return typeof value === "string" && (EFFECT_PROFILES as readonly string[]).includes(value);
 }

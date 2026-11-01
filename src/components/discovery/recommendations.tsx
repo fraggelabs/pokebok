@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CardSummary } from "@/lib/catalog/queries";
 import { createClient } from "@/lib/supabase/client";
+import { Panel } from "@/components/ui/panel";
 import { FeatureCarousel, SectionHeader } from "./sections";
 
 /**
@@ -49,16 +50,11 @@ export function Recommendations() {
 
   if (!cards?.length) return null;
   return (
-    <section aria-label="Cards you might like">
-      <SectionHeader
-        eyebrow="For you"
-        title="Cards you might like"
-        href="/collection"
-        linkLabel="Your collection"
-      >
+    <Panel aria-label="Cards you might like">
+      <SectionHeader title="Cards you might like" href="/collection" linkLabel="Your collection">
         Based on the illustrators, Pokémon and artwork themes in your collection and wishlist.
       </SectionHeader>
-      <FeatureCarousel cards={cards} label="Recommended cards" />
-    </section>
+      <FeatureCarousel cards={cards} label="Recommended cards" bleed="panel" />
+    </Panel>
   );
 }

@@ -8,72 +8,125 @@
  * names in @theme below), never raw colors, so both themes stay in sync.
  * Card images are never filtered or recolored by any theme.
  */
+/*
+ * "Night foil" (docs/decisions.md 013): an ink-indigo night in dark mode and lavender paper in
+ * light mode, a tactile Pikachu-yellow call to action, and the holo spectrum as a rare rim light.
+ * Shadows are tinted indigo, never neutral grey.
+ */
 :root,
 [data-theme="light"] {
-  --bg: #f4f2ee;
-  --surface: #faf9f6;
-  --surface-raised: #fdfcfa;
-  --surface-sunken: #ebe8e2;
-  --text: #1e1c19;
-  --text-muted: #57534c;
-  --text-subtle: #6b665e;
-  --border: #e0dcd4;
-  --border-strong: #cbc5ba;
-  --accent: #3d4a8f;
+  --bg: #f3f1fa;
+  --surface: #ffffff;
+  --surface-raised: #fbfaff;
+  --surface-sunken: #e9e6f5;
+  --text: #1b1838;
+  --text-muted: #55517a;
+  --text-subtle: #625e86;
+  --border: #dcd8ee;
+  --border-strong: #c4bfdd;
+  --accent: #4b44b8;
   --accent-contrast: #ffffff;
-  --focus-ring: #3d4a8f;
+  --focus-ring: #4b44b8;
   /* The "Bok" of the logo: a Pokémon red, deepened to keep 4.5:1 contrast on the light background. */
   --brand-red: #c8102e;
   /* Set logos are made for light backgrounds, so their panel stays light in both themes. */
-  --logo-panel: #fdfcfa;
-  --logo-panel-text: #1e1c19;
-  --card-shadow: 0 1px 2px rgb(30 28 25 / 0.08), 0 8px 24px -8px rgb(30 28 25 / 0.18);
-  --card-shadow-hover: 0 2px 4px rgb(30 28 25 / 0.1), 0 18px 40px -12px rgb(30 28 25 / 0.28);
-  --header-bg: rgb(244 242 238 / 0.82);
+  --logo-panel: #fbfaff;
+  --logo-panel-text: #1b1838;
+  --card-shadow: 0 1px 2px rgb(27 24 56 / 0.1), 0 10px 24px -10px rgb(43 35 110 / 0.3);
+  --card-shadow-hover: 0 2px 4px rgb(27 24 56 / 0.12), 0 22px 40px -14px rgb(43 35 110 / 0.42);
+  --header-bg: rgb(243 241 250 / 0.8);
+
+  /* The yellow call to action and the darker edge it sits on (the pressed-down depth). */
+  --cta: #f5b81c;
+  --cta-hover: #ffc63d;
+  --cta-text: #1b1838;
+  --cta-edge: #b98608;
+  /* Panels: the rounded sections of a page. */
+  --panel: #ffffff;
+  --panel-edge: rgb(75 68 184 / 0.12);
+  --shadow-panel:
+    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(27 24 56 / 0.06),
+    0 18px 40px -24px rgb(43 35 110 / 0.35);
+  /* The homepage stage: dusk lavender with a warm glow. */
+  --stage-base: #e7e3ff;
+  --stage-glow: rgb(255 203 69 / 0.45);
+  --stage-glow-2: rgb(139 124 255 / 0.4);
+  --stage-text: #1b1838;
+  --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 30px 60px -30px rgb(43 35 110 / 0.5);
+  --noise-opacity: 0.05;
+  --rim-opacity: 0.5;
 }
 
 /* Dark values, shared by the explicit choice and the no-JS OS fallback. */
 [data-theme="dark"] {
-  --bg: #121214;
-  --surface: #19191c;
-  --surface-raised: #212125;
-  --surface-sunken: #0d0d0f;
-  --text: #ecebe7;
-  --text-muted: #a3a19b;
-  --text-subtle: #8e8c87;
-  --border: #2a2a2f;
-  --border-strong: #3a3a40;
-  --accent: #a9b3ef;
-  --accent-contrast: #14151c;
-  --focus-ring: #a9b3ef;
+  --bg: #131226;
+  --surface: #1c1a35;
+  --surface-raised: #26234a;
+  --surface-sunken: #0e0d1e;
+  --text: #eeecf8;
+  --text-muted: #aaa6c6;
+  --text-subtle: #9894b8;
+  --border: #34305a;
+  --border-strong: #46416f;
+  --accent: #b3acff;
+  --accent-contrast: #15132b;
+  --focus-ring: #b3acff;
   --brand-red: #ff5a50;
-  --logo-panel: #e6e3dc;
-  --logo-panel-text: #1e1c19;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.7);
-  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 22px 48px -14px rgb(0 0 0 / 0.85);
-  --header-bg: rgb(18 18 20 / 0.8);
+  --logo-panel: #ece9f7;
+  --logo-panel-text: #1b1838;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(5 3 30 / 0.85);
+  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(5 3 30 / 0.95);
+  --header-bg: rgb(19 18 38 / 0.78);
+  --cta: #ffcb45;
+  --cta-hover: #ffd96e;
+  --cta-text: #1b1838;
+  --cta-edge: #a87808;
+  --panel: #1c1a35;
+  --panel-edge: rgb(179 172 255 / 0.12);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 44px -26px rgb(0 0 0 / 0.9);
+  --stage-base: #1a1640;
+  --stage-glow: rgb(255 203 69 / 0.16);
+  --stage-glow-2: rgb(108 92 255 / 0.45);
+  --stage-text: #f4f2ff;
+  --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 36px 70px -34px rgb(0 0 0 / 0.95);
+  --noise-opacity: 0.07;
+  --rim-opacity: 0.55;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #121214;
-    --surface: #19191c;
-    --surface-raised: #212125;
-    --surface-sunken: #0d0d0f;
-    --text: #ecebe7;
-    --text-muted: #a3a19b;
-    --text-subtle: #8e8c87;
-    --border: #2a2a2f;
-    --border-strong: #3a3a40;
-    --accent: #a9b3ef;
-    --accent-contrast: #14151c;
-    --focus-ring: #a9b3ef;
+    --bg: #131226;
+    --surface: #1c1a35;
+    --surface-raised: #26234a;
+    --surface-sunken: #0e0d1e;
+    --text: #eeecf8;
+    --text-muted: #aaa6c6;
+    --text-subtle: #9894b8;
+    --border: #34305a;
+    --border-strong: #46416f;
+    --accent: #b3acff;
+    --accent-contrast: #15132b;
+    --focus-ring: #b3acff;
     --brand-red: #ff5a50;
-    --logo-panel: #e6e3dc;
-    --logo-panel-text: #1e1c19;
-    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -10px rgb(0 0 0 / 0.7);
-    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.45), 0 22px 48px -14px rgb(0 0 0 / 0.85);
-    --header-bg: rgb(18 18 20 / 0.8);
+    --logo-panel: #ece9f7;
+    --logo-panel-text: #1b1838;
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(5 3 30 / 0.85);
+    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(5 3 30 / 0.95);
+    --header-bg: rgb(19 18 38 / 0.78);
+    --cta: #ffcb45;
+    --cta-hover: #ffd96e;
+    --cta-text: #1b1838;
+    --cta-edge: #a87808;
+    --panel: #1c1a35;
+    --panel-edge: rgb(179 172 255 / 0.12);
+    --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 44px -26px rgb(0 0 0 / 0.9);
+    --stage-base: #1a1640;
+    --stage-glow: rgb(255 203 69 / 0.16);
+    --stage-glow-2: rgb(108 92 255 / 0.45);
+    --stage-text: #f4f2ff;
+    --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 36px 70px -34px rgb(0 0 0 / 0.95);
+    --noise-opacity: 0.07;
+    --rim-opacity: 0.55;
     color-scheme: dark;
   }
 }
@@ -94,8 +147,16 @@
   --color-brand-red: var(--brand-red);
   --color-logo-panel: var(--logo-panel);
   --color-logo-panel-text: var(--logo-panel-text);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-text: var(--cta-text);
+  --color-panel: var(--panel);
+  --color-panel-edge: var(--panel-edge);
   --shadow-card: var(--card-shadow);
   --shadow-card-hover: var(--card-shadow-hover);
+  --shadow-panel: var(--shadow-panel);
+  --shadow-stage: var(--shadow-stage);
+  --font-display: var(--font-bricolage), var(--font-geist-sans), system-ui, sans-serif;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --aspect-card: 63 / 88;
@@ -113,6 +174,12 @@
     font-feature-settings: "ss01", "cv11";
   }
 
+  /* Page and section headings use the display face everywhere (font-display); weight and size
+     stay with each heading. */
+  :where(h1, h2) {
+    font-family: var(--font-display);
+  }
+
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -126,6 +193,91 @@
 /* Physical card corner radius: ~3 mm on a 63 x 88 mm card. */
 @utility rounded-card {
   border-radius: 4.8% / 3.4%;
+}
+
+/*
+ * Surface texture: faint generated paper grain over a panel or the stage (::before). The element
+ * keeps its own content above it.
+ */
+@utility noise {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--noise-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.9 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+}
+
+/* A hairline of holo foil around an element (::after), the spectrum from holo.css. Used sparingly. */
+@utility foil-rim {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: var(--rim-opacity);
+    background: conic-gradient(
+      from 200deg,
+      hsl(0 95% 70%),
+      hsl(42 98% 64%),
+      hsl(95 85% 62%),
+      hsl(180 90% 62%),
+      hsl(235 90% 72%),
+      hsl(300 85% 70%),
+      hsl(0 95% 70%)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/*
+ * Tactile buttons: raised on a darker edge (--edge), lifted a little on hover and pressed down
+ * onto the edge when clicked.
+ */
+@utility tactile {
+  --edge-height: 3px;
+  box-shadow:
+    0 var(--edge-height) 0 var(--edge, var(--border-strong)),
+    0 calc(var(--edge-height) + 6px) 14px -8px rgb(27 24 56 / 0.45);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 150ms ease-out;
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 calc(var(--edge-height) + 1px) 0 var(--edge, var(--border-strong)),
+      0 calc(var(--edge-height) + 9px) 18px -8px rgb(27 24 56 / 0.5);
+  }
+  &:active {
+    transform: translateY(var(--edge-height));
+    box-shadow:
+      0 0 0 var(--edge, var(--border-strong)),
+      0 2px 6px -4px rgb(27 24 56 / 0.5);
+  }
+}
+
+/* The homepage highlights' timer bar (spotlight-carousel.tsx). */
+@keyframes spotlight-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

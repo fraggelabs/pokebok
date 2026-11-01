@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { CardSummary } from "@/lib/catalog/queries";
+import { pickShowpieces } from "@/lib/catalog/effects";
 import { createPublicClient } from "@/lib/supabase/public";
 import { pickForWeek } from "./rotation";
 
@@ -130,6 +131,16 @@ export async function getThemePage(slug: string, page: number): Promise<(Theme &
   if (!cards) return null;
   const { slug: s, title, description, tagSlugs } = theme;
   return { slug: s, title, description, tagSlugs, ...cards };
+}
+
+/**
+ * A wider pick of a theme's cards (its newest 300) for showcases that choose the most striking
+ * finishes (pickShowpieces); the theme's own preview is only its newest 20.
+ */
+export async function getThemeShowcase(tagSlugs: string[]): Promise<CardSummary[]> {
+  "use cache";
+  cached();
+  return pickShowpieces(await cardsWithTags(tagSlugs, 300), 5);
 }
 
 /** This week's theme among themes with enough cards; rotates every Monday. */
