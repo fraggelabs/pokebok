@@ -7,6 +7,7 @@ import {
   enrollTotp,
   setRole,
   signIn,
+  userDataRows,
   userExists,
   type TestUser,
 } from "./helpers/test-user";
@@ -255,7 +256,16 @@ test("sign out ends the session", async ({ page }) => {
 test("deleting the account requires confirmation and the password, and removes the user", async ({
   page,
 }) => {
-  await signIn(page, user, "/account");
+  // Data in every part of the account, so the test shows it all goes.
+  await signIn(page, user, "/cards/sv03.5-199");
+  await page.getByRole("button", { name: "Add to collection" }).click();
+  await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+  await page.goto("/cards/sv03.5-006");
+  await page.getByRole("button", { name: "Add to wishlist" }).click();
+  await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
+  expect(await userDataRows(user.id)).toBe(3); // profile, collection, wishlist
+
+  await page.goto("/account");
   const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Delete my account" }) });
   const confirm = form.getByLabel('Type "DELETE" to confirm');
   await confirm.fill("delete");
@@ -276,6 +286,7 @@ test("deleting the account requires confirmation and the password, and removes t
   await form.getByRole("button", { name: "Delete my account" }).click();
   await expect(page).toHaveURL(/\/\?account=deleted/);
   expect(await userExists(user.id)).toBe(false);
+  expect(await userDataRows(user.id)).toBe(0);
 });
 
 test("changing email or password needs the current password", async ({ page }) => {

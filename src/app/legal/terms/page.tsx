@@ -8,12 +8,13 @@ export const metadata: Metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   const email = contactEmail();
   return (
-    <LegalPage title="Terms of Service" updated="October 31, 2026">
+    <LegalPage title="Terms of Service" updated="November 1, 2026">
       <h2>The service</h2>
       <p>
-        PokeBok is a free, non-commercial fan site for browsing Pokémon cards and keeping a personal
-        collection list and wishlist. It is not a marketplace and has no connection to buying or selling
-        cards. By creating an account you accept these terms.
+        PokeBok is a free, non-commercial fan site for browsing the English Pokémon card catalog by set,
+        theme, illustrator and Pokémon, and for keeping a personal collection list and wishlist. It is not a
+        marketplace and has no connection to buying or selling cards. By creating an account you accept these
+        terms.
       </p>
 
       <h2>Who can use it</h2>
@@ -32,9 +33,16 @@ export default function TermsPage() {
 
       <h2>Your account</h2>
       <p>
-        Keep your password private; you are responsible for activity on your account. Your display name must
-        not impersonate others or contain offensive or unlawful content. You can export your data or delete
-        your account at any time from your account page.
+        Keep your password private; you are responsible for activity on your account. We recommend turning on
+        two-step verification on your account page. Changing your email or password, or deleting your account,
+        asks for your current password, or a code from your authenticator app if two-step verification is on.
+        Your display name must not impersonate others or contain offensive or unlawful content.
+      </p>
+      <p>
+        You can export your data at any time from your account page. You can also delete your account there:
+        deletion is immediate and permanent, removes your profile, collection and wishlist, and cannot be
+        undone. Encrypted backups that still hold the data expire within 30 days, as described in the{" "}
+        <Link href="/legal/privacy">Privacy Policy</Link>.
       </p>
 
       <h2>Acceptable use</h2>

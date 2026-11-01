@@ -36,6 +36,17 @@ export async function userExists(id: string): Promise<boolean> {
   return !!data.user;
 }
 
+/** How many rows of the user's own data are left (profile, collection, wishlist). */
+export async function userDataRows(id: string): Promise<number> {
+  const db = admin();
+  const counts = await Promise.all(
+    (["profiles", "collection_items", "wishlist_items"] as const).map((table) =>
+      db.from(table).select("user_id", { count: "exact", head: true }).eq("user_id", id),
+    ),
+  );
+  return counts.reduce((sum, { count }) => sum + (count ?? 0), 0);
+}
+
 export async function setRole(user: TestUser, role: "admin") {
   const { error } = await admin().auth.admin.updateUserById(user.id, { app_metadata: { role } });
   if (error) throw error;
