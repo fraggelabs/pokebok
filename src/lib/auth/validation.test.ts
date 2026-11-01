@@ -12,9 +12,16 @@ describe("validateEmail", () => {
 
 describe("validatePassword", () => {
   it("enforces length limits", () => {
-    expect(validatePassword("short")).not.toBeNull();
-    expect(validatePassword("long-enough-pass")).toBeNull();
-    expect(validatePassword("x".repeat(73))).not.toBeNull();
+    expect(validatePassword("Sh0rt!")).not.toBeNull();
+    expect(validatePassword("Long-enough-pa55")).toBeNull();
+    expect(validatePassword(`Aa1!${"x".repeat(69)}`)).not.toBeNull();
+  });
+
+  it("asks for each kind of character, like Supabase Auth", () => {
+    expect(validatePassword("long-enough-pa55")).not.toBeNull(); // no uppercase
+    expect(validatePassword("LONG-ENOUGH-PA55")).not.toBeNull(); // no lowercase
+    expect(validatePassword("Long-enough-pass")).not.toBeNull(); // no digit
+    expect(validatePassword("Longenoughpa55word")).not.toBeNull(); // no symbol
   });
 });
 
