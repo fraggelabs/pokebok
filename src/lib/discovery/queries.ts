@@ -104,22 +104,22 @@ export async function getThemes(): Promise<ThemeWithCards[]> {
     .eq("active", true)
     .order("sort_order");
   if (error) throw new Error(`themes: ${error.message}`);
-  return Promise.all(
-    data.map(async (t) => {
-      const [cards, cardCount] = await Promise.all([
-        cardsWithTags(t.tag_slugs, THEME_PREVIEW_CARDS),
-        countTagged(t.tag_slugs),
-      ]);
-      return {
-        slug: t.slug,
-        title: t.title,
-        description: t.description,
-        tagSlugs: t.tag_slugs,
-        cards,
-        cardCount,
-      };
-    }),
-  );
+  // One theme at a time: each count scans the tagged cards (~0.2 s), and running all of them at
+  // once starved other queries past the database's statement timeout during builds.
+  const themes: ThemeWithCards[] = [];
+  for (const t of data) {
+    const cards = await cardsWithTags(t.tag_slugs, THEME_PREVIEW_CARDS);
+    const cardCount = await countTagged(t.tag_slugs);
+    themes.push({
+      slug: t.slug,
+      title: t.title,
+      description: t.description,
+      tagSlugs: t.tag_slugs,
+      cards,
+      cardCount,
+    });
+  }
+  return themes;
 }
 
 export async function getThemePage(slug: string, page: number): Promise<(Theme & CardPage) | null> {
