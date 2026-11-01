@@ -23,10 +23,7 @@ export function AdminCardLink({ cardId }: { cardId: string }) {
 
   if (!admin) return null;
   return (
-    <Link
-      href={`/admin/cards/${encodeURIComponent(cardId)}`}
-      className="mt-6 inline-block text-xs text-text-subtle underline underline-offset-4 hover:text-text"
-    >
+    <Link href={`/admin/cards/${encodeURIComponent(cardId)}`} className="mt-6 inline-block text-xs link">
       Edit tags (admin)
     </Link>
   );

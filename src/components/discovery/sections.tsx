@@ -37,10 +37,7 @@ export function SectionHeader({
         {children && <div className="mt-2 text-pretty text-text-muted">{children}</div>}
       </div>
       {href && (
-        <Link
-          href={href}
-          className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text active:scale-95"
-        >
+        <Link href={href} className="shrink-0 text-sm font-medium link">
           {linkLabel}
         </Link>
       )}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { buttonClasses } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
 type Status = "loading" | "signed-out" | "ready";
@@ -62,10 +63,7 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
   if (status === "signed-out") {
     return (
       <p className="text-sm text-text-muted">
-        <Link
-          href={`/auth/sign-in?next=${encodeURIComponent(`/cards/${cardId}`)}`}
-          className="text-text underline underline-offset-4 hover:text-accent"
-        >
+        <Link href={`/auth/sign-in?next=${encodeURIComponent(`/cards/${cardId}`)}`} className="link">
           Sign in
         </Link>{" "}
         to add this card to your collection or wishlist.
@@ -81,11 +79,7 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
           onClick={() => toggle("collection_items", owned)}
           disabled={busy}
           aria-pressed={owned}
-          className={`rounded-full px-5 py-2.5 text-sm font-medium transition disabled:opacity-60 ${
-            owned
-              ? "border border-accent bg-transparent text-accent"
-              : "bg-accent text-accent-contrast hover:opacity-90"
-          }`}
+          className={buttonClasses(owned ? "secondary" : "primary")}
         >
           {owned ? "✓ In your collection" : "Add to collection"}
         </button>
@@ -95,7 +89,7 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
             onClick={() => toggle("wishlist_items", wished)}
             disabled={busy}
             aria-pressed={wished}
-            className="rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium transition hover:bg-surface-sunken disabled:opacity-60"
+            className={buttonClasses("secondary")}
           >
             {wished ? "♥ On your wishlist" : "Add to wishlist"}
           </button>

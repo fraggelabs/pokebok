@@ -34,7 +34,7 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
   return (
     <PageContainer>
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
-        <Link href="/sets" className="hover:text-text">
+        <Link href="/sets" className="link">
           Sets
         </Link>{" "}
         / {set.series.nameEn}

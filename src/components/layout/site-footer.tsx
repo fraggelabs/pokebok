@@ -1,16 +1,16 @@
 import Link from "next/link";
 
-const link = "underline underline-offset-2 hover:text-text";
+const link = "link";
 
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-10 text-xs leading-relaxed text-text-subtle sm:px-6 lg:px-8">
         <nav aria-label="Legal" className="mb-4 flex gap-5 text-sm">
-          <Link href="/legal/terms" className="hover:text-text">
+          <Link href="/legal/terms" className={link}>
             Terms of Service
           </Link>
-          <Link href="/legal/privacy" className="hover:text-text">
+          <Link href="/legal/privacy" className={link}>
             Privacy Policy
           </Link>
         </nav>

@@ -9,7 +9,7 @@ const iconButton =
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-header backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
         {/* The visible text is the accessible name ("PokeBok The art of collecting"), as voice control
             expects; the mark is decorative. */}
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">

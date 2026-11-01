@@ -16,6 +16,7 @@ import {
   type Option,
 } from "@/lib/collection/filters";
 import { getCollection, getCounts, getSignedInUserId, type CollectionView } from "@/lib/collection/queries";
+import { buttonClasses } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Your collection", robots: { index: false } };
 
@@ -71,10 +72,7 @@ async function Collection({ searchParams }: { searchParams: SearchParams }) {
                   <div className="col-span-2">
                     <dt className="text-xs tracking-wide text-text-subtle uppercase">Favorite illustrator</dt>
                     <dd className="mt-1">
-                      <Link
-                        href={`/illustrators/${favorite.slug}`}
-                        className="underline-offset-4 hover:underline"
-                      >
+                      <Link href={`/illustrators/${favorite.slug}`} className="link">
                         {favorite.name}
                       </Link>{" "}
                       <span className="text-text-subtle">· {cardCount(favorite.count)}</span>
@@ -195,15 +193,12 @@ function Filters({
           <option value="set">By set</option>
         </select>
       </label>
-      <button
-        type="submit"
-        className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-contrast"
-      >
+      <button type="submit" className={buttonClasses("primary")}>
         Apply
       </button>
       <Link
         href={view === "wishlist" ? "/collection?view=wishlist" : "/collection"}
-        className="px-2 py-2 text-sm text-text-muted hover:text-text"
+        className={buttonClasses("ghost")}
       >
         Reset
       </Link>
@@ -251,10 +246,7 @@ function EmptyState({ view }: { view: CollectionView }) {
           ? "Open any card and choose “Add to collection” to start your album."
           : "Open any card you don't own yet and choose “Add to wishlist”."}
       </p>
-      <Link
-        href="/#search"
-        className="mt-6 inline-block rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90"
-      >
+      <Link href="/#search" className={buttonClasses("primary", "md", "mt-6")}>
         Explore cards
       </Link>
     </div>

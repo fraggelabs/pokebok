@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { buttonClasses } from "./button";
 
 /** Page 1 lives at the base path, later pages at `${basePath}/page/${n}`. */
 export function pageHref(basePath: string, page: number): string {
@@ -32,8 +33,7 @@ export function Pagination({
   pageCount: number;
 }) {
   if (pageCount <= 1) return null;
-  const step =
-    "inline-flex h-10 items-center gap-1 rounded-full border border-border px-4 text-sm hover:border-accent hover:text-accent";
+  const step = buttonClasses("secondary");
   const number = "inline-grid size-10 place-items-center rounded-full text-sm";
 
   return (

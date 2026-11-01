@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { Turnstile } from "./turnstile";
+import { buttonClasses } from "@/components/ui/button";
 
 type Field = {
   name: string;
@@ -84,11 +85,7 @@ export function AuthForm({
           {state.error}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className={buttonClasses("primary", "md", "w-full")}>
         {pending ? pendingLabel : submitLabel}
       </button>
     </form>
@@ -115,7 +112,7 @@ export function AuthShell({
 
 export function AuthLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-text underline underline-offset-4 hover:text-accent">
+    <Link href={href} className="link">
       {children}
     </Link>
   );

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { segmentOption, segmentTrack } from "@/components/ui/button";
 import { isActivePath, mainNav } from "@/lib/navigation";
 
 export function HeaderNavLinks() {
   const pathname = usePathname();
 
   return (
-    <ul className="flex items-center gap-0.5 rounded-full border border-border bg-surface-sunken/60 p-1">
+    <ul className={segmentTrack}>
       {mainNav
         .filter((item) => item.inHeader)
         .map((item) => {
@@ -18,7 +19,7 @@ export function HeaderNavLinks() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="block rounded-full px-3.5 py-1.5 text-sm text-text-muted transition hover:text-text active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:shadow-card"
+                className={`${segmentOption} text-sm`}
               >
                 {item.label}
               </Link>

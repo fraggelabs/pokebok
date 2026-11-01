@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
-import { SearchIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, SearchIcon } from "@/components/ui/icons";
 import { cardCount } from "@/lib/catalog/display";
 import { normalizeSearchText } from "@/lib/catalog/search";
 
@@ -51,10 +51,14 @@ export function IllustratorList({ illustrators }: { illustrators: Illustrator[] 
             <li key={i.slug} className="min-w-0">
               <Link
                 href={`/illustrators/${encodeURIComponent(i.slug)}`}
-                className="flex items-baseline justify-between gap-3 border-b border-border py-3 transition-colors hover:text-accent"
+                className="group flex items-center justify-between gap-3 border-b border-border py-3 transition-colors hover:text-accent active:bg-surface-sunken/60"
               >
                 <span className="truncate">{i.name}</span>
-                <span className="shrink-0 text-xs text-text-subtle">{cardCount(i.imageCount)}</span>
+                {/* The chevron marks each row as a link on touch screens, where nothing hovers. */}
+                <span className="flex shrink-0 items-center gap-1.5 text-xs text-text-subtle">
+                  {cardCount(i.imageCount)}
+                  <ChevronRightIcon className="size-4 text-accent transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Link>
             </li>
           ))}

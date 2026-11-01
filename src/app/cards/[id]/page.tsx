@@ -54,11 +54,11 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   return (
     <PageContainer>
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
-        <Link href="/sets" className="hover:text-text">
+        <Link href="/sets" className="link">
           Sets
         </Link>{" "}
         /{" "}
-        <Link href={`/sets/${encodeURIComponent(card.set.id)}`} className="hover:text-text">
+        <Link href={`/sets/${encodeURIComponent(card.set.id)}`} className="link">
           {card.set.nameEn}
         </Link>
       </nav>
@@ -92,10 +92,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
 
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 text-sm sm:max-w-md">
             <Fact label="Set">
-              <Link
-                href={`/sets/${encodeURIComponent(card.set.id)}`}
-                className="underline-offset-4 hover:underline"
-              >
+              <Link href={`/sets/${encodeURIComponent(card.set.id)}`} className="link">
                 {card.set.nameEn}
               </Link>
             </Fact>
@@ -105,10 +102,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
             <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
             <Fact label="Illustrator">
               {card.illustrator ? (
-                <Link
-                  href={`/illustrators/${encodeURIComponent(card.illustrator.slug)}`}
-                  className="underline-offset-4 hover:underline"
-                >
+                <Link href={`/illustrators/${encodeURIComponent(card.illustrator.slug)}`} className="link">
                   {card.illustrator.name}
                 </Link>
               ) : (
@@ -122,7 +116,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                 {card.pokemon.map((p, i) => (
                   <span key={p.dexId}>
                     {i > 0 && ", "}
-                    <Link href={`/pokemon/${p.slug}`} className="underline-offset-4 hover:underline">
+                    <Link href={`/pokemon/${p.slug}`} className="link">
                       {p.nameEn}
                     </Link>
                   </span>
@@ -202,7 +196,7 @@ function RelatedSection({
     <section className="mt-20">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-        <Link href={href} className="shrink-0 text-sm text-text-muted hover:text-text">
+        <Link href={href} className="shrink-0 text-sm link">
           View all
         </Link>
       </div>
