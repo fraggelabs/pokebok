@@ -143,6 +143,13 @@ export async function getThemeShowcase(tagSlugs: string[]): Promise<CardSummary[
   return pickShowpieces(await cardsWithTags(tagSlugs, 300), 5);
 }
 
+/** Every theme's showcase cards by slug (for the Themes page), fetched one theme at a time. */
+export async function getThemeShowcases(themes: Theme[]): Promise<Map<string, CardSummary[]>> {
+  const showcases = new Map<string, CardSummary[]>();
+  for (const theme of themes) showcases.set(theme.slug, await getThemeShowcase(theme.tagSlugs));
+  return showcases;
+}
+
 /** This week's theme among themes with enough cards; rotates every Monday. */
 export async function getWeeklyTheme(): Promise<ThemeWithCards | null> {
   "use cache";

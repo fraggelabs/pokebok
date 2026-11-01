@@ -1,15 +1,15 @@
-import { cardCount } from "@/lib/catalog/display";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CardImage } from "@/components/cards/card-image";
+import { ThemeTile } from "@/components/discovery/theme-tile";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
-import { getTags, getThemes } from "@/lib/discovery/queries";
+import { getTags, getThemeShowcases, getThemes } from "@/lib/discovery/queries";
 
 export const metadata: Metadata = { title: "Themes" };
 
 export default async function ThemesPage() {
   const [themes, tags] = await Promise.all([getThemes(), getTags()]);
   const withCards = themes.filter((t) => t.cards.length > 0);
+  const showcases = await getThemeShowcases(withCards);
 
   return (
     <PageContainer>
@@ -17,23 +17,11 @@ export default async function ThemesPage() {
         Cards grouped by what their artwork shows — rain, starry nights, cozy corners.
       </PageIntro>
 
-      <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-12 grid gap-6">
         {withCards.map((theme) => (
-          <li key={theme.slug}>
-            <Link href={`/themes/${theme.slug}`} className="group block">
-              <div className="flex gap-3">
-                {theme.cards.slice(0, 3).map((card) => (
-                  <div key={card.id} className="w-1/3 transition duration-300 group-hover:-translate-y-1">
-                    <CardImage baseUrl={card.imageBaseUrl} alt="" name={card.nameEn} sizes="140px" />
-                  </div>
-                ))}
-              </div>
-              <p className="mt-4 text-lg font-medium group-hover:text-accent">{theme.title}</p>
-              <p className="mt-1 text-sm text-text-muted">{cardCount(theme.cardCount)}</p>
-            </Link>
-          </li>
+          <ThemeTile key={theme.slug} theme={theme} cards={showcases.get(theme.slug) ?? theme.cards} />
         ))}
-      </ul>
+      </div>
 
       <section aria-labelledby="all-tags" className="mt-20">
         <h2 id="all-tags" className="text-xl font-semibold tracking-tight">
