@@ -9,10 +9,13 @@ import type { ThemeWithCards } from "@/lib/discovery/queries";
 
 /**
  * Background art per theme (public/brand/themes), made for PokeBok. A theme without one gets a
- * soft colour wash instead. Images are about 2.5:1 (e.g. 1600 x 640) with a calm left side,
- * where the text sits.
+ * soft colour wash instead. Images are about 3:1 (e.g. 1536 x 512 WebP), main motif to the right;
+ * the left side sits under the text and is faded out.
  */
-const THEME_BACKGROUNDS: Record<string, string> = {};
+const THEME_BACKGROUNDS: Record<string, string> = {
+  "city-lights": "/brand/themes/city-lights.webp",
+  "snack-time": "/brand/themes/snack-time.webp",
+};
 
 /**
  * A theme as a banner: title, description and a button on the left, three of its showiest cards
@@ -40,7 +43,7 @@ export function ThemeTile({ theme, cards }: { theme: ThemeWithCards; cards: Card
           {/* Keeps the text side readable over any artwork, in both themes. */}
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel via-panel/85 to-panel/20 sm:bg-gradient-to-r sm:via-panel/75 sm:to-transparent"
+            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel/90 via-panel/60 to-panel/10 sm:bg-gradient-to-r sm:from-panel sm:via-panel/75 sm:to-transparent"
           />
         </>
       ) : (
