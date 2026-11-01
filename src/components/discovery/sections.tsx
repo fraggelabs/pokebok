@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
 import type { CardSummary } from "@/lib/catalog/queries";
 import type { FeaturedIllustrator, ThemeWithCards } from "@/lib/discovery/queries";
+import { themeBackground } from "@/lib/discovery/theme-art";
 
 /**
  * A section's heading row: an optional short label (only where it says something the title
@@ -84,6 +85,7 @@ function FeaturePanel({
   cardsLabel,
   href,
   action,
+  background,
 }: {
   id: string;
   eyebrow: string;
@@ -94,9 +96,26 @@ function FeaturePanel({
   cardsLabel: string;
   href: string;
   action: string;
+  /** Art behind the panel (a theme's background), faded so the text stays readable. */
+  background?: string | null;
 }) {
   return (
-    <Panel aria-labelledby={id} tone={tone} className="flex h-full flex-col">
+    <Panel aria-labelledby={id} tone={tone} className="relative flex h-full flex-col overflow-hidden">
+      {background && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- our own static image */}
+          <img
+            src={background}
+            alt=""
+            decoding="async"
+            className="absolute inset-0 -z-10 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel/95 via-panel/55 to-panel/85"
+          />
+        </>
+      )}
       <p className="mb-1 text-sm font-medium text-accent">{eyebrow}</p>
       <h2 id={id} className="truncate font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
         {title}
@@ -128,6 +147,7 @@ export function WeeklyThemeSection({ theme }: { theme: ThemeWithCards }) {
       cardsLabel={`${theme.title} cards`}
       href={`/themes/${theme.slug}`}
       action="Explore the theme"
+      background={themeBackground(theme.slug)}
     />
   );
 }
