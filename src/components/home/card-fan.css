@@ -2,13 +2,9 @@
  * The homepage's hand of cards. Each card is placed by --x, --y and --r (set per card), scaled by
  * --spread on the hand: hovering or focusing the hand fans it out, and the card under the pointer
  * lifts (--lift) above the others. The cards are dealt in once on load (backwards fill only, so
- * the hover transforms take over afterwards); reduced motion skips it (globals.css).
- *
- * A mouse must rest on a card for --intent before it lifts, so sweeping the pointer across the
- * hand doesn't flick every card forward. Keyboard focus lifts at once. On touch screens there is
- * no hover: the first tap lifts a card (data-active, set by fan-touch.tsx), the second opens it.
- * Going back, z-index steps down while the card settles, so it slides back behind its
- * neighbours instead of snapping behind them mid-flight.
+ * the hover transforms take over afterwards); reduced motion skips it (globals.css). Touch
+ * screens have no hover: the first tap lifts a card (data-active, set by fan-touch.tsx), the
+ * second opens it.
  */
 .fan {
   --spread: 1;
@@ -16,21 +12,14 @@
   height: clamp(12.5rem, 30vw, 22rem);
 }
 
+.fan:hover,
 .fan:focus-within,
 .fan:has(.fan__card[data-active]) {
   --spread: 1.25;
 }
 
-@media (hover: hover) {
-  .fan:hover {
-    --spread: 1.25;
-  }
-}
-
 .fan__card {
   --lift: 0rem;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --intent: 160ms;
   position: absolute;
   bottom: 8%;
   left: 50%;
@@ -40,30 +29,16 @@
   transform: translateX(-50%)
     translate(calc(var(--x) * var(--spread)), calc(var(--y) * var(--spread) + var(--lift)))
     rotate(calc(var(--r) * var(--spread)));
-  transition:
-    transform 520ms var(--ease),
-    z-index 400ms linear;
-  animation: fan-deal 760ms var(--ease) backwards;
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: fan-deal 760ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
 
+.fan__card:hover,
 .fan__card:focus-within,
 .fan__card[data-active] {
   --lift: -1.25rem;
-  z-index: 11;
-  transition:
-    transform 520ms var(--ease),
-    z-index 0s;
-}
-
-@media (hover: hover) {
-  .fan__card:hover {
-    --lift: -1.25rem;
-    z-index: 11;
-    transition:
-      transform 520ms var(--ease) var(--intent),
-      z-index 0s var(--intent);
-  }
+  z-index: 10;
 }
 
 /* The cards' own shadow: a soft pool of indigo below the hand. */
