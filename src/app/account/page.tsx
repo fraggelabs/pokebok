@@ -39,10 +39,19 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
   ]);
   const user = userData.user;
   const mfaOn = (factors?.totp.length ?? 0) > 0;
-  // With two-step verification on, changes that could hand over the account take a fresh code.
+  // Changes that could hand over the account are confirmed with a fresh code from the
+  // authenticator app when two-step verification is on, and with the current password otherwise.
   const codeField = mfaOn ? (
     <TextField name="code" label="Code from your authenticator app" autoComplete="one-time-code" />
-  ) : null;
+  ) : (
+    <TextField
+      name="current_password"
+      label="Current password"
+      type="password"
+      autoComplete="current-password"
+    />
+  );
+  const captcha = !mfaOn;
   const pendingEmail = user?.new_email;
 
   return (
@@ -78,14 +87,14 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
           Signed in as <strong className="text-text">{user?.email}</strong>
           {pendingEmail && <> · waiting for confirmation of {pendingEmail}</>}
         </p>
-        <SettingForm action={updateEmail} submitLabel="Change email">
+        <SettingForm action={updateEmail} submitLabel="Change email" captcha={captcha}>
           <TextField name="email" label="New email address" type="email" autoComplete="email" />
           {codeField}
         </SettingForm>
       </Section>
 
       <Section title="Password">
-        <SettingForm action={changePassword} submitLabel="Change password">
+        <SettingForm action={changePassword} submitLabel="Change password" captcha={captcha}>
           <TextField
             name="password"
             label="New password"
@@ -158,7 +167,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
           Permanently deletes your account, profile, collection and wishlist. This cannot be undone. Consider
           exporting your data first.
         </p>
-        <SettingForm action={deleteAccount} submitLabel="Delete my account" danger>
+        <SettingForm action={deleteAccount} submitLabel="Delete my account" danger captcha={captcha}>
           <TextField name="confirm" label='Type "DELETE" to confirm' autoComplete="off" />
           {codeField}
         </SettingForm>

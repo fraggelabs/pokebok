@@ -2,6 +2,7 @@
 
 import { useActionState, useId, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
+import { Turnstile } from "@/components/auth/turnstile";
 import { buttonClasses } from "@/components/ui/button";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -12,16 +13,20 @@ export function SettingForm({
   submitLabel,
   children,
   danger = false,
+  captcha = false,
 }: {
   action: Action;
   submitLabel: string;
   children: ReactNode;
   danger?: boolean;
+  /** Adds the CAPTCHA (when configured), for forms that check the password with Supabase Auth. */
+  captcha?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   return (
     <form action={formAction} className="space-y-4">
       {children}
+      {captcha && <Turnstile attempt={state} />}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className={buttonClasses(danger ? "danger" : "primary")}>
           {pending ? "Saving…" : submitLabel}
