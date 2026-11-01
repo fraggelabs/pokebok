@@ -56,14 +56,11 @@ export function FeatureBanner({
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-          />
-          {/* Keeps the text side readable over any artwork, in both themes: on wide screens the
-              text column is fully covered and the art fades in only beside it, so a bright patch
-              of sky can't shine through behind the title. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-panel/90 via-panel/60 to-panel/10 sm:bg-gradient-to-r sm:from-panel sm:from-40% sm:via-panel/70 sm:via-60% sm:to-transparent"
+            // The art itself fades out (a mask), keeping the text side readable in both themes: on
+            // wide screens it is invisible behind the text column and fades in beside it. A
+            // covering layer instead would leave a hairline of the art along the rounded corner,
+            // where the two layers' curved edges don't quite match.
+            className="absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_40%,rgb(0_0_0/0.3)_60%,black)]"
           />
         </>
       ) : (
