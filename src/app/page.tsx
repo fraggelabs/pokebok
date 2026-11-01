@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { CardRow } from "@/components/cards/card-tile";
-import { SetCover, SetRow } from "@/components/cards/set-tile";
+import { SetRow } from "@/components/cards/set-tile";
 import { Recommendations } from "@/components/discovery/recommendations";
 import {
   FeaturedIllustratorSection,
@@ -8,76 +8,32 @@ import {
   WeeklyThemeSection,
 } from "@/components/discovery/sections";
 import { HeroStage } from "@/components/home/hero-stage";
-import { MiniHand } from "@/components/home/mini-hand";
-import { SpotlightCarousel, type Spotlight } from "@/components/home/spotlight-carousel";
 import { PageContainer } from "@/components/layout/page-intro";
 import { Panel } from "@/components/ui/panel";
 import { SearchForm, SearchFormWithQuery, SearchResults } from "@/components/search/card-search";
-import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
-import { getLatestCards, getLatestSets } from "@/lib/catalog/queries";
+import { getLatestCards, getLatestSets, getWeeklyHand } from "@/lib/catalog/queries";
 import {
   getFeaturedIllustrator,
   getHomepageSections,
-  getThemeShowcase,
   getWeeklyTheme,
   type HomepageSection,
 } from "@/lib/discovery/queries";
 
 /**
- * The homepage: a stage with the search and a hand of this week's cards, a strip of highlights,
- * then a list of sections managed in the database (homepage_sections): admins can add, remove,
- * reorder and configure them without code changes.
+ * The homepage: a stage with the search and a hand of cards drawn from the whole catalog each
+ * week, then a list of sections managed in the database (homepage_sections): admins can add,
+ * remove, reorder and configure them without code changes.
  */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const [sections, theme, illustrator, [newestSet]] = await Promise.all([
-    getHomepageSections(),
-    getWeeklyTheme(),
-    getFeaturedIllustrator(),
-    getLatestSets(1),
-  ]);
-  const showcase = theme ? await getThemeShowcase(theme.tagSlugs) : [];
-  const handCards = showcase.length >= 3 ? showcase : await getLatestCards(5);
+  const [sections, hand] = await Promise.all([getHomepageSections(), getWeeklyHand()]);
+  const handCards = hand.length >= 3 ? hand : await getLatestCards(5);
   const rendered = await Promise.all(sections.map(renderSection));
-
-  const spotlights: Spotlight[] = [];
-  if (theme)
-    spotlights.push({
-      key: "theme",
-      kind: "This week's theme",
-      title: theme.title,
-      text: theme.description ?? `${cardCount(theme.cardCount)} with this artwork.`,
-      href: `/themes/${theme.slug}`,
-      action: "View theme",
-      visual: <MiniHand cards={theme.cards} />,
-    });
-  if (newestSet)
-    spotlights.push({
-      key: "set",
-      kind: "Newest set",
-      title: newestSet.nameEn,
-      text: [formatReleaseDate(newestSet.releaseDate), cardCount(newestSet.imageCount)]
-        .filter(Boolean)
-        .join(", "),
-      href: `/sets/${encodeURIComponent(newestSet.id)}`,
-      action: "View set",
-      visual: <SetCover set={newestSet} className="aspect-[16/10] border border-border shadow-card" />,
-    });
-  if (illustrator)
-    spotlights.push({
-      key: "illustrator",
-      kind: "Illustrator of the week",
-      title: illustrator.name,
-      text: `${cardCount(illustrator.cardCount)} in the catalog.`,
-      href: `/illustrators/${encodeURIComponent(illustrator.slug)}`,
-      action: "View cards",
-      visual: <MiniHand cards={illustrator.cards} />,
-    });
 
   return (
     <PageContainer top="pt-4 sm:pt-6">
       <HeroStage
         cards={handCards}
-        cardsLabel={theme ? `${theme.title}, this week's theme` : "Latest cards"}
+        cardsLabel="This week's hand of cards"
         search={
           // Only the search depends on the URL; everything else stays in the prerendered page.
           <Suspense fallback={<SearchForm />}>
@@ -88,10 +44,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <Suspense fallback={null}>
         <SearchResults searchParams={searchParams} />
       </Suspense>
-
-      <div className="mt-6">
-        <SpotlightCarousel slides={spotlights} />
-      </div>
 
       <div className="mt-10 space-y-8 sm:mt-14 sm:space-y-10">
         {pairFeatures(sections, rendered).map((group) =>

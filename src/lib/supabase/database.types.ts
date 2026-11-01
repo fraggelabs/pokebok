@@ -386,6 +386,11 @@ export type Database = {
         Returns: CardRow[];
         SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
       };
+      weekly_cards: {
+        Args: { max_cards: number; seed: string };
+        Returns: CardRow[];
+        SetofOptions: { from: "*"; to: "cards"; isOneToOne: false; isSetofReturn: true };
+      };
     };
     Enums: {
       card_category: CardCategory;
