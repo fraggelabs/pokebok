@@ -254,3 +254,23 @@ export async function getFeaturedIllustrator(minCards = 8): Promise<FeaturedIllu
     cards: rows.slice(0, 20).map(toSummary),
   };
 }
+
+export type UpcomingRelease = { id: number; nameEn: string; releaseDate: string };
+
+/**
+ * Announced sets (entered in the admin) that are not out yet, soonest first. A release drops off
+ * on its release day; the hourly cache lifetime lets that happen within the hour.
+ */
+export async function getUpcomingReleases(): Promise<UpcomingRelease[]> {
+  "use cache";
+  cached();
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await createPublicClient()
+    .from("upcoming_releases")
+    .select("id, name_en, release_date")
+    .gt("release_date", today)
+    .order("release_date")
+    .limit(4);
+  if (error) throw new Error(`upcoming releases: ${error.message}`);
+  return data.map((r) => ({ id: r.id, nameEn: r.name_en, releaseDate: r.release_date }));
+}

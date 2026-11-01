@@ -254,6 +254,12 @@ export type Database = {
         Update: { active?: boolean; config?: Json; kind?: string; position?: number };
         Relationships: [];
       };
+      upcoming_releases: {
+        Row: { created_at: string; id: number; name_en: string; release_date: string };
+        Insert: { created_at?: string; name_en: string; release_date: string };
+        Update: { created_at?: string; name_en?: string; release_date?: string };
+        Relationships: [];
+      };
       profiles: {
         Row: { created_at: string; display_name: string | null; updated_at: string; user_id: string };
         Insert: { created_at?: string; display_name?: string | null; updated_at?: string; user_id: string };
