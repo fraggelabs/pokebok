@@ -19,7 +19,7 @@ export function HeroStage({
   return (
     <section
       aria-labelledby="hero-title"
-      className="noise foil-rim relative overflow-hidden rounded-[2rem] text-[var(--stage-text)] shadow-stage"
+      className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
       style={{
         background:
           "radial-gradient(55% 75% at 82% 38%, var(--stage-glow-2), transparent 70%), radial-gradient(45% 55% at 70% 100%, var(--stage-glow), transparent 72%), var(--stage-base)",

@@ -33,7 +33,7 @@ export function CollectionOverview({
     <div className="grid grid-cols-1 gap-6">
       <section
         aria-labelledby="collection-title"
-        className="noise foil-rim relative overflow-hidden rounded-[2rem] text-[var(--stage-text)] shadow-stage"
+        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
         style={{
           background:
             "radial-gradient(50% 90% at 85% 20%, var(--stage-glow-2), transparent 70%), radial-gradient(40% 70% at 60% 110%, var(--stage-glow), transparent 72%), var(--stage-base)",
