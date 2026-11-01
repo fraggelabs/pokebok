@@ -1,8 +1,13 @@
 /*
  * The homepage's hand of cards. Each card is placed by --x, --y and --r (set per card), scaled by
  * --spread on the hand: hovering or focusing the hand fans it out, and the card under the pointer
- * lifts (--lift) above the others. The cards are dealt in once on load (backwards fill only, so
- * the hover transforms take over afterwards); reduced motion skips it (globals.css).
+ * is drawn from the hand: it rises (--lift), straightens a little (--turn), grows (--grow) and
+ * comes to the front. The cards are dealt in once on load (backwards fill only, so the hover
+ * transforms take over afterwards); reduced motion skips it (globals.css).
+ *
+ * Coming forward is instant (the card grows as it overlaps its neighbours, so it reads as being
+ * lifted towards you); going back, z-index steps down over the same time the card settles, so it
+ * slides back behind its neighbours one by one instead of snapping behind them mid-flight.
  */
 .fan {
   --spread: 1;
@@ -17,6 +22,9 @@
 
 .fan__card {
   --lift: 0rem;
+  --turn: 1;
+  --grow: 1;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: absolute;
   bottom: 8%;
   left: 50%;
@@ -25,23 +33,38 @@
   transform-origin: 50% 120%;
   transform: translateX(-50%)
     translate(calc(var(--x) * var(--spread)), calc(var(--y) * var(--spread) + var(--lift)))
-    rotate(calc(var(--r) * var(--spread)));
-  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  animation: fan-deal 760ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    rotate(calc(var(--r) * var(--spread) * var(--turn))) scale(var(--grow));
+  transition:
+    transform 650ms var(--ease),
+    z-index 450ms linear;
+  animation: fan-deal 760ms var(--ease) backwards;
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
 
 .fan__card:hover,
 .fan__card:focus-within {
-  --lift: -1.25rem;
-  z-index: 10;
+  --lift: -1.5rem;
+  --turn: 0.45;
+  --grow: 1.07;
+  z-index: 11;
+  transition:
+    transform 650ms var(--ease),
+    z-index 0s;
 }
 
-/* The cards' own shadow: a soft pool of indigo below the hand. */
+/* The cards' own shadow: a soft pool of indigo below the hand, deeper under a lifted card. */
 .fan__card > a {
   display: block;
   border-radius: 4.8% / 3.4%;
   box-shadow: var(--card-shadow-hover);
+  transition: box-shadow 650ms var(--ease);
+}
+
+.fan__card:hover > a,
+.fan__card:focus-within > a {
+  box-shadow:
+    var(--card-shadow-hover),
+    0 28px 40px -18px rgb(20 16 60 / 0.55);
 }
 
 @keyframes fan-deal {
