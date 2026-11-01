@@ -2,6 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
+import { weekIndex } from "@/lib/discovery/rotation";
+import { pickShowpieces } from "./effects";
 import type { IllustratorCardFacts } from "./illustrator-profile";
 import type { EffectProfile } from "./rarity";
 
@@ -231,6 +233,21 @@ export async function getCard(id: string): Promise<CardDetail | null> {
       .filter((p): p is NonNullable<typeof p> => !!p)
       .map((p) => ({ dexId: p.dex_id, nameEn: p.name_en, slug: p.slug })),
   };
+}
+
+/**
+ * The homepage's hand: a random draw of 60 cards from the whole catalog, the same all week (the
+ * week number seeds the draw), of which the `count` showiest finishes are shown.
+ */
+export async function getWeeklyHand(count = 5): Promise<CardSummary[]> {
+  "use cache";
+  // Hours, so the new week's hand appears within an hour of Monday starting.
+  cached("hours");
+  const { data, error } = await createPublicClient()
+    .rpc("weekly_cards", { seed: String(weekIndex(new Date())), max_cards: 60 })
+    .select(CARD_SUMMARY_SELECT);
+  if (error) fail("weekly cards", error);
+  return pickShowpieces((data as unknown as CardSummaryRow[]).map(toSummary), count);
 }
 
 /** A small sample of card ids to prerender at build time; the rest render on first visit. */

@@ -286,16 +286,6 @@
   }
 }
 
-/* The homepage highlights' timer bar (spotlight-carousel.tsx). */
-@keyframes spotlight-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
