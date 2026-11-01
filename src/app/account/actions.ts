@@ -2,18 +2,52 @@
 
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/auth/actions";
-import { readCode } from "@/lib/auth/mfa";
+import { needsSecondStep, readCode, secondStepPath } from "@/lib/auth/mfa";
 import { readString, validateDisplayName, validateEmail, validatePassword } from "@/lib/auth/validation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
-/** Every action re-checks the session on the server; the user id always comes from the verified token. */
+/**
+ * Every action re-checks the session on the server; the user id always comes from the verified
+ * token. A user with two-step verification on must have entered a code in this session: the
+ * proxy checks that for page visits, but actions check it themselves too, so no request can
+ * change the account with a password-only session.
+ */
 async function requireUser() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) redirect("/auth/sign-in?next=/account");
+  if (await needsSecondStep(supabase)) redirect(secondStepPath("/account"));
   return { supabase, userId: data.claims.sub };
+}
+
+/**
+ * For the changes that could hand the account to someone else (email, password, deleting it,
+ * turning two-step verification off): users with two-step verification on confirm with a fresh
+ * code, so a session left open on a shared screen is not enough. Returns an error message, or null.
+ */
+async function freshCodeIfOn(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  formData: FormData,
+): Promise<string | null> {
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const factor = factors?.totp[0];
+  return factor ? checkFreshCode(supabase, factor.id, readString(formData, "code")) : null;
+}
+
+/** Checks a code from the user's authenticator app. Returns an error message, or null. */
+async function checkFreshCode(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  factorId: string,
+  raw: string,
+): Promise<string | null> {
+  const code = readCode(raw);
+  if (!code) return "Enter the 6-digit code from your authenticator app.";
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
+  if (!error) return null;
+  if (error.status === 429) return "Too many attempts. Please wait a few minutes and try again.";
+  return "That code didn't work. Check that the time on your phone is right, then try a new code.";
 }
 
 export async function updateDisplayName(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -33,6 +67,8 @@ export async function updateEmail(_prev: FormState, formData: FormData): Promise
   const email = readString(formData, "email").trim();
   const invalid = validateEmail(email);
   if (invalid) return { error: invalid };
+  const wrong = await freshCodeIfOn(supabase, formData);
+  if (wrong) return { error: wrong };
   const { error } = await supabase.auth.updateUser(
     { email },
     { emailRedirectTo: `${siteUrl()}/auth/callback?next=/account` },
@@ -50,6 +86,8 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
   const invalid = validatePassword(password);
   if (invalid) return { error: invalid };
   if (password !== readString(formData, "confirm")) return { error: "The passwords do not match." };
+  const wrong = await freshCodeIfOn(supabase, formData);
+  if (wrong) return { error: wrong };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     if (error.code === "same_password")
@@ -64,6 +102,8 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
 export async function deleteAccount(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase, userId } = await requireUser();
   if (readString(formData, "confirm") !== "DELETE") return { error: "Type DELETE to confirm." };
+  const wrong = await freshCodeIfOn(supabase, formData);
+  if (wrong) return { error: wrong };
 
   // Deleting the auth user cascades to profile, collection and wishlist (see migrations).
   const { error } = await createAdminClient().auth.admin.deleteUser(userId);
@@ -77,8 +117,11 @@ export type MfaSetupState = { error?: string; factorId?: string; qrCode?: string
 /** Starts two-step verification: a new authenticator factor, shown as a QR code and a key. */
 export async function startMfaSetup(): Promise<MfaSetupState> {
   const { supabase } = await requireUser();
-  // An earlier setup that was never confirmed would block a new one with the same name.
   const { data: factors } = await supabase.auth.mfa.listFactors();
+  // One authenticator per account: a second one could be added by whoever has an open session
+  // and would then outlive "turn off" on the owner's phone.
+  if (factors?.totp.length) return { error: "Two-step verification is already on." };
+  // An earlier setup that was never confirmed would block a new one with the same name.
   for (const factor of factors?.all ?? [])
     if (factor.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: factor.id });
 
@@ -106,11 +149,14 @@ export async function confirmMfaSetup(_prev: FormState, formData: FormData): Pro
   redirect("/account?mfa=on");
 }
 
+/** Turning it off takes a fresh code from the app, not just an open session. */
 export async function turnOffMfa(_prev: FormState, formData: FormData): Promise<FormState> {
   const { supabase } = await requireUser();
-  if (readString(formData, "confirm") !== "OFF") return { error: "Type OFF to confirm." };
   const { data: factors } = await supabase.auth.mfa.listFactors();
-  for (const factor of factors?.all ?? []) {
+  if (!factors?.totp.length) redirect("/account?mfa=off");
+  const wrong = await freshCodeIfOn(supabase, formData);
+  if (wrong) return { error: wrong };
+  for (const factor of factors.all) {
     const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
     if (error) return { error: "Couldn't turn it off. Please sign out and in again, then try once more." };
   }
