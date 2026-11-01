@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { createTestUser, deleteTestUser, signIn, userExists, type TestUser } from "./helpers/test-user";
 
@@ -66,16 +67,38 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
   await page.getByRole("button", { name: "Add to wishlist" }).click();
   await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
 
-  await page.goto("/collection?view=wishlist");
-  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
+  // The overview shows a glimpse of both lists; the wishlist's button opens the whole list.
   await page.goto("/collection");
   await expect(page.getByText("Your album is empty.")).toBeVisible();
+  const wishlist = page.getByRole("region", { name: "Wishlist" });
+  await expect(wishlist.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
+  await wishlist.getByRole("link", { name: "Open your wishlist" }).click();
+  await expect(page).toHaveURL(/\/collection\/wishlist$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your wishlist" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
 
   await page.goto("/cards/sv03.5-006");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
-  await page.goto("/collection?view=wishlist");
+  await page.goto("/collection/wishlist");
   await expect(page.getByText("Your wishlist is empty.")).toBeVisible();
+});
+
+test("the collection overview does not scroll sideways on phones", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a phone layout check");
+  await signIn(page, user, "/cards/sv03.5-199");
+  await page.getByRole("button", { name: "Add to collection" }).click();
+  await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+  await page.goto("/collection");
+  await expect(page.getByRole("link", { name: "Open your collection" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("old collection links lead to the new lists", async ({ page }) => {
+  await signIn(page, user, "/collection?view=wishlist");
+  await expect(page).toHaveURL(/\/collection\/wishlist$/);
+  await page.goto("/collection?set=swsh9&sort=set");
+  await expect(page).toHaveURL(/\/collection\/album\?set=swsh9&sort=set$/);
 });
 
 test("collection filters narrow the album", async ({ page }) => {
@@ -86,12 +109,34 @@ test("collection filters narrow the album", async ({ page }) => {
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
-  await page.goto("/collection?set=swsh9");
+  await page.goto("/collection/album?set=swsh9");
   await expect(page.getByText("1 of 2 cards")).toBeVisible();
   await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toBeVisible();
-  await page.goto("/collection?q=charizard");
+  await page.goto("/collection/album?q=charizard");
   await expect(page.getByRole("link", { name: /Charizard ex/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toHaveCount(0);
+});
+
+test("collection pages have no WCAG A/AA violations", async ({ page, isMobile }) => {
+  test.skip(isMobile, "layout-independent; desktop is enough");
+  await signIn(page, user, "/cards/sv03.5-199");
+  await page.getByRole("button", { name: "Add to collection" }).click();
+  await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+  await page.goto("/cards/sv03.5-006");
+  await page.getByRole("button", { name: "Add to wishlist" }).click();
+  await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    for (const path of ["/collection", "/collection/album", "/collection/wishlist"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(results.violations.map((v) => `${scheme} ${path}: ${v.id}`)).toEqual([]);
+    }
+  }
 });
 
 test("export contains the user's own data", async ({ page }) => {

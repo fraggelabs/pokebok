@@ -101,12 +101,24 @@ export function filterOptions(cards: CollectionCard[]) {
   };
 }
 
-export type SetProgressRow = { setId: string; name: string; owned: number; total: number };
+export type SetProgressRow = {
+  setId: string;
+  name: string;
+  logoUrl: string | null;
+  owned: number;
+  total: number;
+};
 
 export function setProgress(cards: CollectionCard[]): SetProgressRow[] {
   const bySet = new Map<string, SetProgressRow>();
   for (const c of cards) {
-    const row = bySet.get(c.setId) ?? { setId: c.setId, name: c.setNameEn, owned: 0, total: c.setCardCount };
+    const row = bySet.get(c.setId) ?? {
+      setId: c.setId,
+      name: c.setNameEn,
+      logoUrl: c.setLogoUrl,
+      owned: 0,
+      total: c.setCardCount,
+    };
     row.owned++;
     bySet.set(c.setId, row);
   }

@@ -13,6 +13,7 @@ function card(overrides: Partial<CollectionCard> & Pick<CollectionCard, "id">): 
     setNameEn: "151",
     setReleaseDate: "2023-09-22",
     setCardCount: 207,
+    setLogoUrl: null,
     rarity: { code: "common", nameEn: "Common", sortOrder: 10 },
     illustrator: { name: "miki kudo", slug: "miki-kudo" },
     pokemon: [{ nameEn: "Bulbasaur", slug: "bulbasaur" }],
@@ -88,8 +89,8 @@ describe("statistics", () => {
 
   it("computes set progress", () => {
     expect(setProgress(cards)).toEqual([
-      { setId: "sv03.5", name: "151", owned: 2, total: 207 },
-      { setId: "swsh9", name: "Brilliant Stars", owned: 1, total: 186 },
+      { setId: "sv03.5", name: "151", logoUrl: null, owned: 2, total: 207 },
+      { setId: "swsh9", name: "Brilliant Stars", logoUrl: null, owned: 1, total: 186 },
     ]);
   });
 
