@@ -39,6 +39,10 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
   ]);
   const user = userData.user;
   const mfaOn = (factors?.totp.length ?? 0) > 0;
+  // With two-step verification on, changes that could hand over the account take a fresh code.
+  const codeField = mfaOn ? (
+    <TextField name="code" label="Code from your authenticator app" autoComplete="one-time-code" />
+  ) : null;
   const pendingEmail = user?.new_email;
 
   return (
@@ -76,6 +80,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
         </p>
         <SettingForm action={updateEmail} submitLabel="Change email">
           <TextField name="email" label="New email address" type="email" autoComplete="email" />
+          {codeField}
         </SettingForm>
       </Section>
 
@@ -89,6 +94,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
             hint={PASSWORD_RULES}
           />
           <TextField name="confirm" label="Repeat new password" type="password" autoComplete="new-password" />
+          {codeField}
         </SettingForm>
       </Section>
 
@@ -105,7 +111,12 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
               app as well as your password.
             </p>
             <SettingForm action={turnOffMfa} submitLabel="Turn off" danger>
-              <TextField name="confirm" label='Type "OFF" to confirm' autoComplete="off" />
+              <TextField
+                name="code"
+                label="Code from your authenticator app"
+                autoComplete="one-time-code"
+                hint="To turn it off, confirm with a current code."
+              />
             </SettingForm>
           </>
         ) : (
@@ -149,6 +160,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
         </p>
         <SettingForm action={deleteAccount} submitLabel="Delete my account" danger>
           <TextField name="confirm" label='Type "DELETE" to confirm' autoComplete="off" />
+          {codeField}
         </SettingForm>
       </Section>
     </div>

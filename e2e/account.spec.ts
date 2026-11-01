@@ -150,6 +150,7 @@ test("collection pages have no WCAG A/AA violations", async ({ page, isMobile })
 });
 
 test("two-step verification: set it up, then sign-in asks for a code", async ({ page }) => {
+  test.setTimeout(120_000); // waits once for the app's next 30-second code
   await signIn(page, user, "/account");
   await page.getByRole("button", { name: "Set up two-step verification" }).click();
   await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
@@ -176,6 +177,23 @@ test("two-step verification: set it up, then sign-in asks for a code", async ({ 
   await page.getByLabel("Code").fill(totp(secret));
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page).toHaveURL("/account");
+
+  // Account-changing actions need a fresh code, not just the open session.
+  const emailForm = page.locator("form").filter({ has: page.getByLabel("New email address") });
+  await emailForm.getByLabel("New email address").fill(`changed-${user.email}`);
+  await emailForm.getByRole("button", { name: "Change email" }).click();
+  await expect(emailForm.getByRole("alert")).toHaveText(/6-digit code/);
+
+  const offForm = page.locator("form").filter({ has: page.getByRole("button", { name: "Turn off" }) });
+  await offForm.getByLabel("Code from your authenticator app").fill("000000");
+  await offForm.getByRole("button", { name: "Turn off" }).click();
+  await expect(offForm.getByRole("alert")).toHaveText(/didn't work/);
+  // A new code, as the app would show one: the last one may already have been used.
+  await page.waitForTimeout(31_000 - (Date.now() % 30_000));
+  await offForm.getByLabel("Code from your authenticator app").fill(totp(secret));
+  await offForm.getByRole("button", { name: "Turn off" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Two-step verification is off" })).toBeVisible();
+  user.totpSecret = undefined;
 });
 
 test("with two-step verification on, a password-only session cannot touch the data", async () => {
