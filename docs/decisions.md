@@ -207,7 +207,8 @@ returns to the OS preference.
   a premium, playful collector's gallery: clear rounded sections, depth, tactile buttons, a card showcase and a
   compact animated carousel, consistent in light and dark.
 - **Palette:** ink-indigo night (dark, `#131226`) and lavender paper (light, `#f3f1fa`); Pikachu-yellow tactile
-  call to action (`--cta`); indigo links; the holo spectrum only as a thin rim light (`foil-rim`). Shadows are
+  call to action (`--cta`); indigo links; panels and the stage have even, solid edges (`--panel-edge`,
+  `--stage-edge`; a holo-spectrum rim and see-through edges were dropped, they changed colour around corners). Shadows are
   tinted indigo. Token names stay the same, so every page follows (`globals.css`).
 - **Type:** Bricolage Grotesque for headings (`font-display`, all h1/h2), Geist for text as before. No uppercase
   tracked labels.

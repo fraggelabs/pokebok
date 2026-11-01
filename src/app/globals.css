@@ -43,18 +43,18 @@
   --cta-edge: #b98608;
   /* Panels: the rounded sections of a page. */
   --panel: #ffffff;
-  --panel-edge: rgb(75 68 184 / 0.12);
-  --shadow-panel:
-    0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(27 24 56 / 0.06),
-    0 18px 40px -24px rgb(43 35 110 / 0.35);
+  /* Edges are solid colours: a see-through edge picks up whatever wash lies under it and changes
+     colour around the corner. */
+  --panel-edge: #e6e4f5;
+  --shadow-panel: 0 1px 2px rgb(27 24 56 / 0.06), 0 18px 40px -24px rgb(43 35 110 / 0.35);
   /* The homepage stage: dusk lavender with a warm glow. */
   --stage-base: #e7e3ff;
   --stage-glow: rgb(255 203 69 / 0.45);
   --stage-glow-2: rgb(139 124 255 / 0.4);
   --stage-text: #1b1838;
-  --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 30px 60px -30px rgb(43 35 110 / 0.5);
+  --stage-edge: #d4cdf5;
+  --shadow-stage: 0 30px 60px -30px rgb(43 35 110 / 0.5);
   --noise-opacity: 0.05;
-  --rim-opacity: 0.5;
 }
 
 /* Dark values, shared by the explicit choice and the no-JS OS fallback. */
@@ -82,15 +82,15 @@
   --cta-text: #1b1838;
   --cta-edge: #a87808;
   --panel: #1c1a35;
-  --panel-edge: rgb(179 172 255 / 0.12);
-  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 44px -26px rgb(0 0 0 / 0.9);
+  --panel-edge: #2e2b4f;
+  --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
   --stage-base: #1a1640;
   --stage-glow: rgb(255 203 69 / 0.16);
   --stage-glow-2: rgb(108 92 255 / 0.45);
   --stage-text: #f4f2ff;
-  --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 36px 70px -34px rgb(0 0 0 / 0.95);
+  --stage-edge: #352f6b;
+  --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
   --noise-opacity: 0.07;
-  --rim-opacity: 0.55;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -118,15 +118,15 @@
     --cta-text: #1b1838;
     --cta-edge: #a87808;
     --panel: #1c1a35;
-    --panel-edge: rgb(179 172 255 / 0.12);
-    --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 20px 44px -26px rgb(0 0 0 / 0.9);
+    --panel-edge: #2e2b4f;
+    --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
     --stage-base: #1a1640;
     --stage-glow: rgb(255 203 69 / 0.16);
     --stage-glow-2: rgb(108 92 255 / 0.45);
     --stage-text: #f4f2ff;
-    --shadow-stage: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 36px 70px -34px rgb(0 0 0 / 0.95);
+    --stage-edge: #352f6b;
+    --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
     --noise-opacity: 0.07;
-    --rim-opacity: 0.55;
     color-scheme: dark;
   }
 }
@@ -212,34 +212,6 @@
     opacity: var(--noise-opacity);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.9 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: overlay;
-  }
-}
-
-/* A hairline of holo foil around an element (::after), the spectrum from holo.css. Used sparingly. */
-@utility foil-rim {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    opacity: var(--rim-opacity);
-    background: conic-gradient(
-      from 200deg,
-      hsl(0 95% 70%),
-      hsl(42 98% 64%),
-      hsl(95 85% 62%),
-      hsl(180 90% 62%),
-      hsl(235 90% 72%),
-      hsl(300 85% 70%),
-      hsl(0 95% 70%)
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
   }
 }
 
