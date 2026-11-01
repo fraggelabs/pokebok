@@ -8,6 +8,7 @@ import {
   serializeThemeCookie,
   type ResolvedTheme,
 } from "@/lib/theme";
+import { iconButton } from "@/components/ui/button";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -61,7 +62,7 @@ export function ThemeToggle() {
       aria-label={label}
       title={label}
       data-testid="theme-toggle"
-      className="group relative grid size-10 place-items-center rounded-full text-text-muted transition-colors hover:bg-surface-sunken hover:text-text"
+      className={iconButton}
     >
       <SunIcon className="size-5 dark:hidden" />
       <MoonIcon className="hidden size-5 dark:block" />

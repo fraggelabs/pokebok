@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { iconButton } from "@/components/ui/button";
 import { SearchIcon, UserIcon } from "@/components/ui/icons";
 import { HeaderNavLinks } from "./nav-links";
-
-const iconButton =
-  "grid size-9 place-items-center sm:size-10 rounded-full text-text-muted transition hover:bg-surface-sunken hover:text-text active:scale-95";
 
 export function SiteHeader() {
   return (

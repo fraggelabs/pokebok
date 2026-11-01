@@ -127,7 +127,7 @@ test("collection filters narrow the album", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toHaveCount(0);
 });
 
-test("collection pages have no WCAG A/AA violations", async ({ page, isMobile }) => {
+test("collection and account pages have no WCAG A/AA violations", async ({ page, isMobile }) => {
   test.skip(isMobile, "layout-independent; desktop is enough");
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
@@ -138,7 +138,7 @@ test("collection pages have no WCAG A/AA violations", async ({ page, isMobile })
 
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-    for (const path of ["/collection", "/collection/album", "/collection/wishlist"]) {
+    for (const path of ["/collection", "/collection/album", "/collection/wishlist", "/account"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const results = await new AxeBuilder({ page })
