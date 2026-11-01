@@ -34,7 +34,7 @@ export function HeroStage({
             Every Pokémon card, shown like art.
           </h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty opacity-80">
-            Search the whole English catalog, tilt the holos, follow the illustrators and keep track of your
+            Search the whole English catalog, tilt the holos, explore the illustrators and keep track of your
             own collection.
           </p>
           {search}
