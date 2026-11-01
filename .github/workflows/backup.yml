@@ -1,6 +1,6 @@
 # Weekly encrypted backup of user data (Supabase Free has no automatic backups).
 # Needs repository secrets: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, BACKUP_PASSPHRASE.
-# Backups are kept as workflow artifacts for 90 days; they are encrypted and unreadable without
+# Backups are kept as workflow artifacts for 30 days; they are encrypted and unreadable without
 # the passphrase. Download one from the Actions tab and decrypt with:
 #   npm run backup:user-data -- --decrypt=pokebok-users-YYYY-MM-DD.bin
 name: Backup user data
@@ -34,5 +34,5 @@ jobs:
         with:
           name: pokebok-users-${{ github.run_id }}
           path: backup/
-          retention-days: 90
+          retention-days: 30
           if-no-files-found: error

@@ -93,7 +93,7 @@ activity and has no automatic backups, so:
   collide with existing ones, and existing slugs never change.
 - **Backups:** `npm run backup:user-data` exports users (id, email, dates), profiles, collections and wishlists,
   encrypted with AES-256-GCM using `BACKUP_PASSPHRASE`. `.github/workflows/backup.yml` runs it weekly and keeps
-  artifacts for 90 days once the code is on GitHub. Passwords cannot be exported: after a total loss, users would be
+  artifacts for 30 days once the code is on GitHub. Passwords cannot be exported: after a total loss, users would be
   re-created and asked to reset their password. The catalog is not backed up; it is re-importable.
 - **Email:** a free tier (Resend 100/day or Brevo 300/day) is enough for auth emails; chosen at launch.
 

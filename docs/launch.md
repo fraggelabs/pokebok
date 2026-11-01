@@ -77,5 +77,5 @@ Dashboard → Authentication:
 
 - Daily at 04:00 UTC the cron imports new sets from TCGdex; the database activity also keeps the free
   Supabase project from pausing. Vercel → Logs shows each run.
-- Sundays the backup workflow stores an encrypted backup for 90 days. GitHub emails you if a run fails.
+- Sundays the backup workflow stores an encrypted backup for 30 days. GitHub emails you if a run fails.
 - Restore: see "Backups" in [decisions.md](decisions.md) (008).
