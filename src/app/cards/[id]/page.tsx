@@ -50,9 +50,9 @@ export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Pr
 }
 
 /**
- * A card's page: the card on a stage (like the homepage hero) with its set, name, number and
- * rarity and the buttons to collect it; then its details and what's in the artwork in panels,
- * and more cards of the same Pokémon and by the same illustrator.
+ * A card's page: the card on a stage (like the homepage hero) with its set, name, number, rarity,
+ * what's in the artwork and the buttons to collect it; then its details in a panel, and more
+ * cards of the same Pokémon and by the same illustrator.
  */
 export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const card = await getCard(decodeURIComponent((await params).id));
@@ -134,6 +134,10 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                   </Link>
                 </p>
               )}
+              {/* The tags wait for their own query; until then, the Pokémon alone. */}
+              <Suspense fallback={<InTheArtwork card={card} tags={[]} />}>
+                <ArtworkTags card={card} />
+              </Suspense>
               {card.value && (
                 <div>
                   <CardValue eur={card.value.eur} updatedAt={card.value.updatedAt} />
@@ -161,9 +165,43 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   );
 }
 
+async function ArtworkTags({ card }: { card: CardDetail }) {
+  return <InTheArtwork card={card} tags={await getCardTags(card.id)} />;
+}
+
+/** The Pokémon and artwork tags as link chips on the stage, each leading to more like it. */
+function InTheArtwork({ card, tags }: { card: CardDetail; tags: { slug: string; nameEn: string }[] }) {
+  if (card.pokemon.length === 0 && tags.length === 0) return null;
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-sm opacity-70">In the artwork</span>
+      {card.pokemon.length > 0 && (
+        <ul aria-label="Pokémon" className="flex flex-wrap gap-2">
+          {card.pokemon.map((p) => (
+            <li key={p.dexId}>
+              <Chip href={`/pokemon/${p.slug}`} strong>
+                {p.nameEn}
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tags.length > 0 && (
+        <ul aria-label="Artwork tags" className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <li key={tag.slug}>
+              <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /**
- * Everything below the stage. It waits for more queries (related cards, artwork tags), so it
- * streams in after the stage: on a card's first visit the big image starts loading sooner.
+ * Everything below the stage. It waits for more queries (related cards), so it streams in after
+ * the stage: on a card's first visit the big image starts loading sooner.
  */
 async function CardMore({
   card,
@@ -178,74 +216,38 @@ async function CardMore({
   setHref: string;
   illustratorHref: string | null;
 }) {
-  const [related, tags] = await Promise.all([getRelatedCards(card), getCardTags(card.id)]);
+  const related = await getRelatedCards(card);
   const pokemonNames = card.pokemon.map((p) => p.nameEn).join(" & ");
-  const artwork = tags.length > 0 || card.pokemon.length > 0;
 
   return (
     <>
-      <div
-        className={`grid grid-cols-1 gap-6 ${artwork ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
-      >
-        <Panel aria-labelledby="card-details">
-          <h2 id="card-details" className="font-display text-2xl font-extrabold tracking-tight">
-            Details
-          </h2>
-          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Fact label="Set">
-              <Link href={setHref} className="link">
-                {card.set.nameEn}
+      <Panel aria-labelledby="card-details">
+        <h2 id="card-details" className="font-display text-2xl font-extrabold tracking-tight">
+          Details
+        </h2>
+        <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <Fact label="Set">
+            <Link href={setHref} className="link">
+              {card.set.nameEn}
+            </Link>
+          </Fact>
+          <Fact label="Number">
+            <span className="font-mono">{number}</span>
+          </Fact>
+          <Fact label="Released">{released ?? <Unknown />}</Fact>
+          <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
+          <Fact label="Series">{card.series.nameEn}</Fact>
+          <Fact label="Illustrator">
+            {card.illustrator && illustratorHref ? (
+              <Link href={illustratorHref} className="link">
+                {card.illustrator.name}
               </Link>
-            </Fact>
-            <Fact label="Number">
-              <span className="font-mono">{number}</span>
-            </Fact>
-            <Fact label="Released">{released ?? <Unknown />}</Fact>
-            <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
-            <Fact label="Series">{card.series.nameEn}</Fact>
-            <Fact label="Illustrator">
-              {card.illustrator && illustratorHref ? (
-                <Link href={illustratorHref} className="link">
-                  {card.illustrator.name}
-                </Link>
-              ) : (
-                <Unknown />
-              )}
-            </Fact>
-          </dl>
-        </Panel>
-
-        {artwork && (
-          <Panel aria-labelledby="card-artwork" tone="color-mix(in srgb, #2dd4bf 18%, transparent)">
-            <h2 id="card-artwork" className="font-display text-2xl font-extrabold tracking-tight">
-              In the artwork
-            </h2>
-            {card.pokemon.length > 0 && (
-              <ul aria-label="Pokémon" className="mt-5 flex flex-wrap gap-2">
-                {card.pokemon.map((p) => (
-                  <li key={p.dexId}>
-                    <Chip href={`/pokemon/${p.slug}`} strong>
-                      {p.nameEn}
-                    </Chip>
-                  </li>
-                ))}
-              </ul>
+            ) : (
+              <Unknown />
             )}
-            {tags.length > 0 && (
-              <ul
-                aria-label="Artwork tags"
-                className={`flex flex-wrap gap-2 ${card.pokemon.length > 0 ? "mt-3" : "mt-5"}`}
-              >
-                {tags.map((tag) => (
-                  <li key={tag.slug}>
-                    <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-        )}
-      </div>
+          </Fact>
+        </dl>
+      </Panel>
 
       {related.samePokemon.length > 0 && card.pokemon[0] && (
         <RelatedPanel
@@ -300,15 +302,13 @@ function Unknown() {
   return <span className="font-normal text-text-subtle">Unknown</span>;
 }
 
-/** A link chip: Pokémon (strong) and artwork tags. */
+/** A link chip on the stage: Pokémon (strong) and artwork tags. */
 function Chip({ href, strong = false, children }: { href: string; strong?: boolean; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className={`inline-block rounded-full border px-3.5 py-1.5 text-sm transition hover:border-accent hover:bg-accent/12 hover:text-accent ${
-        strong
-          ? "border-border-strong bg-surface-raised font-medium"
-          : "border-border bg-panel/60 text-text-muted"
+      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 text-sm transition hover:border-accent hover:bg-accent/12 hover:text-accent ${
+        strong ? "bg-surface-raised/80 font-medium" : "bg-panel/40"
       }`}
     >
       {children}
