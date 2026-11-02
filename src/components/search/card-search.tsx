@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { CardGrid } from "@/components/cards/card-tile";
 import { buttonClasses } from "@/components/ui/button";
-import { SearchIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
 import { searchCards } from "@/lib/catalog/queries";
 import { prepareQuery } from "@/lib/catalog/search";
+import { SearchBar } from "./search-bar";
 
 /** The card search, part of the homepage. Results are a ?q= query on "/". */
 
@@ -14,27 +14,7 @@ const firstValue = (value: string | string[] | undefined) => (Array.isArray(valu
 
 export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   return (
-    <form id="search" action="/" role="search" className="mt-8 max-w-xl scroll-mt-24">
-      <label htmlFor="q" className="sr-only">
-        Search cards
-      </label>
-      <div className="flex items-center gap-3 rounded-full border border-border-strong bg-surface-raised py-1.5 pr-1.5 pl-5 text-text shadow-card transition focus-within:border-accent focus-within:shadow-card-hover">
-        <SearchIcon className="size-5 shrink-0 text-text-subtle" />
-        <input
-          id="q"
-          name="q"
-          type="search"
-          defaultValue={defaultValue}
-          placeholder="Pokémon, illustrator, scene, anything…"
-          maxLength={100}
-          autoComplete="off"
-          className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-text-subtle"
-        />
-        <button type="submit" className={buttonClasses("primary", "md")}>
-          Search
-        </button>
-      </div>
-    </form>
+    <SearchBar id="search" inputId="q" defaultValue={defaultValue} className="mt-8 max-w-xl scroll-mt-24" />
   );
 }
 

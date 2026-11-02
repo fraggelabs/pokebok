@@ -3,8 +3,9 @@
  * --spread on the hand: hovering or focusing the hand fans it out, and the card under the pointer
  * lifts (--lift) above the others. The cards are dealt in once on load (backwards fill only, so
  * the hover transforms take over afterwards); reduced motion skips it (globals.css). Touch
- * screens have no hover: the first tap lifts a card (data-active, set by fan-touch.tsx), the
- * second opens it.
+ * screens have no hover: the first tap lifts a card (data-lifted, set by fan-touch.tsx), the
+ * second opens it. There, only the tap counts: phones leave a tapped card "hovered" and focused,
+ * which would otherwise keep earlier cards lifted too.
  */
 .fan {
   --spread: 1;
@@ -12,10 +13,15 @@
   height: clamp(12.5rem, 30vw, 22rem);
 }
 
-.fan:hover,
-.fan:focus-within,
-.fan:has(.fan__card[data-active]) {
+.fan:has(a:focus-visible),
+.fan:has(.fan__card[data-lifted]) {
   --spread: 1.25;
+}
+
+@media (hover: hover) {
+  .fan:hover {
+    --spread: 1.25;
+  }
 }
 
 .fan__card {
@@ -34,11 +40,17 @@
   animation-delay: calc(var(--i) * 90ms + 120ms);
 }
 
-.fan__card:hover,
-.fan__card:focus-within,
-.fan__card[data-active] {
+.fan__card:has(a:focus-visible),
+.fan__card[data-lifted] {
   --lift: -1.25rem;
   z-index: 10;
+}
+
+@media (hover: hover) {
+  .fan__card:hover {
+    --lift: -1.25rem;
+    z-index: 10;
+  }
 }
 
 /* The cards' own shadow: a soft pool of indigo below the hand. */

@@ -52,8 +52,27 @@ test("the homepage search form submits a query", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Search results" })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search cards" }).fill("Iono");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page).toHaveURL(/\/\?q=Iono/);
+  const results = page.getByRole("region", { name: "Search results" });
+  await expect(results.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
+});
+
+test("the header's search button searches from any page", async ({ page }) => {
+  await page.goto("/sets");
+  const toggle = page.getByRole("button", { name: "Search cards" });
+  await toggle.click();
+  const box = page.locator("#header-q");
+  await expect(box).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await box.fill("Iono");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/\?q=Iono/);
+  await expect(box).toHaveCount(0);
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
 });

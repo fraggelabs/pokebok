@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { HeaderSearch } from "@/components/search/header-search";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { iconButton } from "@/components/ui/button";
-import { SearchIcon, UserIcon } from "@/components/ui/icons";
+import { UserIcon } from "@/components/ui/icons";
 import { HeaderNavLinks } from "./nav-links";
 
 export function SiteHeader() {
@@ -33,9 +34,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <Link href="/#search" aria-label="Search cards" className={iconButton}>
-            <SearchIcon className="size-5" />
-          </Link>
+          <HeaderSearch />
           <ThemeToggle />
           <Link href="/account" aria-label="Account" className={iconButton}>
             <UserIcon className="size-5" />
