@@ -90,6 +90,8 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                   key={card.id}
                   profile={card.effectProfile}
                   setId={card.set.id}
+                  stage={card.stage}
+                  cardId={card.id}
                   reverseAvailable={hasReverseVariant(card.variants)}
                 >
                   <div className="rounded-card shadow-card-hover">

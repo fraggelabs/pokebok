@@ -20,9 +20,11 @@ export type CardSummary = {
   nameEn: string;
   imageBaseUrl: string | null;
   effectProfile: EffectProfile;
+  /** Basic, Stage1, Stage2…: evolved cards have a portrait the holo leaves out (holo/frame.ts). */
+  stage: string | null;
 };
 
-const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, effect_profile, card_images(base_url)";
+const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, effect_profile, stage, card_images(base_url)";
 
 type CardSummaryRow = {
   id: string;
@@ -30,6 +32,7 @@ type CardSummaryRow = {
   local_id: string;
   name_en: string;
   effect_profile: EffectProfile;
+  stage: string | null;
   card_images: { base_url: string }[] | null;
 };
 
@@ -41,6 +44,7 @@ function toSummary(row: CardSummaryRow): CardSummary {
     nameEn: row.name_en,
     imageBaseUrl: row.card_images?.[0]?.base_url ?? null,
     effectProfile: row.effect_profile,
+    stage: row.stage,
   };
 }
 
@@ -371,6 +375,7 @@ export async function searchCards(normalizedQuery: string): Promise<CardSummary[
     nameEn: c.name_en,
     imageBaseUrl: imageByCard.get(c.id) ?? null,
     effectProfile: c.effect_profile,
+    stage: c.stage,
   }));
 }
 

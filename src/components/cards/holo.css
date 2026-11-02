@@ -48,6 +48,11 @@
      Default: Sword & Shield, Scarlet & Violet, Mega Evolution (7.5 / 9 / 85 / 38.5). */
   --art-size: 85% 38.5%;
   --art-pos: 50% 14.6%;
+  /* The portrait of the earlier stage on evolved cards (data-portrait), cut out of the artwork
+     window with a soft edge; measured the same way. None by default. */
+  --evo-size: 0% 0%;
+  --evo-pos: 0% 0%;
+  --evo-shape: linear-gradient(#000, #000);
 
   perspective: 900px;
 }
@@ -88,6 +93,63 @@
   --art-pos: 50% 16.9%;
 }
 
+/* Portraits of the earlier stage (lib/holo/frame.ts), measured on several sets each. Given as
+   left / top / width / height of the shape's box in % of the card. Rings fade out over their
+   outer tenth, stars from the dips between their points out to the tips; boxes and octagons
+   are SVG shapes with a blurred edge. */
+.holo[data-portrait] {
+  --evo-ring: radial-gradient(closest-side, #000 90%, transparent);
+  --evo-star: radial-gradient(closest-side, #000 86%, transparent);
+}
+/* Scarlet & Violet, Mega Evolution: a silver ring (0.2 / 5.84 / 19.27 / 13.81). */
+.holo[data-portrait="sv-ring"] {
+  --evo-size: 19.27% 13.81%;
+  --evo-pos: 0.25% 6.78%;
+  --evo-shape: var(--evo-ring);
+}
+/* Sword & Shield: a rounded box (3 / 6.57 / 14 / 11). */
+.holo[data-portrait="swsh-box"] {
+  --evo-size: 14% 11%;
+  --evo-pos: 3.49% 7.38%;
+  --evo-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 92' preserveAspectRatio='none'%3E%3Cfilter id='f'%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect x='6' y='6' width='72' height='77' rx='8' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+/* Sun & Moon: an octagon (-0.47 / 3.79 / 17.33 / 12.43). */
+.holo[data-portrait="sm-octagon"] {
+  --evo-size: 17.33% 12.43%;
+  --evo-pos: -0.57% 4.33%;
+  --evo-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 104' preserveAspectRatio='none'%3E%3Cfilter id='f'%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Cpolygon points='94.5,69.6 69.6,94.5 34.4,94.5 9.5,69.6 9.5,34.4 34.4,9.5 69.6,9.5 94.5,34.4' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+/* Black & White, XY: a silver ring (1.83 / 5.54 / 18 / 11.71). */
+.holo[data-portrait="bw-ring"] {
+  --evo-size: 18% 11.71%;
+  --evo-pos: 2.23% 6.27%;
+  --evo-shape: var(--evo-ring);
+}
+/* Evolutions: the Base Set star, larger (3.17 / 1.97 / 22 / 15.77). */
+.holo[data-portrait="evolutions-star"] {
+  --evo-size: 22% 15.77%;
+  --evo-pos: 4.06% 2.34%;
+  --evo-shape: var(--evo-star);
+}
+/* Diamond & Pearl, Platinum: a ring (3.15 / 6.82 / 18.5 / 11.16). */
+.holo[data-portrait="dp-ring"] {
+  --evo-size: 18.5% 11.16%;
+  --evo-pos: 3.87% 7.68%;
+  --evo-shape: var(--evo-ring);
+}
+/* Neo, Southern Islands: a gold ring (1.33 / 4 / 17.33 / 12.43). */
+.holo[data-portrait="neo-ring"] {
+  --evo-size: 17.33% 12.43%;
+  --evo-pos: 1.61% 4.57%;
+  --evo-shape: var(--evo-ring);
+}
+/* Base Set to Gym, Legendary Collection: a gold star (4.83 / 3.11 / 16.67 / 14.81). */
+.holo[data-portrait="wotc-star"] {
+  --evo-size: 16.67% 14.81%;
+  --evo-pos: 5.8% 3.65%;
+  --evo-shape: var(--evo-star);
+}
+
 /* The detail card follows a horizontal drag, so only vertical page scrolling stays with the browser.
    Tiles ignore touch, so a finger can scroll card rows sideways as well as the page. */
 .holo[data-mode="detail"],
@@ -96,6 +158,8 @@
 }
 
 .holo__card {
+  /* cqw places a set's artwork mask in % of the card's width (data-art-mask). */
+  container-type: inline-size;
   position: relative;
   border-radius: 4.8% / 3.4%; /* same as the rounded-card utility */
   transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--o) * 0.025));
@@ -170,35 +234,95 @@
    visible stripes when the card tilts.) */
 .holo[data-profile="holo-classic"] .holo__shine {
   --strength: 0.75;
-  mask-image: linear-gradient(#000, #000);
-  mask-size: var(--art-size);
-  mask-position: var(--art-pos);
+  /* The artwork window minus the portrait. */
+  mask-image: linear-gradient(#000, #000), var(--evo-shape);
+  mask-size: var(--art-size), var(--evo-size);
+  mask-position: var(--art-pos), var(--evo-pos);
   mask-repeat: no-repeat;
+  mask-composite: subtract;
 }
 
-/* Reverse holo: everything except the artwork, with a light sparkle. */
+/* Reverse holo: everything except the artwork and the portrait, with a light sparkle. */
 .holo[data-profile="reverse-holo"] {
   --sparkle: 0.35;
 }
 .holo[data-profile="reverse-holo"] .holo__shine,
 .holo[data-profile="reverse-holo"] .holo__sparkle {
   --strength: 0.65;
-  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  /* The whole card, minus (the artwork window plus the portrait). */
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), var(--evo-shape);
   mask-size:
+    100% 100%,
     var(--art-size),
-    100% 100%;
+    var(--evo-size);
   mask-position:
+    0 0,
     var(--art-pos),
-    0 0;
+    var(--evo-pos);
   mask-repeat: no-repeat;
-  mask-composite: exclude;
+  mask-composite: subtract, add;
 }
 .holo[data-profile="reverse-holo"] .holo__sparkle {
-  mask-image: linear-gradient(#000, #000), var(--glitter);
+  mask-image: var(--glitter), linear-gradient(#000, #000), var(--evo-shape);
   mask-size:
+    var(--sparkle-size) var(--sparkle-size),
     var(--art-size),
-    var(--sparkle-size) var(--sparkle-size);
-  mask-repeat: no-repeat, repeat;
+    var(--evo-size);
+  mask-repeat: repeat, no-repeat, no-repeat;
+}
+
+/* The set's exact artwork mask (lib/holo/masks.ts), where there is one: the artwork to the
+   pixel, without the portrait of the earlier stage, banners or anything else printed over it.
+   Placed per card, as scans don't all sit alike; for special layouts also clipped to the card's
+   own artwork window (by default, the whole card). Until it has loaded, no foil rather than
+   the era's approximate window. */
+.holo[data-art-mask=""] {
+  --window-left: 0;
+  --window-top: 0;
+  --window-width: 100;
+  --window-height: 140;
+  --art-mask-size: calc(var(--mask-width) * 1cqw) calc(var(--mask-height) * 1cqw);
+  --art-mask-pos: calc(var(--mask-left) * 1cqw) calc(var(--mask-top) * 1cqw);
+  --window-size: calc(var(--window-width) * 1cqw) calc(var(--window-height) * 1cqw);
+  --window-pos: calc(var(--window-left) * 1cqw) calc(var(--window-top) * 1cqw);
+}
+.holo[data-art-mask=""][data-profile="holo-classic"] .holo__shine {
+  mask-image: var(--art-mask), linear-gradient(#000, #000);
+  mask-size: var(--art-mask-size), var(--window-size);
+  mask-position: var(--art-mask-pos), var(--window-pos);
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+/* The whole card minus (the artwork mask within the window). */
+.holo[data-art-mask=""][data-profile="reverse-holo"] .holo__shine {
+  mask-image: linear-gradient(#000, #000), var(--art-mask), linear-gradient(#000, #000);
+  mask-size:
+    100% 100%,
+    var(--art-mask-size),
+    var(--window-size);
+  mask-position:
+    0 0,
+    var(--art-mask-pos),
+    var(--window-pos);
+  mask-repeat: no-repeat;
+  mask-composite: subtract, intersect;
+}
+.holo[data-art-mask=""][data-profile="reverse-holo"] .holo__sparkle {
+  mask-image: var(--glitter), var(--art-mask), linear-gradient(#000, #000);
+  mask-size:
+    var(--sparkle-size) var(--sparkle-size),
+    var(--art-mask-size),
+    var(--window-size);
+  mask-position:
+    0 0,
+    var(--art-mask-pos),
+    var(--window-pos);
+  mask-repeat: repeat, no-repeat, no-repeat;
+  mask-composite: subtract, intersect;
+}
+.holo[data-art-mask="pending"] .holo__shine,
+.holo[data-art-mask="pending"] .holo__sparkle {
+  visibility: hidden;
 }
 
 /* ex / V / VMAX: the whole card is foil. */
