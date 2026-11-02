@@ -70,6 +70,27 @@ export function SetCover({
 }
 
 /**
+ * A set's logo as a small light badge (on a card page), the logo filling its height. Sets without
+ * a logo, or with a shared one, show their name beside or instead of it.
+ */
+export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "logoUrl"> }) {
+  const shared = SHARED_LOGO.test(set.id);
+  return (
+    <span className="inline-flex h-16 items-center gap-3 rounded-xl bg-logo-panel px-4 py-2.5 font-semibold text-logo-panel-text shadow-card">
+      {set.logoUrl && (
+        <img
+          src={`${set.logoUrl}.webp`}
+          alt={shared ? "" : set.nameEn}
+          decoding="async"
+          className="h-full w-auto max-w-40 object-contain"
+        />
+      )}
+      {(!set.logoUrl || shared) && <span>{set.nameEn}</span>}
+    </span>
+  );
+}
+
+/**
  * A set as a booster pack on the shelf: the cover lifts on hover and a band of foil light sweeps
  * across it once, like a pack turned under a lamp.
  */

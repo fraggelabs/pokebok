@@ -62,12 +62,15 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
 
   if (status === "signed-out") {
     return (
-      <p className="text-sm text-text-muted">
-        <Link href={`/auth/sign-in?next=${encodeURIComponent(`/cards/${cardId}`)}`} className="link">
-          Sign in
-        </Link>{" "}
-        to add this card to your collection or wishlist.
-      </p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link
+          href={`/auth/sign-in?next=${encodeURIComponent(`/cards/${cardId}`)}`}
+          className={buttonClasses("primary")}
+        >
+          Sign in to collect
+        </Link>
+        <p className="text-sm opacity-80">Keep track of the cards you own and the ones you want.</p>
+      </div>
     );
   }
 
