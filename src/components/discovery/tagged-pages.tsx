@@ -3,7 +3,8 @@ import { CardGrid } from "@/components/cards/card-tile";
 import { PageContainer } from "@/components/layout/page-intro";
 import { Pagination } from "@/components/ui/pagination";
 import { cardCount } from "@/lib/catalog/display";
-import type { CardPage, TagSummary, Theme } from "@/lib/discovery/queries";
+import type { CardSummary } from "@/lib/catalog/queries";
+import { CARDS_PER_PAGE, type CardPage, type TagSummary, type Theme } from "@/lib/discovery/queries";
 
 /** "2" → 2 for the /page/[n] routes; page 1 has no such URL, so anything else is not a page. */
 export function parsePageParam(value: string): number | null {
@@ -21,7 +22,23 @@ export function pageTitle(title: string, page: number) {
   return page > 1 ? `${title} · Page ${page}` : title;
 }
 
-function CardsWithPager({ data, basePath, empty }: { data: CardPage; basePath: string; empty: string }) {
+/** One page of an already loaded list of cards (an illustrator's, a Pokémon's); null past the end. */
+export function pageOf(cards: CardSummary[], page: number): CardPage | null {
+  const pageCount = Math.max(1, Math.ceil(cards.length / CARDS_PER_PAGE));
+  if (page > pageCount) return null;
+  const start = (page - 1) * CARDS_PER_PAGE;
+  return { cards: cards.slice(start, start + CARDS_PER_PAGE), page, pageCount, total: cards.length };
+}
+
+export function CardsWithPager({
+  data,
+  basePath,
+  empty,
+}: {
+  data: CardPage;
+  basePath: string;
+  empty: string;
+}) {
   if (!data.cards.length) return <p className="mt-12 text-text-muted">{empty}</p>;
   return (
     <>
