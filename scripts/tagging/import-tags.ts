@@ -6,6 +6,9 @@
  * high → approved (shown on the site), medium → pending (waits in the admin review queue).
  * With --review every row waits for review, whatever its confidence.
  * Existing rows are never overwritten, so admin decisions (approve/reject) survive re-runs.
+ *
+ * With --replace (a re-tagging by a better model), each card in the file first loses its earlier AI
+ * tags that no person has reviewed. A "-" row marks a card answered with no tags.
  */
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -13,6 +16,7 @@ import { createClient } from "@supabase/supabase-js";
 const args = process.argv.slice(2);
 const arg = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const reviewAll = args.includes("--review");
+const replace = args.includes("--replace");
 
 async function main() {
   const file = arg("file");
@@ -27,9 +31,9 @@ async function main() {
   if (error) throw error;
   const tagId = new Map(tags.map((t) => [t.slug, t.id as number]));
 
-  const rows = (await readFile(file, "utf8"))
-    .split(/\r?\n/)
-    .filter((l) => l.trim() && !l.startsWith("#"))
+  const lines = (await readFile(file, "utf8")).split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#"));
+  const rows = lines
+    .filter((line) => line.split("\t")[1] !== "-")
     .map((line) => {
       const [cardId, slug, confidence] = line.split("\t");
       const id = tagId.get(slug);
@@ -45,12 +49,33 @@ async function main() {
       };
     });
 
-  const { error: upsertError, count } = await db
-    .from("card_tags")
-    .upsert(rows, { onConflict: "card_id,tag_id", ignoreDuplicates: true, count: "exact" });
-  if (upsertError) throw upsertError;
+  let removed = 0;
+  if (replace) {
+    const cards = [...new Set(lines.map((line) => line.split("\t")[0]))];
+    for (let i = 0; i < cards.length; i += 200) {
+      const { error: deleteError, count: deleted } = await db
+        .from("card_tags")
+        .delete({ count: "exact" })
+        .eq("source", "ai")
+        .is("reviewed_at", null)
+        .in("card_id", cards.slice(i, i + 200));
+      if (deleteError) throw deleteError;
+      removed += deleted ?? 0;
+    }
+  }
+
+  let count = 0;
+  for (let i = 0; i < rows.length; i += 1000) {
+    const { error: upsertError, count: added } = await db.from("card_tags").upsert(rows.slice(i, i + 1000), {
+      onConflict: "card_id,tag_id",
+      ignoreDuplicates: true,
+      count: "exact",
+    });
+    if (upsertError) throw upsertError;
+    count += added ?? 0;
+  }
   console.log(
-    `${rows.length} rows read; ${count ?? "?"} new. Approved: ${rows.filter((r) => r.status === "approved").length}, pending review: ${rows.filter((r) => r.status === "pending").length}.`,
+    `${rows.length} rows read; ${replace ? `${removed} earlier AI tags removed, ` : ""}${count} new. Approved: ${rows.filter((r) => r.status === "approved").length}, pending review: ${rows.filter((r) => r.status === "pending").length}.`,
   );
 }
 

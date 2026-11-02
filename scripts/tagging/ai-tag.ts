@@ -7,6 +7,21 @@
  *   npm run tags:ai -- status                  progress of the submitted batches
  *   npm run tags:ai -- collect                 write finished results to data/tags/
  *
+ * Trying another model on a sample, to compare with Haiku's tags before paying for a full run:
+ *
+ *   npm run tags:ai -- test --model=sonnet --sample=200 --dry-run   estimate the cost only (free)
+ *   npm run tags:ai -- test --model=sonnet --sample=200             submit (stops above --max-cost)
+ *   npm run tags:ai -- collect                                      as above, then:
+ *   npm run tags:ai -- compare                                      side-by-side page in .cache/ai-tag/
+ *
+ * Test results are never imported and do not mark cards as processed.
+ *
+ * Re-tagging every card with another model, replacing Haiku's tags card by card:
+ *
+ *   npm run tags:ai -- submit --model=sonnet --dry-run           estimate the cost only (free)
+ *   npm run tags:ai -- submit --model=sonnet --max-cost=30       submit (stops above --max-cost, default $5)
+ *   npm run tags:ai -- collect, then the import it prints (with --replace)
+ *
  * Images are downloaded here (politely, cached in .cache/ai-tag/images) and sent inline: when the
  * API fetched thousands of TCGdex URLs itself, most downloads timed out. Inline images make each
  * batch larger, so cards are split into batches of BATCH_SIZE. The answer is constrained to a JSON
@@ -19,17 +34,21 @@ import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 
-const MODEL = "claude-haiku-5-5";
+// Batch prices (Batches API −50%) per million tokens, as of 2026-11. Only used for the cost
+// estimates and the cost line in `collect`; check the console for the real bill.
+const MODELS = {
+  haiku: { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", price: { input: 0.05, output: 0.25 } },
+  sonnet: { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", price: { input: 1, output: 5 } },
+  opus: { id: "claude-opus-5-5", label: "Claude Opus 5.5", price: { input: 2, output: 10 } },
+} as const;
+type ModelName = keyof typeof MODELS;
+const MODEL: ModelName = "haiku";
 const STATE_DIR = path.join(process.cwd(), ".cache", "ai-tag");
 const STATE_FILE = path.join(STATE_DIR, "batches.json");
 const PROCESSED_FILE = path.join(STATE_DIR, "processed.json");
 const IMAGE_DIR = path.join(STATE_DIR, "images");
 /** About 20 KB per base64 image: 3,000 requests stay well under the 256 MB batch limit. */
 const BATCH_SIZE = 3000;
-
-// Batch prices for Claude Haiku 5.5 (standard $0.10 / $0.50 per million tokens, Batches API −50%),
-// as of 2026-10. Only used for the cost line in `collect`; check the console for the real bill.
-const PRICE_PER_MTOK = { input: 0.05, output: 0.25 };
 
 const TAGS: Record<string, string> = {
   rain: "it is raining, or rain/puddles are clearly visible",
@@ -83,7 +102,16 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-type Batch = { batchId: string; createdAt: string; cards: Record<string, string>; collected?: boolean };
+type Batch = {
+  batchId: string;
+  createdAt: string;
+  cards: Record<string, string>;
+  collected?: boolean;
+  /** Missing on the first Haiku batches. */
+  model?: ModelName;
+  /** A sample run to compare models: not imported, cards not marked as processed. */
+  test?: boolean;
+};
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -115,11 +143,18 @@ async function mapPool<T>(items: T[], size: number, fn: (item: T) => Promise<voi
   );
 }
 
-/** Cards with an image that have no tags and no earlier answer from Claude, newest sets first. */
-async function cardsToTag(limit?: number): Promise<{ id: string; imageUrl: string }[]> {
+/** The cards a model has answered. Haiku's list keeps its original name. */
+const processedFile = (model: ModelName) =>
+  model === "haiku" ? PROCESSED_FILE : path.join(STATE_DIR, `processed-${model}.json`);
+
+/**
+ * Cards with an image that this model has not answered yet, newest sets first. For Haiku, cards
+ * with any tags are skipped too; another model is run over every card, to replace Haiku's tags.
+ */
+async function cardsToTag(model: ModelName, limit?: number): Promise<{ id: string; imageUrl: string }[]> {
   const db = supabase();
-  const skip = new Set(await readJson<string[]>(PROCESSED_FILE, []));
-  for (let from = 0; ; from += 1000) {
+  const skip = new Set(await readJson<string[]>(processedFile(model), []));
+  for (let from = 0; model === "haiku"; from += 1000) {
     const { data, error } = await db
       .from("card_tags")
       .select("card_id")
@@ -174,36 +209,85 @@ async function imageData(card: { id: string; imageUrl: string }): Promise<string
   return null;
 }
 
-function request(customId: string, data: string): Anthropic.Messages.BatchCreateParams.Request {
+function params(data: string, model: ModelName): Anthropic.Messages.MessageCreateParamsNonStreaming {
+  return {
+    model: MODELS[model].id,
+    // Opus 5.5 always thinks (low effort keeps it short), so it needs room for that.
+    max_tokens: model === "opus" ? 2048 : 256,
+    // A simple visual classification: no reasoning needed, so thinking off and low effort.
+    // Sonnet 5.5 refuses "disabled"; "between_tools" means no thinking when there are no tools.
+    ...(model === "opus"
+      ? {}
+      : {
+          thinking: model === "sonnet" ? { type: "between_tools" as const } : { type: "disabled" as const },
+        }),
+    system: SYSTEM,
+    output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: "image/webp", data } },
+          { type: "text", text: "Tag this card's artwork." },
+        ],
+      },
+    ],
+  };
+}
+
+function request(customId: string, data: string, model: ModelName = MODEL) {
   return {
     custom_id: customId,
-    params: {
-      model: MODEL,
-      max_tokens: 256,
-      // A simple visual classification: no reasoning needed, so thinking off and low effort.
-      thinking: { type: "disabled" },
-      system: SYSTEM,
-      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: "image/webp", data } },
-            { type: "text", text: "Tag this card's artwork." },
-          ],
-        },
-      ],
-    },
-  };
+    params: params(data, model),
+  } satisfies Anthropic.Messages.BatchCreateParams.Request;
+}
+
+/** The chosen --model (Haiku by default). */
+function modelArg(fallback: ModelName): ModelName {
+  const model = (arg("model") ?? fallback) as ModelName;
+  if (!(model in MODELS))
+    throw new Error(`Unknown model "${model}". Choose: ${Object.keys(MODELS).join(", ")}`);
+  return model;
+}
+
+/**
+ * The estimated batch cost per card, from the free token-counting endpoint on a few of the images.
+ * Answers are a short JSON list (Sonnet averaged 34 tokens, Opus 30 with its thinking); 80 is generous.
+ */
+async function costPerCard(client: Anthropic, images: string[], model: ModelName) {
+  const counted = await Promise.all(
+    images.slice(0, 5).map(async (data) => {
+      const { max_tokens: _, ...rest } = params(data, model);
+      return (await client.messages.countTokens(rest)).input_tokens;
+    }),
+  );
+  const inputPerCard = counted.reduce((a, b) => a + b, 0) / counted.length;
+  const { price } = MODELS[model];
+  return { inputPerCard, perCard: (inputPerCard * price.input + 80 * price.output) / 1e6 };
 }
 
 async function submit() {
   await mkdir(IMAGE_DIR, { recursive: true });
+  const model = modelArg(MODEL);
   const limit = arg("limit") ? Number(arg("limit")) : undefined;
-  const cards = await cardsToTag(limit);
-  if (cards.length === 0) return console.log("Every card with an image has been processed.");
+  const maxCost = Number(arg("max-cost") ?? 5);
+  const cards = await cardsToTag(model, limit);
+  if (cards.length === 0) return console.log(`${MODELS[model].label} has answered every card with an image.`);
 
   const client = new Anthropic();
+  const sample: string[] = [];
+  for (const card of cards.slice(0, 5)) {
+    const data = await imageData(card);
+    if (data) sample.push(data);
+  }
+  const { perCard } = await costPerCard(client, sample, model);
+  console.log(
+    `${cards.length} cards with ${MODELS[model].label}: ≈ $${(perCard * cards.length).toFixed(2)} at batch prices.`,
+  );
+  if (args.includes("--dry-run")) return console.log("Dry run: nothing submitted.");
+  if (perCard * cards.length > maxCost)
+    return console.log(`Above --max-cost=${maxCost}; nothing submitted. Raise it or use --limit.`);
+
   const batches = await readBatches();
   const missingImages: string[] = [];
   for (let start = 0; start < cards.length; start += BATCH_SIZE) {
@@ -224,11 +308,11 @@ async function submit() {
       .map((card, i) => {
         const customId = `card-${i}`;
         ids[customId] = card.id;
-        return request(customId, images.get(card.id)!);
+        return request(customId, images.get(card.id)!, model);
       });
     if (requests.length === 0) continue;
     const batch = await client.messages.batches.create({ requests });
-    batches.push({ batchId: batch.id, createdAt: new Date().toISOString(), cards: ids });
+    batches.push({ batchId: batch.id, createdAt: new Date().toISOString(), cards: ids, model });
     await writeBatches(batches);
     console.log(`Submitted ${requests.length} cards as batch ${batch.id}.`);
   }
@@ -257,9 +341,10 @@ async function status() {
 
 async function collect() {
   const batches = await readBatches();
-  const processed = new Set(await readJson<string[]>(PROCESSED_FILE, []));
   const client = new Anthropic();
   for (const state of batches.filter((b) => !b.collected)) {
+    const model = MODELS[state.model ?? "haiku"];
+    const processed = new Set(await readJson<string[]>(processedFile(state.model ?? "haiku"), []));
     const batch = await client.messages.batches.retrieve(state.batchId);
     if (batch.processing_status !== "ended") {
       console.log(`Batch ${state.batchId} is still ${batch.processing_status}; collect it later.`);
@@ -267,6 +352,7 @@ async function collect() {
     }
 
     const rows: string[] = [];
+    const answers: Record<string, { tag: string; confidence: string }[]> = {};
     const failed: string[] = [];
     let tagged = 0;
     let inputTokens = 0;
@@ -292,38 +378,253 @@ async function collect() {
         failed.push(`${cardId} (unreadable answer)`);
         continue;
       }
-      processed.add(cardId);
+      if (!state.test) processed.add(cardId);
       const tags = [...new Map(parsed.tags.filter((t) => t.tag in TAGS).map((t) => [t.tag, t])).values()];
+      answers[cardId] = tags;
       if (tags.length) tagged++;
       for (const t of tags) rows.push(`${cardId}\t${t.tag}\t${t.confidence === "high" ? "high" : "medium"}`);
+      // "-" marks a card answered with no tags, so an import with --replace clears its old ones.
+      if (!tags.length && state.model && state.model !== "haiku") rows.push(`${cardId}\t-\t-`);
     }
 
-    const file = path.join(
-      "data",
-      "tags",
-      `ai-haiku-${state.createdAt.slice(0, 10)}-${state.batchId.slice(-6)}.tsv`,
-    );
+    const name = runName(state);
+    // Test runs stay out of data/tags/, so they cannot be imported by mistake.
+    const file = state.test ? path.join(STATE_DIR, `${name}.json`) : path.join("data", "tags", `${name}.tsv`);
     await writeFile(
       file,
-      `# Claude Haiku 5.5 tags (${MODEL}, batch ${state.batchId}). card_id, tag, confidence.\n${rows.join("\n")}\n`,
+      state.test
+        ? JSON.stringify({ model: state.model, batchId: state.batchId, answers })
+        : `# ${model.label} tags (${model.id}, batch ${state.batchId}). card_id, tag, confidence.\n${rows.join("\n")}\n`,
     );
     state.collected = true;
     await writeBatches(batches);
-    await writeFile(PROCESSED_FILE, JSON.stringify([...processed]));
+    await writeFile(processedFile(state.model ?? "haiku"), JSON.stringify([...processed]));
 
-    const cost = (inputTokens * PRICE_PER_MTOK.input + outputTokens * PRICE_PER_MTOK.output) / 1e6;
+    const cost = (inputTokens * model.price.input + outputTokens * model.price.output) / 1e6;
     console.log(
       `Batch ${state.batchId}: ${Object.keys(state.cards).length} cards, ${tagged} tagged, ${rows.length} tags, ${failed.length} failed.`,
     );
     console.log(`  Tokens: ${inputTokens} in, ${outputTokens} out ≈ $${cost.toFixed(2)} at batch prices.`);
     if (failed.length) console.log(`  Failed (submit again to retry): ${failed.slice(0, 5).join(", ")}…`);
-    console.log(`  Import with: npm run tags:import -- --file=${file} --source=ai`);
+    console.log(
+      state.test
+        ? "  Compare with Haiku: npm run tags:ai -- compare"
+        : `  Import with: npm run tags:import -- --file=${file} --source=ai${state.model && state.model !== "haiku" ? " --replace" : ""}`,
+    );
   }
 }
 
-const commands: Record<string, () => Promise<unknown>> = { submit, status, collect };
+const runName = (b: Batch) =>
+  `ai-${b.model ?? "haiku"}${b.test ? "-test" : ""}-${b.createdAt.slice(0, 10)}-${b.batchId.slice(-6)}`;
+
+/** Cards with an image that Haiku has answered, in a fixed random order (the same for each seed). */
+async function sampleCards(size: number, seed: number) {
+  const answered = new Set(await readJson<string[]>(PROCESSED_FILE, []));
+  const db = supabase();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("card_tags")
+      .select("card_id")
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data) answered.add(row.card_id);
+    if (data.length < 1000) break;
+  }
+  const cards: { id: string; imageUrl: string }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("cards")
+      .select("id, card_images!inner(base_url)")
+      .eq("has_image", true)
+      .order("id")
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const card of data as unknown as { id: string; card_images: { base_url: string }[] }[]) {
+      if (answered.has(card.id))
+        cards.push({ id: card.id, imageUrl: `${card.card_images[0].base_url}/low.webp` });
+    }
+    if (data.length < 1000) break;
+  }
+  // mulberry32, a tiny seeded generator, so a dry run and the real run pick the same cards.
+  let state = seed >>> 0;
+  const random = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards.slice(0, size);
+}
+
+/**
+ * Tags a random sample with another model, to compare with Haiku. The cost is estimated first
+ * with the free token-counting endpoint, and nothing is submitted above --max-cost.
+ */
+async function test() {
+  const model = modelArg("sonnet");
+  const size = Number(arg("sample") ?? 200);
+  const maxCost = Number(arg("max-cost") ?? 1);
+  await mkdir(IMAGE_DIR, { recursive: true });
+
+  const cards = await sampleCards(size, Number(arg("seed") ?? 1));
+  const images = new Map<string, string>();
+  await mapPool(cards, 6, async (card) => {
+    const data = await imageData(card);
+    if (data) images.set(card.id, data);
+  });
+  const chosen = cards.filter((card) => images.has(card.id));
+
+  const client = new Anthropic();
+  const { inputPerCard, perCard } = await costPerCard(
+    client,
+    chosen.map((card) => images.get(card.id)!),
+    model,
+  );
+  console.log(
+    `${chosen.length} cards with ${MODELS[model].label}: about ${Math.round(inputPerCard)} input tokens per card, ≈ $${(perCard * chosen.length).toFixed(2)} at batch prices.`,
+  );
+  console.log(`  Every card (about 20,000) would be ≈ $${(perCard * 20000).toFixed(2)}.`);
+  if (args.includes("--dry-run")) return console.log("Dry run: nothing submitted.");
+  if (perCard * chosen.length > maxCost)
+    return console.log(`Above --max-cost=${maxCost}; nothing submitted. Raise it or lower --sample.`);
+
+  const ids: Record<string, string> = {};
+  const requests = chosen.map((card, i) => {
+    const customId = `card-${i}`;
+    ids[customId] = card.id;
+    return request(customId, images.get(card.id)!, model);
+  });
+  const batch = await client.messages.batches.create({ requests });
+  const batches = await readBatches();
+  batches.push({ batchId: batch.id, createdAt: new Date().toISOString(), cards: ids, model, test: true });
+  await writeBatches(batches);
+  console.log(
+    `Submitted ${requests.length} test cards as batch ${batch.id}. Check with: npm run tags:ai -- status`,
+  );
+}
+
+type Answer = { tag: string; confidence: string };
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/**
+ * A page with each card of the latest test run beside Haiku's tags and those of every other model
+ * tested on the same cards (the latest run per model), so a person can judge which is right.
+ */
+async function compare() {
+  const runs = (await readBatches()).filter((b) => b.test && b.collected);
+  const run = runs.at(-1);
+  if (!run) return console.log("No collected test run yet. Start one with: npm run tags:ai -- test");
+  const name = runName(run);
+  const answersOf = async (b: Batch) =>
+    (
+      await readJson<{ answers: Record<string, Answer[]> }>(path.join(STATE_DIR, `${runName(b)}.json`), {
+        answers: {},
+      })
+    ).answers;
+  const cardIds = Object.keys(await answersOf(run));
+  const tested = new Map<ModelName, Record<string, Answer[]>>();
+  for (const b of runs) {
+    const answers = await answersOf(b);
+    if (cardIds.every((id) => id in answers)) tested.set(b.model ?? "sonnet", answers);
+  }
+
+  const db = supabase();
+  const haiku = new Map<string, Answer[]>();
+  const cards = new Map<string, { name: string; image: string }>();
+  for (let i = 0; i < cardIds.length; i += 100) {
+    const chunk = cardIds.slice(i, i + 100);
+    const [tagRows, cardRows] = await Promise.all([
+      db.from("card_tags").select("card_id, confidence, tags!inner(slug)").in("card_id", chunk),
+      db.from("cards").select("id, name_en, card_images!inner(base_url)").in("id", chunk),
+    ]);
+    if (tagRows.error) throw tagRows.error;
+    if (cardRows.error) throw cardRows.error;
+    for (const row of tagRows.data as unknown as {
+      card_id: string;
+      confidence: number;
+      tags: { slug: string };
+    }[])
+      haiku.set(row.card_id, [
+        ...(haiku.get(row.card_id) ?? []),
+        { tag: row.tags.slug, confidence: row.confidence > 0.8 ? "high" : "medium" },
+      ]);
+    for (const card of cardRows.data as unknown as {
+      id: string;
+      name_en: string;
+      card_images: { base_url: string }[];
+    }[])
+      cards.set(card.id, { name: card.name_en, image: `${card.card_images[0].base_url}/high.webp` });
+  }
+
+  const models: [string, (id: string) => Answer[]][] = [
+    ["Haiku", (id) => haiku.get(id) ?? []],
+    ...[...tested].map(
+      ([model, answers]) =>
+        [MODELS[model].label.replace("Claude ", ""), (id: string) => answers[id]] as [
+          string,
+          (id: string) => Answer[],
+        ],
+    ),
+  ];
+  const title = models.map(([label]) => label).join(" vs ");
+  const tagSet = (list: Answer[]) =>
+    list
+      .map((t) => t.tag)
+      .sort()
+      .join(",");
+  let same = 0;
+  const articles = cardIds.map((id) => {
+    const lists = models.map(([, of]) => of(id));
+    const agree = lists.every((list) => tagSet(list) === tagSet(lists[0]));
+    if (agree) same++;
+    // Green when at least one other model gave the tag too, red when this model alone did.
+    const rows = models.map(([label], i) => {
+      const chips = lists[i].map((t) => {
+        const shared = lists.some((other, j) => j !== i && other.some((o) => o.tag === t.tag));
+        return `<span class="chip ${shared ? "both" : "only"} ${t.confidence}">${escapeHtml(t.tag)}</span>`;
+      });
+      return `<p><b>${escapeHtml(label)}</b> ${chips.join(" ") || "<i>no tags</i>"}</p>`;
+    });
+    const card = cards.get(id);
+    return `<article class="${agree ? "agree" : "differ"}"><img src="${escapeHtml(card?.image ?? "")}" alt="" loading="lazy">
+<div><h2>${escapeHtml(card?.name ?? id)} <small>${escapeHtml(id)}</small></h2>
+${rows.join("")}</div></article>`;
+  });
+
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:24px 16px;background:#14121c;color:#ece9f5}
+header p{color:#b5b0c7;max-width:70ch}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+article{display:flex;gap:12px;background:#1f1c2b;border:1px solid #333047;border-radius:14px;padding:10px}
+article.agree{opacity:.5}img{width:120px;border-radius:6px;align-self:start}
+h2{font-size:15px;margin:0 0 6px}small{color:#8d88a3;font-weight:400}p{margin:4px 0}
+.chip{display:inline-block;border-radius:99px;padding:0 8px;margin:2px 0;font-size:13px}
+.both{background:#2c4a3a;color:#bff0d4}.only{background:#5a2f3a;color:#ffd0da}.medium{font-style:italic;opacity:.8}
+label{display:inline-flex;gap:6px;margin:8px 0 16px}body.hide .agree{display:none}
+</style>
+<header><h1>${escapeHtml(title)}</h1>
+<p>${cardIds.length} random cards; all models gave the same tags on ${same}. Green: another model gave the tag too.
+Red: only this model did. Italic: that model was unsure (medium). Faded: the same answer from all.</p>
+<label><input type="checkbox" onchange="document.body.classList.toggle('hide',this.checked)"> Only show differences</label></header>
+<div class="grid">${articles.join("\n")}</div></html>`;
+  const file = path.join(STATE_DIR, `compare-${name}.html`);
+  await writeFile(file, html);
+  console.log(`${cardIds.length} cards, the same tags on ${same}. Open: ${file}`);
+}
+
+const commands: Record<string, () => Promise<unknown>> = { submit, status, collect, test, compare };
 if (!commands[command]) {
-  console.error("Usage: npm run tags:ai -- submit [--limit=N] | status | collect");
+  console.error(
+    "Usage: npm run tags:ai -- submit [--limit=N] | status | collect | test [--model=sonnet --sample=200 --dry-run] | compare",
+  );
   process.exit(1);
 }
 commands[command]().catch((error) => {
