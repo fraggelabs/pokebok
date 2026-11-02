@@ -24,7 +24,7 @@ export function SiteFooter() {
           <a href="https://tcgdex.dev/" className={link}>
             TCGdex
           </a>{" "}
-          (MIT). Pokémon names:{" "}
+          (MIT). Estimated values: Cardmarket price trends via TCGdex. Pokémon names:{" "}
           <a href="https://pokeapi.co/" className={link}>
             PokéAPI
           </a>

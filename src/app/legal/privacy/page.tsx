@@ -9,7 +9,7 @@ const usesTurnstile = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 1, 2026">
+    <LegalPage title="Privacy Policy" updated="November 2, 2026">
       <h2>Summary</h2>
       <p>
         PokeBok is a non-commercial fan site. We collect only what is needed to keep your card collection and
@@ -42,7 +42,8 @@ export default function PrivacyPage() {
           expires. It is used to keep you signed in and to protect your account.
         </li>
         <li>
-          <strong>Profile:</strong> an optional display name.
+          <strong>Profile:</strong> an optional display name, and the currency you choose for estimated card
+          values.
         </li>
         <li>
           <strong>Two-step verification:</strong> if you turn it on, the key your authenticator app uses,

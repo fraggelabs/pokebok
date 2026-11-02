@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/app/auth/actions";
 import { needsSecondStep, readCode, secondStepPath } from "@/lib/auth/mfa";
 import { readString, validateDisplayName, validateEmail, validatePassword } from "@/lib/auth/validation";
+import { isCurrency } from "@/lib/prices/values";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { siteUrl, supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -96,6 +97,17 @@ export async function updateDisplayName(_prev: FormState, formData: FormData): P
     .update({ display_name: name || null, updated_at: new Date().toISOString() })
     .eq("user_id", userId);
   return error ? { error: "Couldn't save your name. Please try again." } : { message: "Saved." };
+}
+
+export async function updateCurrency(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, userId } = await requireUser();
+  const currency = readString(formData, "currency");
+  if (!isCurrency(currency)) return { error: "Choose one of the currencies in the list." };
+  const { error } = await supabase
+    .from("profiles")
+    .update({ currency, updated_at: new Date().toISOString() })
+    .eq("user_id", userId);
+  return error ? { error: "Couldn't save your currency. Please try again." } : { message: "Saved." };
 }
 
 export async function updateEmail(_prev: FormState, formData: FormData): Promise<FormState> {

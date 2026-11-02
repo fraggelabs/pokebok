@@ -1,0 +1,29 @@
+# Nightly refresh of estimated card values (Cardmarket via TCGdex) and exchange rates (ECB).
+# Needs repository secrets: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (the same as backup.yml).
+# Cardmarket updates its figures once a day; card pages pick the new values up within the hour.
+name: Refresh card values
+
+on:
+  schedule:
+    - cron: "15 5 * * *" # daily 05:15 UTC, after Cardmarket's nightly update
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Refresh prices and exchange rates
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: npm run prices:refresh

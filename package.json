@@ -23,6 +23,7 @@
     "tags:import": "node --env-file-if-exists=.env.local --import tsx scripts/tagging/import-tags.ts",
     "set-admin": "node --env-file-if-exists=.env.local --import tsx scripts/set-admin.ts",
     "bios:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-illustrator-bios.ts",
+    "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/refresh-prices.ts",
     "effects:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-effects.ts"
   },
   "dependencies": {

@@ -241,7 +241,7 @@ test("export refuses anonymous requests", async ({ request }) => {
 test("display name can be saved", async ({ page }) => {
   await signIn(page, user, "/account");
   await page.getByLabel("Display name").fill("Kanto Collector");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("region", { name: "Profile" }).getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Display name")).toHaveValue("Kanto Collector");

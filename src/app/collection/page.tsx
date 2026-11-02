@@ -5,7 +5,13 @@ import { CollectionOverview } from "@/components/collection/collection-overview"
 import { PageContainer } from "@/components/layout/page-intro";
 import { GalleryPageSkeleton } from "@/components/layout/page-skeletons";
 import { favoriteIllustrator, setProgress } from "@/lib/collection/filters";
-import { getCollection, getCounts, getPreview, getSignedInUserId } from "@/lib/collection/queries";
+import {
+  getCollection,
+  getCollectionValue,
+  getCounts,
+  getPreview,
+  getSignedInUserId,
+} from "@/lib/collection/queries";
 
 export const metadata: Metadata = { title: "Your collection", robots: { index: false } };
 
@@ -31,10 +37,11 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/collection
   if (view === "wishlist") redirect(`/collection/wishlist${query ? `?${query}` : ""}`);
   if (view || query) redirect(`/collection/album${query ? `?${query}` : ""}`);
 
-  const [owned, wishlist, counts] = await Promise.all([
+  const [owned, wishlist, counts, value] = await Promise.all([
     getCollection("owned"),
     getPreview("wishlist", PREVIEW_CARDS),
     getCounts(),
+    getCollectionValue(),
   ]);
 
   return (
@@ -47,6 +54,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/collection
         setCount={new Set(owned.map((c) => c.setId)).size}
         favorite={favoriteIllustrator(owned)}
         progress={setProgress(owned).slice(0, 6)}
+        value={value}
       />
     </PageContainer>
   );
