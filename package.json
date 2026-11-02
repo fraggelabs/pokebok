@@ -24,7 +24,8 @@
     "set-admin": "node --env-file-if-exists=.env.local --import tsx scripts/set-admin.ts",
     "bios:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-illustrator-bios.ts",
     "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/refresh-prices.ts",
-    "effects:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-effects.ts"
+    "effects:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-effects.ts",
+    "holo:masks": "node --env-file-if-exists=.env.local --import tsx scripts/holo/art-masks.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

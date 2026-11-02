@@ -97,7 +97,13 @@ export function FeatureBanner({
                 prefetch={false}
                 className="block rounded-card shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
               >
-                <CardHolo profile={card.effectProfile} setId={card.setId} mode="tile">
+                <CardHolo
+                  profile={card.effectProfile}
+                  setId={card.setId}
+                  stage={card.stage}
+                  cardId={card.id}
+                  mode="tile"
+                >
                   <CardImage
                     baseUrl={card.imageBaseUrl}
                     alt={`${card.nameEn} (${cardNumber(card)})`}

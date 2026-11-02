@@ -19,7 +19,7 @@ export type CollectionCard = CardSummary & {
 };
 
 const SELECT = `card_id, added_at,
-  cards!inner(id, set_id, local_id, name_en, effect_profile,
+  cards!inner(id, set_id, local_id, name_en, effect_profile, stage,
     card_images(base_url),
     sets(name_en, release_date, card_count_listed, logo_url),
     rarities(code, name_en, sort_order),
@@ -55,6 +55,7 @@ export async function getCollection(view: CollectionView): Promise<CollectionCar
         nameEn: c.name_en,
         imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
         effectProfile: c.effect_profile,
+        stage: c.stage,
         addedAt: row.added_at,
         setNameEn: c.sets?.name_en ?? c.set_id,
         setReleaseDate: c.sets?.release_date ?? null,
@@ -81,7 +82,7 @@ export async function getPreview(view: CollectionView, limit: number): Promise<C
   const table = view === "owned" ? "collection_items" : "wishlist_items";
   const { data, error } = await supabase
     .from(table)
-    .select("cards!inner(id, set_id, local_id, name_en, effect_profile, card_images(base_url))")
+    .select("cards!inner(id, set_id, local_id, name_en, effect_profile, stage, card_images(base_url))")
     .order("added_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(`Could not load ${view}: ${error.message}`);
@@ -92,6 +93,7 @@ export async function getPreview(view: CollectionView, limit: number): Promise<C
     nameEn: c.name_en,
     imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
     effectProfile: c.effect_profile,
+    stage: c.stage,
   }));
 }
 

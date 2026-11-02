@@ -3,7 +3,8 @@
 import "./holo.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EffectProfile } from "@/lib/catalog/rarity";
-import { cardFrame } from "@/lib/holo/frame";
+import { cardFrame, evolutionPortrait } from "@/lib/holo/frame";
+import { artMaskFor, mayHaveArtMask, type ArtMask } from "@/lib/holo/masks";
 import {
   REST,
   STILL_POINT,
@@ -19,6 +20,10 @@ type Props = {
   profile: EffectProfile;
   /** Positions the artwork window for classic and reverse holo (layouts differ by era). */
   setId: string;
+  /** Evolved cards show a portrait of the earlier stage, which the holo leaves out. */
+  stage?: string | null;
+  /** Picks the card's exact artwork mask where there is one (holo/masks.ts). */
+  cardId?: string;
   children: ReactNode;
   /**
    * detail: always on, plays a short sweep on open, follows touch drags.
@@ -33,7 +38,7 @@ type Props = {
  * CSS custom properties (see holo.css). Animation runs on requestAnimationFrame only while the
  * spring is moving. Reduced-motion users get a still sheen without tilt.
  */
-export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
+export function CardHolo({ profile, setId, stage, cardId, children, mode = "detail" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const spring = useRef<SpringState>({ value: { ...REST }, velocity: { x: 0, y: 0, o: 0 } });
   const target = useRef<HoloPoint>({ ...REST });
@@ -43,6 +48,18 @@ export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
   const alwaysOn = mode !== "tile";
   const [armed, setArmed] = useState(alwaysOn);
   const maxTilt = mode === "detail" ? 14 : 9;
+  // Classic and reverse holo foil only the artwork: use the set's exact mask once it's loaded.
+  const masked = (profile === "holo-classic" || profile === "reverse-holo") && !!cardId;
+  const [mask, setMask] = useState<ArtMask | null | undefined>(undefined);
+  useEffect(() => {
+    if (!armed || !masked) return;
+    let live = true;
+    artMaskFor(cardId!, setId).then((found) => live && setMask(found));
+    return () => {
+      live = false;
+    };
+  }, [armed, masked, cardId, setId]);
+  const waiting = masked && mask === undefined && mayHaveArtMask(setId);
 
   function apply(point: HoloPoint, tilt = maxTilt) {
     const el = root.current;
@@ -124,6 +141,25 @@ export function CardHolo({ profile, setId, children, mode = "detail" }: Props) {
       className="holo"
       data-profile={profile}
       data-frame={cardFrame(setId)}
+      data-portrait={evolutionPortrait(setId, stage) ?? undefined}
+      data-art-mask={mask ? "" : waiting ? "pending" : undefined}
+      style={
+        mask
+          ? ({
+              "--art-mask": `url("${mask.url}")`,
+              "--mask-left": mask.place[0],
+              "--mask-top": mask.place[1],
+              "--mask-width": mask.place[2],
+              "--mask-height": mask.place[3],
+              ...(mask.window && {
+                "--window-left": mask.window[0],
+                "--window-top": mask.window[1],
+                "--window-width": mask.window[2],
+                "--window-height": mask.window[3],
+              }),
+            } as React.CSSProperties)
+          : undefined
+      }
       data-mode={mode}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
