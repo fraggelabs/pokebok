@@ -34,7 +34,7 @@ export default function TermsPage() {
         Estimated card values come from Cardmarket&apos;s price trends (via TCGdex), converted with the
         European Central Bank&apos;s exchange rates. They reflect recent sales, mostly of Near Mint cards, and
         are a rough guide only, not an offer, appraisal or advice. What a card actually sells for depends on
-        its condition and the market.
+        its condition and the market. PokeBok is not affiliated with or endorsed by Cardmarket.
       </p>
 
       <h2>Your account</h2>
