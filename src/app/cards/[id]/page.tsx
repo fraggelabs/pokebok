@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { CardImage, MissingCardImage } from "@/components/cards/card-image";
 import { CardFinishViewer } from "@/components/cards/card-finish-viewer";
 import { SetBadge } from "@/components/cards/set-tile";
@@ -16,7 +16,7 @@ import { ChevronLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
 import { formatReleaseDate, printedNumber } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
-import { getCard, getFeaturedCardIds, getRelatedCards } from "@/lib/catalog/queries";
+import { getCard, getFeaturedCardIds, getRelatedCards, type CardDetail } from "@/lib/catalog/queries";
 
 export async function generateStaticParams() {
   return (await getFeaturedCardIds()).map((id) => ({ id }));
@@ -56,16 +56,13 @@ export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Pr
 export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) notFound();
-  const [related, tags] = await Promise.all([getRelatedCards(card), getCardTags(card.id)]);
   const name = card.nameEn;
   const number = printedNumber(card.localId, card.set.officialCount);
   const released = formatReleaseDate(card.set.releaseDate);
-  const pokemonNames = card.pokemon.map((p) => p.nameEn).join(" & ");
   const setHref = `/sets/${encodeURIComponent(card.set.id)}`;
   const illustratorHref = card.illustrator
     ? `/illustrators/${encodeURIComponent(card.illustrator.slug)}`
     : null;
-  const artwork = tags.length > 0 || card.pokemon.length > 0;
 
   return (
     <PageContainer>
@@ -144,95 +141,136 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
           </div>
         </section>
 
-        <div
-          className={`grid grid-cols-1 gap-6 ${artwork ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
-        >
-          <Panel aria-labelledby="card-details">
-            <h2 id="card-details" className="font-display text-2xl font-extrabold tracking-tight">
-              Details
-            </h2>
-            <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Fact label="Set">
-                <Link href={setHref} className="link">
-                  {card.set.nameEn}
-                </Link>
-              </Fact>
-              <Fact label="Number">
-                <span className="font-mono">{number}</span>
-              </Fact>
-              <Fact label="Released">{released ?? <Unknown />}</Fact>
-              <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
-              <Fact label="Series">{card.series.nameEn}</Fact>
-              <Fact label="Illustrator">
-                {card.illustrator && illustratorHref ? (
-                  <Link href={illustratorHref} className="link">
-                    {card.illustrator.name}
-                  </Link>
-                ) : (
-                  <Unknown />
-                )}
-              </Fact>
-            </dl>
-          </Panel>
-
-          {artwork && (
-            <Panel aria-labelledby="card-artwork" tone="color-mix(in srgb, #2dd4bf 18%, transparent)">
-              <h2 id="card-artwork" className="font-display text-2xl font-extrabold tracking-tight">
-                In the artwork
-              </h2>
-              {card.pokemon.length > 0 && (
-                <ul aria-label="Pokémon" className="mt-5 flex flex-wrap gap-2">
-                  {card.pokemon.map((p) => (
-                    <li key={p.dexId}>
-                      <Chip href={`/pokemon/${p.slug}`} strong>
-                        {p.nameEn}
-                      </Chip>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {tags.length > 0 && (
-                <ul
-                  aria-label="Artwork tags"
-                  className={`flex flex-wrap gap-2 ${card.pokemon.length > 0 ? "mt-3" : "mt-5"}`}
-                >
-                  {tags.map((tag) => (
-                    <li key={tag.slug}>
-                      <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-          )}
-        </div>
-
-        {related.samePokemon.length > 0 && card.pokemon[0] && (
-          <RelatedPanel
-            id="more-pokemon"
-            title={`More ${pokemonNames}`}
-            href={`/pokemon/${card.pokemon[0].slug}`}
-          >
-            <FeatureCarousel cards={related.samePokemon} label={`More ${pokemonNames} cards`} bleed="panel" />
-          </RelatedPanel>
-        )}
-        {related.sameIllustrator.length > 0 && card.illustrator && illustratorHref && (
-          <RelatedPanel
-            id="more-illustrator"
-            title={`More by ${card.illustrator.name}`}
-            href={illustratorHref}
-            tone="var(--stage-glow-2)"
-          >
-            <FeatureCarousel
-              cards={related.sameIllustrator}
-              label={`More cards by ${card.illustrator.name}`}
-              bleed="panel"
-            />
-          </RelatedPanel>
-        )}
+        <Suspense fallback={<CardMoreSkeleton />}>
+          <CardMore
+            card={card}
+            number={number}
+            released={released}
+            setHref={setHref}
+            illustratorHref={illustratorHref}
+          />
+        </Suspense>
       </div>
     </PageContainer>
   );
+}
+
+/**
+ * Everything below the stage. It waits for more queries (related cards, artwork tags), so it
+ * streams in after the stage: on a card's first visit the big image starts loading sooner.
+ */
+async function CardMore({
+  card,
+  number,
+  released,
+  setHref,
+  illustratorHref,
+}: {
+  card: CardDetail;
+  number: string;
+  released: string | null;
+  setHref: string;
+  illustratorHref: string | null;
+}) {
+  const [related, tags] = await Promise.all([getRelatedCards(card), getCardTags(card.id)]);
+  const pokemonNames = card.pokemon.map((p) => p.nameEn).join(" & ");
+  const artwork = tags.length > 0 || card.pokemon.length > 0;
+
+  return (
+    <>
+      <div
+        className={`grid grid-cols-1 gap-6 ${artwork ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}`}
+      >
+        <Panel aria-labelledby="card-details">
+          <h2 id="card-details" className="font-display text-2xl font-extrabold tracking-tight">
+            Details
+          </h2>
+          <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Fact label="Set">
+              <Link href={setHref} className="link">
+                {card.set.nameEn}
+              </Link>
+            </Fact>
+            <Fact label="Number">
+              <span className="font-mono">{number}</span>
+            </Fact>
+            <Fact label="Released">{released ?? <Unknown />}</Fact>
+            <Fact label="Rarity">{card.rarity?.nameEn ?? <Unknown />}</Fact>
+            <Fact label="Series">{card.series.nameEn}</Fact>
+            <Fact label="Illustrator">
+              {card.illustrator && illustratorHref ? (
+                <Link href={illustratorHref} className="link">
+                  {card.illustrator.name}
+                </Link>
+              ) : (
+                <Unknown />
+              )}
+            </Fact>
+          </dl>
+        </Panel>
+
+        {artwork && (
+          <Panel aria-labelledby="card-artwork" tone="color-mix(in srgb, #2dd4bf 18%, transparent)">
+            <h2 id="card-artwork" className="font-display text-2xl font-extrabold tracking-tight">
+              In the artwork
+            </h2>
+            {card.pokemon.length > 0 && (
+              <ul aria-label="Pokémon" className="mt-5 flex flex-wrap gap-2">
+                {card.pokemon.map((p) => (
+                  <li key={p.dexId}>
+                    <Chip href={`/pokemon/${p.slug}`} strong>
+                      {p.nameEn}
+                    </Chip>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {tags.length > 0 && (
+              <ul
+                aria-label="Artwork tags"
+                className={`flex flex-wrap gap-2 ${card.pokemon.length > 0 ? "mt-3" : "mt-5"}`}
+              >
+                {tags.map((tag) => (
+                  <li key={tag.slug}>
+                    <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        )}
+      </div>
+
+      {related.samePokemon.length > 0 && card.pokemon[0] && (
+        <RelatedPanel
+          id="more-pokemon"
+          title={`More ${pokemonNames}`}
+          href={`/pokemon/${card.pokemon[0].slug}`}
+        >
+          <FeatureCarousel cards={related.samePokemon} label={`More ${pokemonNames} cards`} bleed="panel" />
+        </RelatedPanel>
+      )}
+      {related.sameIllustrator.length > 0 && card.illustrator && illustratorHref && (
+        <RelatedPanel
+          id="more-illustrator"
+          title={`More by ${card.illustrator.name}`}
+          href={illustratorHref}
+          tone="var(--stage-glow-2)"
+        >
+          <FeatureCarousel
+            cards={related.sameIllustrator}
+            label={`More cards by ${card.illustrator.name}`}
+            bleed="panel"
+          />
+        </RelatedPanel>
+      )}
+    </>
+  );
+}
+
+/** Holds the space of the details panel while CardMore loads. */
+function CardMoreSkeleton() {
+  return <div className="h-64 animate-pulse rounded-3xl border border-panel-edge bg-panel shadow-panel" />;
 }
 
 function Pill({ children }: { children: ReactNode }) {

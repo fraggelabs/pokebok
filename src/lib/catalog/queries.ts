@@ -298,34 +298,34 @@ export async function getRelatedCards(card: CardDetail, limit = 24): Promise<Rel
   const db = createPublicClient();
   const dexIds = card.pokemon.map((p) => p.dexId);
 
-  const samePokemon = dexIds.length
-    ? await db
-        .from("cards")
-        .select(`${CARD_SUMMARY_SELECT}, card_pokemon!inner(dex_id)`)
-        .in("card_pokemon.dex_id", dexIds)
-        .eq("has_image", true)
-        .neq("id", card.id)
-        .order("source_updated_at", { ascending: false, nullsFirst: false })
-        .limit(limit)
-    : { data: [], error: null };
+  // Both at once: a card page that isn't cached yet waits for these.
+  const [samePokemon, sameIllustrator] = await Promise.all([
+    dexIds.length
+      ? db
+          .from("cards")
+          .select(`${CARD_SUMMARY_SELECT}, card_pokemon!inner(dex_id)`)
+          .in("card_pokemon.dex_id", dexIds)
+          .eq("has_image", true)
+          .neq("id", card.id)
+          .order("source_updated_at", { ascending: false, nullsFirst: false })
+          .limit(limit)
+      : { data: [], error: null },
+    card.illustrator
+      ? db
+          .from("cards")
+          .select(`${CARD_SUMMARY_SELECT}, illustrators!inner(slug)`)
+          .eq("illustrators.slug", card.illustrator.slug)
+          .eq("has_image", true)
+          .neq("id", card.id)
+          .limit(limit)
+      : { data: [], error: null },
+  ]);
   if (samePokemon.error) fail("related by Pokémon", samePokemon.error);
-
-  let sameIllustrator: CardSummary[] = [];
-  if (card.illustrator) {
-    const { data, error } = await db
-      .from("cards")
-      .select(`${CARD_SUMMARY_SELECT}, illustrators!inner(slug)`)
-      .eq("illustrators.slug", card.illustrator.slug)
-      .eq("has_image", true)
-      .neq("id", card.id)
-      .limit(limit);
-    if (error) fail("related by illustrator", error);
-    sameIllustrator = (data as unknown as CardSummaryRow[]).map(toSummary);
-  }
+  if (sameIllustrator.error) fail("related by illustrator", sameIllustrator.error);
 
   return {
     samePokemon: (samePokemon.data as unknown as CardSummaryRow[]).map(toSummary),
-    sameIllustrator,
+    sameIllustrator: (sameIllustrator.data as unknown as CardSummaryRow[]).map(toSummary),
   };
 }
 
