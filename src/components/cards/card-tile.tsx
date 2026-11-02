@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CardSummary } from "@/lib/catalog/queries";
 import { cardNumber } from "@/lib/catalog/display";
 import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
+import { QuickCollect } from "@/components/collection/quick-collect";
 import { CardHolo } from "./card-holo";
 import { CardImage, MissingCardImage } from "./card-image";
 
@@ -16,35 +17,42 @@ export function CardTile({
 }) {
   const name = card.nameEn;
   return (
-    // No prefetch: a page shows dozens of cards, and each prefetch makes Vercel render and store
-    // that card's page (ISR writes, limited on the free plan). Card pages are static and quick anyway.
-    <Link
-      href={`/cards/${encodeURIComponent(card.id)}`}
-      prefetch={false}
-      className="group block focus-visible:outline-none"
-    >
-      <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
-        {card.imageBaseUrl ? (
-          <CardHolo profile={card.effectProfile} setId={card.setId} mode="tile">
-            <CardImage
-              baseUrl={card.imageBaseUrl}
-              alt={`${name} (${cardNumber(card)})`}
-              name={name}
-              sizes={sizes}
-              priority={priority}
-            />
-          </CardHolo>
-        ) : (
-          <MissingCardImage name={name} />
-        )}
+    // The collect and wishlist buttons sit beside the name, outside the link (a button can't be
+    // inside one); the name makes room for them only when they are there (signed in).
+    <div className="relative [&:has([data-quick])_[data-caption]]:pr-[4.75rem]">
+      {/* No prefetch: a page shows dozens of cards, and each prefetch makes Vercel render and
+          store that card's page (ISR writes, limited on the free plan). */}
+      <Link
+        href={`/cards/${encodeURIComponent(card.id)}`}
+        prefetch={false}
+        className="group block focus-visible:outline-none"
+      >
+        <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
+          {card.imageBaseUrl ? (
+            <CardHolo profile={card.effectProfile} setId={card.setId} mode="tile">
+              <CardImage
+                baseUrl={card.imageBaseUrl}
+                alt={`${name} (${cardNumber(card)})`}
+                name={name}
+                sizes={sizes}
+                priority={priority}
+              />
+            </CardHolo>
+          ) : (
+            <MissingCardImage name={name} />
+          )}
+        </div>
+        <div data-caption className="mt-2.5 px-0.5">
+          <p className="truncate text-sm font-medium" title={name}>
+            {name}
+          </p>
+          <p className="font-mono text-[0.6875rem] text-text-subtle">{cardNumber(card)}</p>
+        </div>
+      </Link>
+      <div className="absolute right-0 bottom-0.5">
+        <QuickCollect cardId={card.id} name={name} />
       </div>
-      <div className="mt-2.5 px-0.5">
-        <p className="truncate text-sm font-medium" title={name}>
-          {name}
-        </p>
-        <p className="font-mono text-[0.6875rem] text-text-subtle">{cardNumber(card)}</p>
-      </div>
-    </Link>
+    </div>
   );
 }
 

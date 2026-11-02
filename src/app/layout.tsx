@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { QuickCollectProvider } from "@/components/collection/quick-collect";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileNavBar } from "@/components/layout/nav-links";
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SiteHeader />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          {children}
+          <QuickCollectProvider>{children}</QuickCollectProvider>
         </main>
         <SiteFooter />
         <MobileNavBar />
