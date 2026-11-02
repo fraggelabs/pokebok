@@ -106,21 +106,36 @@ export function Recommendations() {
     };
   }, []);
 
+  // Visitors see art of a happy collector instead of faded placeholders behind the invitation.
+  const art = view === "signed-out";
+
   return (
     <Panel aria-labelledby="recommendations" tone="var(--stage-glow-2)">
+      {art && (
+        // eslint-disable-next-line @next/next/no-img-element -- our own static image
+        <img
+          src="/brand/recommendations.webp"
+          alt=""
+          decoding="async"
+          // Faded with a mask (not a covering layer, see FeatureBanner), so the heading and the
+          // invitation stay readable: from the top on phones, from the left on wider screens.
+          className="absolute inset-0 -z-10 h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.6))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_25%,rgb(0_0_0/0.5)_42%,black_58%)] sm:object-left"
+        />
+      )}
       <SectionHeader id="recommendations" title="Cards you might like">
-        Based on the illustrators, Pokémon and artwork themes in your collection and wishlist.
+        Picked from the illustrators, Pokémon and themes you collect.
       </SectionHeader>
       {Array.isArray(view) ? (
         <FeatureCarousel cards={view} label="Recommended cards" bleed="panel" />
       ) : (
         <div className="relative" aria-busy={view === "loading"}>
-          <PlaceholderRow faded={view !== "loading"} />
+          <PlaceholderRow faded={view !== "loading"} hidden={art} />
           {view === "signed-out" && (
             <Invitation
               text="Create a free account and add cards to your collection or wishlist: we'll pick more you're likely to love."
               primary={{ href: "/auth/sign-up", label: "Create an account" }}
               secondary={{ href: "/auth/sign-in?next=/", label: "Sign in" }}
+              beside
             />
           )}
           {view === "nothing-yet" && (
@@ -140,12 +155,12 @@ export function Recommendations() {
  * Card-shaped placeholders laid out exactly like FeatureCarousel (same widths, gaps, padding and
  * caption lines), so swapping in the real cards doesn't change the panel's height.
  */
-function PlaceholderRow({ faded }: { faded: boolean }) {
+function PlaceholderRow({ faded, hidden = false }: { faded: boolean; hidden?: boolean }) {
   return (
     <ul
       aria-hidden
       className={`-mt-3 flex gap-5 overflow-hidden pt-4 pb-6 sm:gap-7 ${ROW_BLEED.panel} ${
-        faded ? "opacity-40 blur-[1px]" : "animate-pulse"
+        hidden ? "invisible" : faded ? "opacity-40 blur-[1px]" : "animate-pulse"
       }`}
     >
       {Array.from({ length: 8 }, (_, i) => (
@@ -169,13 +184,18 @@ function Invitation({
   text,
   primary,
   secondary,
+  beside = false,
 }: {
   text: string;
   primary: { href: string; label: string };
   secondary: { href: string; label: string };
+  /** On wide screens, to the left, beside the art rather than over it. */
+  beside?: boolean;
 }) {
   return (
-    <div className="absolute inset-0 grid place-items-center px-4 pb-6">
+    <div
+      className={`absolute inset-0 grid place-items-center px-4 pb-6 ${beside ? "sm:justify-items-start sm:px-0" : ""}`}
+    >
       <div className="max-w-md rounded-3xl border border-panel-edge bg-panel/90 p-6 text-center shadow-panel backdrop-blur-sm">
         <p className="leading-relaxed text-pretty">{text}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
