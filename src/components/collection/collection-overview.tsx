@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { cardCount } from "@/lib/catalog/display";
 import type { CardSummary } from "@/lib/catalog/queries";
 import type { SetProgressRow } from "@/lib/collection/filters";
+import type { CollectionValue } from "@/lib/collection/queries";
 
 /**
  * The collection's front page: a small stage with the numbers, a glimpse of the album and of the
@@ -20,6 +21,7 @@ export function CollectionOverview({
   setCount,
   favorite,
   progress,
+  value,
 }: {
   owned: CardSummary[];
   ownedCount: number;
@@ -28,6 +30,7 @@ export function CollectionOverview({
   setCount: number;
   favorite: { name: string; slug: string; count: number } | null;
   progress: SetProgressRow[];
+  value: CollectionValue;
 }) {
   return (
     <div className="grid grid-cols-1 gap-6">
@@ -57,6 +60,17 @@ export function CollectionOverview({
                   {favorite.name}
                 </Link>{" "}
                 ({cardCount(favorite.count)})
+              </p>
+            )}
+            {value && (
+              <p className="mt-5 flex w-fit flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl border border-panel-edge bg-panel/60 px-4 py-2.5">
+                <span className="text-sm opacity-75">Estimated value</span>
+                <strong className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                  {value.owned}
+                </strong>
+                <span className="text-sm opacity-75">
+                  {value.wishlist ? `wishlist ${value.wishlist}, ` : ""}from Cardmarket price trends
+                </span>
               </p>
             )}
           </div>

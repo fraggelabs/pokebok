@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useId, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { Turnstile } from "@/components/auth/turnstile";
 import { buttonClasses } from "@/components/ui/button";
+import { CURRENCIES } from "@/lib/prices/values";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -85,6 +86,48 @@ export function TextField({
           {hint}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The currency for estimated card values. React resets a form after its action, which would put
+ * the list back on the currency the page loaded with; the last choice is put back after a reset.
+ */
+export function CurrencyField({ defaultValue }: { defaultValue: string }) {
+  const id = useId();
+  const select = useRef<HTMLSelectElement>(null);
+  const chosen = useRef(defaultValue);
+  useEffect(() => {
+    const form = select.current?.form;
+    if (!form) return;
+    // The reset event fires before the fields are reset, so restore on the next tick.
+    const keep = () =>
+      setTimeout(() => {
+        if (select.current) select.current.value = chosen.current;
+      });
+    form.addEventListener("reset", keep);
+    return () => form.removeEventListener("reset", keep);
+  }, []);
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium">
+        Currency
+      </label>
+      <select
+        ref={select}
+        id={id}
+        name="currency"
+        defaultValue={defaultValue}
+        onChange={(e) => (chosen.current = e.target.value)}
+        className="mt-1.5 w-full rounded-xl border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-accent"
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.code}: {c.name}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

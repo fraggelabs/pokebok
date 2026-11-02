@@ -12,7 +12,7 @@ export async function GET() {
 
   const [{ data: user }, profile, collection, wishlist] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("profiles").select("display_name, created_at, updated_at").maybeSingle(),
+    supabase.from("profiles").select("display_name, currency, created_at, updated_at").maybeSingle(),
     fetchAll("collection_items"),
     fetchAll("wishlist_items"),
   ]);

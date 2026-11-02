@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
 import { weekIndex } from "@/lib/discovery/rotation";
+import { estimatedValue } from "@/lib/prices/values";
 import { pickShowpieces } from "./effects";
 import type { IllustratorCardFacts } from "./illustrator-profile";
 import type { EffectProfile } from "./rarity";
@@ -188,6 +189,8 @@ export type CardDetail = CardSummary & {
   };
   series: { id: string; nameEn: string };
   pokemon: { dexId: number; nameEn: string; slug: string }[];
+  /** Estimated value in euros (Cardmarket via TCGdex), with the day Cardmarket last updated it. */
+  value: { eur: number; updatedAt: string | null } | null;
   hp: number | null;
   types: string[] | null;
   regulationMark: string | null;
@@ -204,7 +207,8 @@ export async function getCard(id: string): Promise<CardDetail | null> {
        rarities(code, name_en, effect_profile),
        illustrators(name, slug),
        sets(id, name_en, logo_url, release_date, card_count_official, series(id, name_en)),
-       card_pokemon(pokemon(dex_id, name_en, slug))`,
+       card_pokemon(pokemon(dex_id, name_en, slug)),
+       card_prices(trend, avg30, source_updated_at)`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -239,7 +243,15 @@ export async function getCard(id: string): Promise<CardDetail | null> {
       .map((cp) => cp.pokemon)
       .filter((p): p is NonNullable<typeof p> => !!p)
       .map((p) => ({ dexId: p.dex_id, nameEn: p.name_en, slug: p.slug })),
+    value: cardValue(data.card_prices),
   };
+}
+
+function cardValue(
+  price: { trend: number | null; avg30: number | null; source_updated_at: string | null } | null,
+): CardDetail["value"] {
+  const eur = estimatedValue(price);
+  return eur === null ? null : { eur, updatedAt: price?.source_updated_at ?? null };
 }
 
 /**

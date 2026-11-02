@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { CardImage, MissingCardImage } from "@/components/cards/card-image";
 import { CardFinishViewer } from "@/components/cards/card-finish-viewer";
 import { SetBadge } from "@/components/cards/set-tile";
+import { CardValue } from "@/components/prices/card-value";
 import { hasReverseVariant } from "@/lib/catalog/effects";
 import { AdminCardLink } from "@/components/admin/admin-card-link";
 import { CollectionButtons } from "@/components/collection/collection-buttons";
@@ -132,6 +133,11 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                     {card.illustrator.name}
                   </Link>
                 </p>
+              )}
+              {card.value && (
+                <div>
+                  <CardValue eur={card.value.eur} updatedAt={card.value.updatedAt} />
+                </div>
               )}
               <div className="mt-8">
                 <CollectionButtons cardId={card.id} />

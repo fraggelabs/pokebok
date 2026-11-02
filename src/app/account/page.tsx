@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { SettingForm, TextField } from "@/components/account/account-forms";
+import { CurrencyField, SettingForm, TextField } from "@/components/account/account-forms";
 import { MfaSetup } from "@/components/account/mfa-setup";
 import { PageContainer } from "@/components/layout/page-intro";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
@@ -10,7 +10,14 @@ import { Panel } from "@/components/ui/panel";
 import { MAX_DISPLAY_NAME_LENGTH, PASSWORD_RULES } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../auth/actions";
-import { changePassword, deleteAccount, turnOffMfa, updateDisplayName, updateEmail } from "./actions";
+import {
+  changePassword,
+  deleteAccount,
+  turnOffMfa,
+  updateCurrency,
+  updateDisplayName,
+  updateEmail,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Account", robots: { index: false } };
 
@@ -36,7 +43,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
 
   const [{ data: userData }, { data: profile }, { data: factors }, params] = await Promise.all([
     supabase.auth.getUser(),
-    supabase.from("profiles").select("display_name").maybeSingle(),
+    supabase.from("profiles").select("display_name, currency").maybeSingle(),
     supabase.auth.mfa.listFactors(),
     searchParams,
   ]);
@@ -138,6 +145,16 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
               defaultValue={profile?.display_name ?? ""}
               maxLength={MAX_DISPLAY_NAME_LENGTH}
             />
+          </SettingForm>
+        </Section>
+
+        <Section
+          title="Currency"
+          tone="color-mix(in srgb, #ffcb45 18%, transparent)"
+          intro="Estimated card values are shown in this currency, converted from Cardmarket's euro prices with the European Central Bank's daily rates."
+        >
+          <SettingForm action={updateCurrency} submitLabel="Save">
+            <CurrencyField defaultValue={profile?.currency ?? "EUR"} />
           </SettingForm>
         </Section>
 

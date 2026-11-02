@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   const email = contactEmail();
   return (
-    <LegalPage title="Terms of Service" updated="November 1, 2026">
+    <LegalPage title="Terms of Service" updated="November 2, 2026">
       <h2>The service</h2>
       <p>
         PokeBok is a free, non-commercial fan site for browsing the English Pokémon card catalog by set,
@@ -29,6 +29,12 @@ export default function TermsPage() {
         Inc., GAME FREAK inc. and The Pokémon Company. PokeBok is not affiliated with or endorsed by them.
         Card data and images come from the community project <a href="https://tcgdex.dev/">TCGdex</a>; they
         may contain errors or gaps.
+      </p>
+      <p>
+        Estimated card values come from Cardmarket&apos;s price trends (via TCGdex), converted with the
+        European Central Bank&apos;s exchange rates. They reflect recent sales, mostly of Near Mint cards, and
+        are a rough guide only, not an offer, appraisal or advice. What a card actually sells for depends on
+        its condition and the market.
       </p>
 
       <h2>Your account</h2>
