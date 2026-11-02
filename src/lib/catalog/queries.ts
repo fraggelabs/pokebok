@@ -395,6 +395,41 @@ export async function getIllustrators(): Promise<IllustratorSummary[]> {
   }));
 }
 
+/** Finishes worth showing off on the illustrators page, looked for first. */
+const SHOWY_FINISHES = ["illustration-rare", "rainbow", "gold", "full-art-texture", "holo-full"] as const;
+
+/**
+ * A few of an illustrator's showiest cards for the illustrators page: their striking finishes
+ * first, else their latest cards. One small query each (cached per illustrator); a single query
+ * for every illustrator at once would run past the API's row limit.
+ */
+export async function getIllustratorShowcase(slug: string, count: number): Promise<CardSummary[]> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  const base = () =>
+    db
+      .from("cards")
+      .select(`${CARD_SUMMARY_SELECT}, illustrators!inner(slug)`)
+      .eq("illustrators.slug", slug)
+      .eq("has_image", true)
+      .order("source_updated_at", { ascending: false, nullsFirst: false });
+  const { data: showy, error } = await base()
+    .in("effect_profile", [...SHOWY_FINISHES])
+    .limit(24);
+  if (error) fail(`showcase ${slug}`, error);
+  let cards = (showy as unknown as CardSummaryRow[]).map(toSummary);
+  if (cards.length < count) {
+    const { data: latest, error: latestError } = await base().limit(count * 2);
+    if (latestError) fail(`showcase ${slug}`, latestError);
+    const more = (latest as unknown as CardSummaryRow[])
+      .map(toSummary)
+      .filter((c) => !cards.some((s) => s.id === c.id));
+    cards = [...cards, ...more];
+  }
+  return pickShowpieces(cards, count);
+}
+
 export async function getIllustrator(
   slug: string,
 ): Promise<{ name: string; slug: string; cards: CardSummary[] } | null> {

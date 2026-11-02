@@ -101,13 +101,26 @@ test("narrow phones never scroll sideways", async ({ page }) => {
   }
 });
 
+test("the illustrators page highlights the most prolific, in three sizes", async ({ page }) => {
+  await page.goto("/illustrators");
+  const prolific = page.getByRole("region", { name: "Most prolific" }).getByRole("listitem");
+  await expect(prolific).toHaveCount(6);
+  await expect(prolific.first()).toContainText(/[0-9,]+ cards/);
+  await expect(page.getByRole("region", { name: "100+ cards" }).getByRole("listitem").first()).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Jump to letter" })
+    .getByRole("link", { name: "M", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#letter-M$/);
+});
+
 test("the illustrator list filters as you type", async ({ page }) => {
   await page.goto("/illustrators");
   const links = page.locator('main a[href^="/illustrators/"]');
   const all = await links.count();
   expect(all).toBeGreaterThan(100);
 
-  const filter = page.getByRole("searchbox", { name: "Filter illustrators" });
+  const filter = page.getByRole("searchbox", { name: "Find an illustrator" });
   await filter.fill("miki");
   await expect(page.getByRole("link", { name: /miki kudo/i })).toBeVisible();
   await expect.poll(() => links.count()).toBeLessThan(10);
