@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
         source: "/brand/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      {
+        // Holo masks are fetched as a card's foil turns on: kept an hour, and for a day a stored
+        // copy may show while the browser checks for a new one (a regenerated mask set reaches
+        // everyone within a day, and its JSON and images never stay out of step for long).
+        source: "/holo-masks/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+      },
     ];
   },
   partialPrefetching: true,
