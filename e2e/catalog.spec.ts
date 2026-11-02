@@ -23,9 +23,13 @@ test("set page shows its cards in number order", async ({ page }) => {
 test("card page shows the card's details", async ({ page }) => {
   await page.goto("/cards/sv03.5-199");
   await expect(page.getByRole("heading", { level: 1, name: "Charizard ex" })).toBeVisible();
-  await expect(page.getByText("Special Illustration Rare")).toBeVisible();
-  await expect(page.getByText("199/165")).toBeVisible();
-  await expect(page.getByRole("link", { name: "miki kudo" })).toHaveAttribute(
+  const stage = page.getByRole("region", { name: "Charizard ex" });
+  await expect(stage.getByText("Special Illustration Rare")).toBeVisible();
+  await expect(stage.getByText("199/165")).toBeVisible();
+  await expect(stage.getByRole("link", { name: "151" })).toHaveAttribute("href", "/sets/sv03.5");
+  const details = page.getByRole("region", { name: "Details" });
+  await expect(details.getByText("September 22, 2023")).toBeVisible();
+  await expect(details.getByRole("link", { name: "miki kudo" })).toHaveAttribute(
     "href",
     "/illustrators/miki-kudo",
   );

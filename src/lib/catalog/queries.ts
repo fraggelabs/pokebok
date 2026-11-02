@@ -179,7 +179,13 @@ export type CardDetail = CardSummary & {
   category: Database["public"]["Enums"]["card_category"];
   rarity: { code: string; nameEn: string; effectProfile: string } | null;
   illustrator: { name: string; slug: string } | null;
-  set: { id: string; nameEn: string; releaseDate: string | null; officialCount: number | null };
+  set: {
+    id: string;
+    nameEn: string;
+    logoUrl: string | null;
+    releaseDate: string | null;
+    officialCount: number | null;
+  };
   series: { id: string; nameEn: string };
   pokemon: { dexId: number; nameEn: string; slug: string }[];
   hp: number | null;
@@ -197,7 +203,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
       `${CARD_SUMMARY_SELECT}, category, hp, types, regulation_mark, variants,
        rarities(code, name_en, effect_profile),
        illustrators(name, slug),
-       sets(id, name_en, release_date, card_count_official, series(id, name_en)),
+       sets(id, name_en, logo_url, release_date, card_count_official, series(id, name_en)),
        card_pokemon(pokemon(dex_id, name_en, slug))`,
     )
     .eq("id", id)
@@ -224,6 +230,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
     set: {
       id: set.id,
       nameEn: set.name_en,
+      logoUrl: set.logo_url,
       releaseDate: set.release_date,
       officialCount: set.card_count_official,
     },
