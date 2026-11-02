@@ -130,6 +130,8 @@ test("collection filters narrow the album", async ({ page }) => {
 
 test("collection and account pages have no WCAG A/AA violations", async ({ page, isMobile }) => {
   test.skip(isMobile, "layout-independent; desktop is enough");
+  // Eight pages (four, in light and dark), each waited on and scanned by axe.
+  test.slow();
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();

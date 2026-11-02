@@ -25,9 +25,9 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 }
 
 /**
- * The account page: a small stage with who is signed in and the security status, then the
- * settings in panels, two columns on wide screens (profile and two-step verification first),
- * with deleting the account last.
+ * The account page: a small stage with who is signed in and the security status, then one
+ * full-width panel per setting (profile and two-step verification first, deleting the account
+ * last), each with its explanation on the left and its form on the right on wide screens.
  */
 async function AccountSettings({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const supabase = await createClient();
@@ -124,8 +124,12 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-        <Section title="Profile" tone="var(--stage-glow-2)">
+      <div className="grid grid-cols-1 gap-6">
+        <Section
+          title="Profile"
+          tone="var(--stage-glow-2)"
+          intro="The name we greet you with. It's optional, and only you can see it for now."
+        >
           <SettingForm action={updateDisplayName} submitLabel="Save">
             <TextField
               name="display_name"
@@ -133,7 +137,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
               autoComplete="nickname"
               defaultValue={profile?.display_name ?? ""}
               maxLength={MAX_DISPLAY_NAME_LENGTH}
-              hint="Optional. Only you can see it for now."
             />
           </SettingForm>
         </Section>
@@ -183,7 +186,10 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
           </SettingForm>
         </Section>
 
-        <Section title="Password">
+        <Section
+          title="Password"
+          intro="Choose one you don't use anywhere else. You stay signed in on this device after changing it."
+        >
           <SettingForm action={changePassword} submitLabel="Change password" captcha={captcha}>
             <TextField
               name="password"
@@ -245,14 +251,18 @@ function Section({
 }) {
   const id = `account-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
-    <Panel aria-labelledby={id} tone={tone} className="space-y-5">
+    <Panel
+      aria-labelledby={id}
+      tone={tone}
+      className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
+    >
       <div>
         <h2 id={id} className="font-display text-2xl font-extrabold tracking-tight">
           {title}
         </h2>
         {intro && <p className="mt-2 max-w-prose text-sm leading-relaxed text-text-muted">{intro}</p>}
       </div>
-      {children}
+      <div className="max-w-lg min-w-0 space-y-5">{children}</div>
     </Panel>
   );
 }
