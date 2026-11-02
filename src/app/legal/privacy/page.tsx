@@ -85,6 +85,12 @@ export default function PrivacyPage() {
         that remembers light or dark mode. No consent banner is needed for these, and we use no third-party
         tracking cookies.
       </p>
+      <p>
+        When you are signed in, your browser also keeps your latest &ldquo;Cards you might like&rdquo; in its
+        local storage (only card ids and names, under your account&apos;s id), so they appear straight away on
+        your next visit. It never leaves your device, and it is cleared when no one is signed in there. Your
+        currency choice is saved in your profile, not in your browser.
+      </p>
 
       <h2>Service providers</h2>
       <p>These companies process data on our behalf, under data processing agreements:</p>
