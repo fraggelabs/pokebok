@@ -29,7 +29,7 @@ export function SettingForm({
   return (
     <form action={formAction} className="space-y-4">
       {children}
-      {captcha && <Turnstile attempt={state} />}
+      {captcha && <Turnstile attempt={state} quiet />}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
