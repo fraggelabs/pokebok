@@ -37,10 +37,8 @@ concurrency:
   group: staging-tests
   cancel-in-progress: false
 
+# The staging secrets are given only to the steps that need them (never to npm ci or actions).
 env:
-  STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
-  STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
-  STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
   FULL_RUN: ${{ github.event_name == 'schedule' || inputs.full == true }}
   NEXT_TELEMETRY_DISABLED: 1
 
@@ -59,8 +57,16 @@ jobs:
       - run: npm ci
       - name: Staging guard (approved project, awake, keys valid)
         run: npm run staging:check
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
       - name: Row Level Security, API and privilege tests
         run: npm run test:integration
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
 
   staging-e2e:
     needs: staging-rls
@@ -83,12 +89,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Staging guard
         run: npm run staging:check
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
       - name: Security tests (every push)
         if: env.FULL_RUN != 'true'
         run: npx playwright test e2e/security.spec.ts --project=desktop
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
       - name: Whole end-to-end suite (weekly, on demand)
         if: env.FULL_RUN == 'true'
         run: npx playwright test
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -114,6 +132,10 @@ jobs:
         run: |
           npm run staging:serve > server.log 2>&1 &
           npx --yes wait-on@8.0.3 --timeout 600000 http://localhost:3100
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
       - name: OWASP ZAP baseline and gentle active scan of localhost
         run: bash scripts/security/zap-scan.sh http://localhost:3100
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
