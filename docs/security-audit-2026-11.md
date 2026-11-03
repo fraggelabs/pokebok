@@ -1,6 +1,6 @@
 # Security audit, November 2026
 
-Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode) and P9 are in production; P6, P7, P8 and P10 await the owner's approval.
+Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode), P9 and P10 are done in production; P6, P7 and P8 await the owner's approval.
 No secrets appear in this report. How to run everything again: `docs/security.md`.
 
 ## 1. Executive summary
@@ -12,8 +12,8 @@ found are configuration and process issues around the platform, not in the appli
 
 - **F1 (High, fixed by P1):** Vercel Preview deployments would have received the production
   database secret key.
-- **F2 (Medium, fixed in code; cleanup pending approval):** the test suites created and deleted
-  test users in the production database; 7 of the 9 production accounts are leftover test users.
+- **F2 (Medium, fixed):** the test suites created and deleted test users in the production
+  database; 7 of the 9 production accounts were leftover test users (deleted after a backup, P10).
 - **F4 (Medium, site fixed in code):** a signed-out session kept opening personal pages for up to an hour.
 - **F3 (Medium, partly fixed):** brute-force/credential-stuffing protection on sign-in was weaker
   than it looked: CAPTCHA was not active in production (now active, P4) and Supabase rate-limits
@@ -62,7 +62,7 @@ Cloudflare test secret accepts test tokens.
 | #   | Finding                                                                                                                                                                                                                                                                                                                                                                                                                  | Type                                                           | Severity | Status                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F1  | Preview deployments received production `SUPABASE_SECRET_KEY` and `CRON_SECRET` (all variables targeted Production + Preview). Any branch build would have run with full database access to production. Mitigated by Vercel Authentication on previews and a private repo; no preview deployment existed at the time.                                                                                                    | Confirmed (configuration)                                      | High     | **Fixed** (P1, 2026-11-03)                                                                                                                                                                                |
-| F2  | Integration and E2E tests created and deleted users in the production database; failed cleanups left 7 test accounts (`@example.com`) among 9 production users.                                                                                                                                                                                                                                                          | Confirmed                                                      | Medium   | Fixed in code (staging guard). Cleanup of the 7 accounts: _pending approval_                                                                                                                              |
+| F2  | Integration and E2E tests created and deleted users in the production database; failed cleanups left 7 test accounts (`@example.com`) among 9 production users.                                                                                                                                                                                                                                                          | Confirmed                                                      | Medium   | Fixed in code (staging guard). The 7 accounts were deleted on 2026-11-03 after a backup (P10)                                                                                                             |
 | F3  | Sign-in brute force: Turnstile not configured in production; sign-in runs as a Server Function, so Supabase sees Vercel's IP (documented: server-side clients are rate-limited by the server's address unless `Sb-Forwarded-For` is used with a secret key). Effects: per-visitor limits do not apply through the site, and one attacker can exhaust the shared limit (login denial for others). No WAF rate-limit rule. | Confirmed by documentation and code; not load-tested on Vercel | Medium   | **Partly fixed**: Turnstile active in production since 2026-11-03 (P4); P5 firewall rate limit (20 POST/min per IP) in log mode since 2026-11-03, switch to 429 after review                              |
 | F4  | A session signed out (or a copied cookie) kept working until its access token expired (1 h): the site checked tokens locally (`getClaims`), and the database API accepts any unexpired token. Measured on staging: after sign-out, copied cookies still opened `/account`; the database API answered HTTP 200 with the old token, while the Auth server rejected it.                                                     | Confirmed                                                      | Medium   | Site: **fixed in code** (proxy verifies sessions with the Auth server on personal routes; regression test), staging-verified, not yet in production (P3). Database API: open, P6 (shorter token lifetime) |
 | F5  | Leaked-password protection (HaveIBeenPwned) off; requires Supabase Pro. Strong password rules (10+, mixed classes) are enforced.                                                                                                                                                                                                                                                                                         | Confirmed                                                      | Low      | Accepted (cost)                                                                                                                                                                                           |
@@ -169,10 +169,9 @@ that adds a table or function until it is classified.
 2. **F4 database API**: P6 shorter access-token lifetime (e.g. 15–30 min) limits a stolen token's
    reach; the site path is fixed in code.
 3. **P9 Deployment Checks**: done; production now waits for CI, Security and the staging RLS tests.
-4. **F2 cleanup**: delete the 7 leftover `@example.com` test accounts in production (P10).
-5. **F10**: optional migration revoking default table grants (P8).
-6. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
-7. **Account security outside the code**: two-factor authentication on the owner's GitHub, Vercel,
+4. **F10**: optional migration revoking default table grants (P8).
+5. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
+6. **Account security outside the code**: two-factor authentication on the owner's GitHub, Vercel,
    Supabase and Cloudflare accounts (the most likely real-world path to a takeover).
-8. **Independent penetration test** before wider marketing. Automated tests cannot replace a human
+7. **Independent penetration test** before wider marketing. Automated tests cannot replace a human
    reviewer, and this report does not claim the site is free of vulnerabilities.
