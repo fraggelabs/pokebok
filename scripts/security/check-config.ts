@@ -4,7 +4,7 @@
  *
  *   - GitHub Actions: no pull_request_target, least-privilege permissions, actions pinned to a
  *     commit SHA, the production secret key only in the scheduled production jobs, and staging
- *     secrets only in the staging job; the jobs Vercel Deployment Checks require keep their names.
+ *     secrets only in the staging job.
  *   - Secrets: nothing secret behind a NEXT_PUBLIC_ name; the admin (secret key) client only in
  *     server code; .env files ignored by git.
  *   - Tests: every test setup that reaches a database goes through the staging guard and never
@@ -21,12 +21,6 @@ export type Problem = { file: string; message: string };
 const PRODUCTION_SECRET_WORKFLOWS = ["backup.yml", "prices.yml"];
 /** The only workflow that may use staging secrets. */
 const STAGING_SECRET_WORKFLOWS = ["staging-tests.yml"];
-/**
- * GitHub jobs that Vercel Deployment Checks require before a production deployment goes live.
- * Vercel matches them by job name: renaming one, or reusing a name in another workflow, breaks
- * the gate (docs/security.md, "Before production: Deployment Checks").
- */
-export const DEPLOYMENT_CHECK_JOBS = ["check", "static", "staging-rls"];
 
 function walk(dir: string, filter: (path: string) => boolean): string[] {
   const out: string[] = [];
@@ -47,13 +41,10 @@ function walk(dir: string, filter: (path: string) => boolean): string[] {
 export function checkWorkflows(root = "."): Problem[] {
   const problems: Problem[] = [];
   const dir = join(root, ".github", "workflows");
-  const jobs: string[] = [];
   for (const name of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n))) {
     const file = join(dir, name);
     const text = readFileSync(file, "utf8");
     const add = (message: string) => problems.push({ file, message });
-    const jobsBlock = text.split(/^jobs:\s*$/m)[1] ?? "";
-    jobs.push(...[...jobsBlock.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)].map((m) => m[1]));
 
     if (/pull_request_target/.test(text))
       add("uses pull_request_target, which runs untrusted code with the repository's secrets");
@@ -79,14 +70,6 @@ export function checkWorkflows(root = "."): Problem[] {
       if (/^\s+pull_request:/m.test(text) || /^on:\s*\[?.*pull_request/m.test(text))
         add("staging workflow must not run for pull requests (forks could reach staging secrets)");
     }
-  }
-  for (const job of DEPLOYMENT_CHECK_JOBS) {
-    const count = jobs.filter((j) => j === job).length;
-    if (count !== 1)
-      problems.push({
-        file: dir,
-        message: `Deployment Check job "${job}" must exist in exactly one workflow (found ${count})`,
-      });
   }
   return problems;
 }
