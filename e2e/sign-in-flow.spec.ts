@@ -54,6 +54,16 @@ test("signing out and in again works the first time", async ({ page, isMobile })
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toHaveCount(0);
 });
 
+// The CAPTCHA box is hidden, so a check that cannot run (e.g. a blocker stops Cloudflare) must be
+// explained, and the form must not submit without a token.
+test("explains a security check that cannot run", async ({ page }) => {
+  test.skip(!process.env.E2E_TURNSTILE, "no CAPTCHA configured");
+  await page.route("https://challenges.cloudflare.com/**", (route) => route.abort());
+  await page.goto("/auth/sign-in");
+  await expect(page.getByRole("alert").filter({ hasText: "The security check could not run" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+});
+
 test("signing in through the account icon works the first time", async ({ page, isMobile }) => {
   test.skip(isMobile, "the header links are in a menu on phones; the flow is the same");
   await page.goto("/");
