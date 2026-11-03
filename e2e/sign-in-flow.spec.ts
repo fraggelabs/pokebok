@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settled } from "./helpers/settled";
 import { captchaReady, createTestUser, deleteTestUser, type TestUser } from "./helpers/test-user";
 
 // Signing in must work on the first try, also after the browser has already prefetched personal
@@ -27,7 +28,7 @@ test("signing in from a page that prefetched the collection works the first time
   test.skip(isMobile, "the header links are in a menu on phones; the flow is the same");
   await page.goto("/");
   // Let the header's links (Collection, Account) prefetch while signed out.
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collection" }).click();
   await expect(page).toHaveURL(/\/auth\/sign-in\?next=(%2F|\/)collection/);
   await signInHere(page);
@@ -44,7 +45,7 @@ test("signing out and in again works the first time", async ({ page, isMobile })
   await page.goto("/account");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
-  await page.waitForLoadState("networkidle");
+  await settled(page);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Collection" }).click();
   await expect(page).toHaveURL(/\/auth\/sign-in/);
@@ -56,7 +57,7 @@ test("signing out and in again works the first time", async ({ page, isMobile })
 test("signing in through the account icon works the first time", async ({ page, isMobile }) => {
   test.skip(isMobile, "the header links are in a menu on phones; the flow is the same");
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   await page.getByRole("banner").getByRole("link", { name: "Account" }).click();
   await expect(page).toHaveURL(/\/auth\/sign-in/);
   await signInHere(page);
