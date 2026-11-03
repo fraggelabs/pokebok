@@ -6,7 +6,12 @@ import { readString, safeNextPath, validateEmail, validatePassword } from "@/lib
 import { siteUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
-export type FormState = { error?: string; message?: string; email?: string };
+/**
+ * redirectTo: where the browser goes next, by a full page load (see useFullPageRedirect). Used when
+ * the session changes (sign-in, second step, password reset): a client-side navigation could show
+ * a page the browser prefetched with the old session, e.g. the sign-in form again.
+ */
+export type FormState = { error?: string; message?: string; email?: string; redirectTo?: string };
 
 function authErrorMessage(error: { code?: string; status?: number; message: string }): string {
   if (
@@ -46,8 +51,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     return { error: authErrorMessage(error), email };
   }
   const next = safeNextPath(readString(formData, "next"));
-  if (await needsSecondStep(supabase)) redirect(secondStepPath(next));
-  redirect(next);
+  return { redirectTo: (await needsSecondStep(supabase)) ? secondStepPath(next) : next };
 }
 
 /** Second sign-in step for users with two-step verification: the code from their app. */
@@ -61,7 +65,7 @@ export async function verifySecondStep(_prev: FormState, formData: FormData): Pr
   const next = safeNextPath(readString(formData, "next"));
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const factor = factors?.totp[0];
-  if (!factor) redirect(next);
+  if (!factor) return { redirectTo: next };
 
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
   if (error) {
@@ -70,7 +74,7 @@ export async function verifySecondStep(_prev: FormState, formData: FormData): Pr
       error: "That code didn't work. Check that the time on your phone is right, then try a new code.",
     };
   }
-  redirect(next);
+  return { redirectTo: next };
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -124,11 +128,11 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
   if (!data?.claims) return { error: "Your reset link has expired. Please request a new one." };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: authErrorMessage(error) };
-  redirect("/account?updated=password");
+  return { redirectTo: "/account?updated=password" };
 }
 
+/** Ends the session everywhere. The SignOutButton then loads the homepage in full (no cached pages). */
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
 }

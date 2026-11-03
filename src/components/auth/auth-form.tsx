@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
+import { useFullPageRedirect } from "./full-page-redirect";
 import { Turnstile } from "./turnstile";
 import { buttonClasses } from "@/components/ui/button";
 
@@ -39,6 +40,8 @@ export function AuthForm({
   captcha,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, { email: defaultEmail });
+  useFullPageRedirect(state.redirectTo);
+  const busy = pending || !!state.redirectTo;
 
   if (state.message) {
     return (
@@ -87,8 +90,8 @@ export function AuthForm({
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={buttonClasses("primary", "md", "w-full")}>
-        {pending ? pendingLabel : submitLabel}
+      <button type="submit" disabled={busy} className={buttonClasses("primary", "md", "w-full")}>
+        {busy ? pendingLabel : submitLabel}
       </button>
     </form>
   );

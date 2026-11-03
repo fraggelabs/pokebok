@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthForm, AuthShell } from "@/components/auth/auth-form";
 import { safeNextPath } from "@/lib/auth/validation";
-import { signOut, verifySecondStep } from "../actions";
-import { buttonClasses } from "@/components/ui/button";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { verifySecondStep } from "../actions";
 
 export const metadata: Metadata = { title: "Two-step verification", robots: { index: false } };
 
@@ -14,11 +14,7 @@ export default function SecondStepPage({ searchParams }: PageProps<"/auth/mfa">)
       footer={
         <>
           <p>Lost your phone? Email us from the address on your account and we&apos;ll help you back in.</p>
-          <form action={signOut}>
-            <button type="submit" className={buttonClasses("ghost", "sm")}>
-              Sign out
-            </button>
-          </form>
+          <SignOutButton variant="ghost" size="sm" />
         </>
       }
     >

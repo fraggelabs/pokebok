@@ -157,6 +157,8 @@ export async function deleteAccount(_prev: FormState, formData: FormData): Promi
   const { error } = await createAdminClient().auth.admin.deleteUser(userId);
   if (error) return { error: "Couldn't delete your account. Please try again or contact us." };
   await supabase.auth.signOut();
+  // A server redirect here (not a full page load): signing out re-renders the account page at once,
+  // which would otherwise send the browser to the sign-in form first. The data is gone anyway.
   redirect("/?account=deleted");
 }
 
