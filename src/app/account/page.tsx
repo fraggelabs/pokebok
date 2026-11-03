@@ -9,7 +9,7 @@ import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { MAX_DISPLAY_NAME_LENGTH, PASSWORD_RULES } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../auth/actions";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import {
   changePassword,
   deleteAccount,
@@ -113,11 +113,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
             <ButtonLink href="/collection" variant="primary">
               Your collection
             </ButtonLink>
-            <form action={signOut}>
-              <button type="submit" className={buttonClasses("secondary")}>
-                Sign out
-              </button>
-            </form>
+            <SignOutButton />
           </div>
         </div>
       </section>
