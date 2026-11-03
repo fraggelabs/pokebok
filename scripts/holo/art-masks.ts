@@ -1022,6 +1022,80 @@ function cutPortrait(r: Artwork, placed: Placed[]) {
   }
 }
 
+/**
+ * Sword & Shield evolved cards: the portrait of the earlier stage sits in a rounded box at the
+ * artwork's top-left, beside the "Evolves from" bar. The Pokémon in the box differ from card to
+ * card, so its lower part varies like artwork, and the bar's lower edge picks up the bar's own
+ * texture. Both are cut out along their printed lines, found on the lined-up cards' median
+ * edges (lines print on every card; artwork averages out).
+ */
+function cutBoxPortrait(r: Artwork, placed: Placed[], key: string) {
+  const ax = (r.left + r.right) / 2;
+  const ay = (r.top + r.bottom) / 2;
+  const g = medianEdges(placed.map((p) => lineUp(p.px, p.fit, ax, ay)));
+  const e = (x: number, y: number) => g[y * W + x];
+  // The box's right edge: the strongest vertical line a little right of the window's left edge.
+  const rows = [r.top + 6, r.top + 18];
+  const colStrength = (x: number) => {
+    let s = 0;
+    for (let y = rows[0]; y <= rows[1]; y++) s += e(x, y);
+    return s / (rows[1] - rows[0] + 1);
+  };
+  let boxRight = r.left + 10;
+  for (let x = r.left + 10; x <= r.left + 40; x++) if (colStrength(x) > colStrength(boxRight)) boxRight = x;
+  // The bar's lower edge: the strongest horizontal line right of the box, near the window's top.
+  const rowStrength = (y: number) => {
+    let s = 0;
+    for (let x = boxRight + 8; x <= r.right - 8; x++) s += e(x, y);
+    return s / (r.right - boxRight - 15);
+  };
+  // A printed line: the strongest row of a band, followed down to the last row of its edge
+  // (a line is a pixel or two wide, with an edge on each side). Below it the artwork starts.
+  const lastRow = (strength: (y: number) => number, from: number, to: number) => {
+    let peak = from;
+    for (let y = from; y <= to; y++) if (strength(y) > strength(peak)) peak = y;
+    let y = peak;
+    while (y < peak + 5 && strength(y + 1) > strength(peak) * 0.3) y++;
+    return y < peak + 5 ? { peak, last: y } : null;
+  };
+  // The bar's lower line, below the "Evolves from" text.
+  const bar = lastRow(rowStrength, r.top + 4, r.top + 12);
+  const boxStrength = (y: number) => {
+    let s = 0;
+    for (let x = r.left + 2; x <= boxRight - 12; x++) s += e(x, y);
+    return s / (boxRight - 13 - r.left);
+  };
+  const box = bar && lastRow(boxStrength, bar.last + 6, bar.last + 22);
+  if (!bar || !box) {
+    console.log(`  ${key}: portrait box not found (box right ${boxRight}), left as is`);
+    return;
+  }
+  const barEdge = bar.last;
+  const boxEdge = box.last;
+  const strong = Math.max(
+    ...Array.from({ length: boxRight - r.left - 13 }, (_, k) => e(r.left + 2 + k, box.peak)),
+  );
+  let removed = 0;
+  const clear = (x: number, y: number) => {
+    if (!r.art[y * W + x]) return;
+    r.art[y * W + x] = 0;
+    removed++;
+  };
+  // Each column under the box down to its own lowest printed line: the bottom edge, or along
+  // the rounded corner and the right edge.
+  for (let x = Math.max(0, r.left - 4); x <= boxRight + 1; x++) {
+    let bottom = barEdge - 1;
+    for (let y = barEdge; y <= box.peak + 4; y++) if (e(x, y) > strong * 0.3) bottom = y - 1;
+    for (let y = 0; y <= bottom; y++) clear(x, y);
+  }
+  // Nothing above the bar's lower edge right of the box.
+  for (let y = 0; y < barEdge; y++) for (let x = boxRight + 2; x < W; x++) clear(x, y);
+  if (process.env.DEBUG)
+    console.log(
+      `  ${key}: box right ${boxRight}, bar edge ${barEdge}, box edge ${boxEdge}, ${removed} px cut`,
+    );
+}
+
 type Outcome = {
   placed: Placed[];
   result: Artwork;
@@ -1119,6 +1193,12 @@ async function buildGroup(
     );
   } else if (pooled) fillThin(result);
   else fillSpecks(result);
+  if (/^swsh[\d.]+-evolved$/.test(key))
+    cutBoxPortrait(
+      result,
+      placed.filter((p) => !excluded.has(p.card.id)),
+      key,
+    );
   const snapped = pooled
     ? snapToEdges(
         placed.filter((p) => !excluded.has(p.card.id)),
