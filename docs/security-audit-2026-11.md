@@ -1,6 +1,6 @@
 # Security audit, November 2026
 
-Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode), P6, P8, P9 and P10 are done in production; P7 (optional) and P5 stage 2 await the owner's approval.
+Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode), P6, P8 and P10 are done in production; P9 is configured but does not hold deployments (see the change log); P7 (optional) and P5 stage 2 await the owner's approval.
 No secrets appear in this report. How to run everything again: `docs/security.md`.
 
 ## 1. Executive summary
@@ -170,7 +170,8 @@ that adds a table or function until it is classified.
 1. **F3 brute force**: Turnstile is active in production (P4); the P5 firewall rate-limit rule on POST `/auth/*` and `/account` runs in log mode: review its log, then switch it to 429.
 2. **F4 database API**: done as far as the platform allows: access tokens live 15 minutes (P6);
    the site path is fixed in code. Tokens cannot be revoked before they expire.
-3. **P9 Deployment Checks**: done; production now waits for CI, Security and the staging RLS tests.
+3. **P9 Deployment Checks**: configured, but Vercel does not hold deployments on this project;
+   until a working gate exists, changes go to `staging` first and `main` follows only when green.
 4. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
 5. **Account security outside the code**: two-factor authentication on the owner's GitHub, Vercel,
    Supabase and Cloudflare accounts (the most likely real-world path to a takeover).

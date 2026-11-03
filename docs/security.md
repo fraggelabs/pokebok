@@ -66,20 +66,22 @@ first step with a message.
 
 ## Before production: Deployment Checks
 
-Vercel holds each production deployment until these GitHub checks pass on its commit:
-`check` (CI), `static` (Security) and `staging-rls` (Staging tests). Configure under Vercel →
-Project → Settings → Build and Deployment → Deployment Checks (active since 2026-11-03, P9; it
-works on the Hobby plan). In an emergency the owner can use **Force Promote** on the deployment
-page.
+**Status (2026-11-03): configured but not holding.** Vercel → Project → Settings → Build and
+Deployment → Deployment Checks lists `check` (CI), `static` (Security) and `staging-rls` (Staging
+tests) as required, but on this project (Hobby plan) Vercel assigned www.pokebok.com to
+`dpl_3ZEHycDcYeKVXAZ66JUH917WXEfh` 0.2 s after its build was ready, while all three checks were still
+running. So, today, nothing stops an untested commit on `main` from going live.
+
+Until a working gate is in place, the gate is the **process**: every change goes to `staging` first;
+only when CI, Security and Staging tests are green for that exact commit on `staging` is `main`
+fast-forwarded to it (same commit, so the same code that was tested).
 
 - Vercel matches the checks by **job name**. `npm run security:config` fails if one of the three
   jobs is renamed or its name appears in more than one workflow; after a deliberate rename,
   update the Deployment Checks in Vercel and `DEPLOYMENT_CHECK_JOBS` in
   `scripts/security/check-config.ts` together.
-- The workflows and Vercel skip the same documentation-only changes, so a docs-only push neither
-  builds nor needs the checks.
-- If staging is paused, `staging-rls` fails and production waits (fail-closed): restore staging
-  (see below) and re-run the job.
+- The workflows and Vercel skip the same documentation-only changes.
+- If staging is paused, `staging-rls` fails: restore staging (see below) and re-run the job.
 
 ## Supabase Free pausing
 
@@ -124,3 +126,4 @@ Supabase dashboard (pokebok-staging → Restore project) or ask Claude to use th
 | 2026-11-03 | **P10** (approved by the owner): deleted the 7 leftover E2E test accounts in production (`e2e-<uuid>@example.com`, all created 2026-11-02, no role, no MFA) with one SQL statement guarded by their ids, the e2e email pattern and "not admin". Their 7 profiles and 7 sessions went with them (cascade); they had no collection or wishlist rows, and no other table references users. Backup taken first: "Backup user data" run #3 (artifact `pokebok-users-41667224675`, encrypted, kept 30 days). Verified: 3 accounts remain (the admin plus 2 created on 2026-11-03, untouched), no `@example.com` accounts, no orphaned profiles, sessions or identities, no runtime errors.                                                                                                                                                       | Old: 10 accounts, 7 of them test accounts. Rollback: restore from that backup artifact with the passphrase (`npm run backup:user-data -- --decrypt=<file>`; see "Backups" in `docs/decisions.md`, 008); the accounts were test data only.                           |
 | 2026-11-03 | **P6** (approved by the owner): access token expiry (Supabase → Authentication → Sessions, `JWT_EXP`) lowered from 3600 s to **900 s** in production, after testing on staging: staging set to 120 s, then the new opt-in test `e2e/session-refresh.spec.ts` (`E2E_SESSION_REFRESH=130`) signed in, waited past expiry, and stayed signed in on the account page and the collection with a refreshed session cookie (passed); staging then set to 900 s too. Refresh-token reuse detection stays on (10 s interval). Verified in production: setting reads 900 after reload, no Auth errors, no runtime errors.                                                                                                                                                                                                                            | Old: 3600 s in both projects. Rollback: set Access token expiry back to 3600 in Authentication → Sessions (applies to new tokens at once, no deploy).                                                                                                               |
 | 2026-11-03 | **P8** (approved by the owner): migration `no_default_table_grants` (repo file `20261103120000_no_default_table_grants.sql`, production history version 20261103160654): new tables and sequences in `public` created by `postgres` no longer give `anon`/`authenticated` any rights (F10). Tested on staging first: a probe table and serial sequence got no visitor rights while `service_role` kept its own; the rollback SQL restored the old defaults exactly and the migration was put back; `npm run test:integration` 70/70; advisors unchanged. Production: backup run #4 first (artifact `pokebok-users-41670453566`); afterwards the defaults match staging, the fingerprints of all existing table and column grants are identical to before, advisors unchanged (only F5 and F9), card and set pages load, no runtime errors. | Old: tables `anon=arwdm`, `authenticated=arwdm`; sequences `rwU`. Rollback: the two `grant` statements in the migration's header comment (tested on staging).                                                                                                       |
+| 2026-11-03 | **P9 correction**: the Deployment Checks do **not** hold production deployments on this project. Evidence: `main` → 4350055 (docs, opt-in test, migration file; no app code; approved by the owner) built `dpl_3ZEHycDcYeKVXAZ66JUH917WXEfh`, ready at 1793722265425; www.pokebok.com pointed to it at 1793722265601, while `check`, `static` and `staging-rls` were all still running. The earlier P9 row drew the wrong conclusion (the checks were simply green by the time it was looked at). The same commit had passed all three on `staging` first (Staging tests #17), so nothing untested went live. Interim gate: the staging-first process (section above).                                                                                                                                                                     | Checks left configured (harmless). Next: a free gate that really holds (Deploy Hook) is proposed to the owner.                                                                                                                                                      |
