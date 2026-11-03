@@ -68,8 +68,18 @@ first step with a message.
 
 Vercel holds each production deployment until these GitHub checks pass on its commit:
 `check` (CI), `static` (Security) and `staging-rls` (Staging tests). Configure under Vercel →
-Project → Settings → Build and Deployment → Deployment Checks. In an emergency the owner can use
-**Force Promote** on the deployment page.
+Project → Settings → Build and Deployment → Deployment Checks (active since 2026-11-03, P9; it
+works on the Hobby plan). In an emergency the owner can use **Force Promote** on the deployment
+page.
+
+- Vercel matches the checks by **job name**. `npm run security:config` fails if one of the three
+  jobs is renamed or its name appears in more than one workflow; after a deliberate rename,
+  update the Deployment Checks in Vercel and `DEPLOYMENT_CHECK_JOBS` in
+  `scripts/security/check-config.ts` together.
+- The workflows and Vercel skip the same documentation-only changes, so a docs-only push neither
+  builds nor needs the checks.
+- If staging is paused, `staging-rls` fails and production waits (fail-closed): restore staging
+  (see below) and re-run the job.
 
 ## Supabase Free pausing
 
