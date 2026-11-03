@@ -1088,8 +1088,23 @@ function cutBoxPortrait(r: Artwork, placed: Placed[], key: string) {
     for (let y = barEdge; y <= box.peak + 4; y++) if (e(x, y) > strong * 0.3) bottom = y - 1;
     for (let y = 0; y <= bottom; y++) clear(x, y);
   }
-  // Nothing above the bar's lower edge right of the box.
-  for (let y = 0; y < barEdge; y++) for (let x = boxRight + 2; x < W; x++) clear(x, y);
+  // Right of the box, each column down to its own lowest printed line above the artwork: the
+  // bar's lower edge where the bar runs, the artwork's top border past its slanted end (where
+  // the artwork reaches up beside the bar).
+  let barStrong = 0;
+  for (let x = boxRight + 8; x <= r.right - 8; x++) barStrong = Math.max(barStrong, e(x, bar.peak));
+  const bottoms = Array.from({ length: W }, (_, x) => {
+    let bottom = -1;
+    for (let y = Math.max(0, r.top - 8); y <= barEdge; y++) if (e(x, y) > barStrong * 0.3) bottom = y - 1;
+    return bottom;
+  });
+  // A printed line runs straight or slants evenly: the median of each column's neighbours keeps
+  // it so, where single columns catch the artwork's own edges by the line.
+  for (let x = boxRight + 2; x < W; x++) {
+    const near = bottoms.slice(Math.max(boxRight + 2, x - 8), Math.min(W, x + 9)).sort((a, b) => a - b);
+    const bottom = near[Math.floor(near.length / 2)];
+    for (let y = 0; y <= bottom; y++) clear(x, y);
+  }
   if (process.env.DEBUG)
     console.log(
       `  ${key}: box right ${boxRight}, bar edge ${barEdge}, box edge ${boxEdge}, ${removed} px cut`,
