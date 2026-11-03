@@ -1,13 +1,15 @@
 /**
- * Verifies private data isolation against the real Supabase project:
+ * Verifies private data isolation against the staging Supabase project:
  * two throwaway users (created with the secret key, deleted afterwards) try to read and
  * change each other's collection, wishlist and profile through the public API.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { assertStagingUrl, TEST_CAPTCHA_TOKEN } from "../guard/staging-env";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+assertStagingUrl(url); // staging only (see tests/guard/staging-env.ts)
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const secretKey = process.env.SUPABASE_SECRET_KEY!;
 
@@ -20,11 +22,15 @@ let bob: TestUser;
 
 async function createTestUser(): Promise<TestUser> {
   const email = `rls-test-${randomUUID()}@example.com`;
-  const password = randomBytes(24).toString("base64url");
+  const password = `${randomBytes(18).toString("base64url")}Aa1!`; // meets the Auth password rules
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw error;
   const db = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error: signInError } = await db.auth.signInWithPassword({ email, password });
+  const { error: signInError } = await db.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: TEST_CAPTCHA_TOKEN },
+  });
   if (signInError) throw signInError;
   return { id: data.user.id, db };
 }

@@ -73,5 +73,5 @@ export function Turnstile({ attempt }: { attempt: unknown }) {
   }, [attempt]);
 
   if (!turnstileSiteKey) return null;
-  return <div ref={container} className="min-h-[65px]" />;
+  return <div ref={container} data-captcha="" className="min-h-[65px]" />;
 }

@@ -1,0 +1,124 @@
+# Tests that need a database, run against the STAGING Supabase project only (never production):
+#   - staging-rls (every push, weekly): Row Level Security, API and privilege tests
+#     (tests/integration). Vercel waits for it before releasing a production deployment.
+#   - staging-e2e (every push: security tests; weekly and on demand: the whole suite): Playwright
+#     against a local production build wired to staging.
+#   - zap (weekly and on demand): OWASP ZAP baseline and a gentle active scan of that local build.
+#
+# Secrets (repository secrets; this is the only workflow that may use them, enforced by
+# scripts/security/check-config.ts): STAGING_SUPABASE_URL, STAGING_SUPABASE_PUBLISHABLE_KEY,
+# STAGING_SUPABASE_SECRET_KEY. No production secret is available here. The workflow never runs for
+# pull requests, so code from a fork can never reach the staging keys.
+#
+# The tests' guard (tests/guard/staging-env.ts) refuses any project but the approved staging one. If
+# staging has been paused (Supabase Free pauses idle projects), the first step fails and says so;
+# nothing is skipped. The weekly run also keeps staging active.
+name: Staging tests
+
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the whole end-to-end suite and the ZAP scan"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One run at a time: the tests share staging's auth rate limits.
+concurrency:
+  group: staging-tests
+  cancel-in-progress: false
+
+env:
+  STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+  STAGING_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+  STAGING_SUPABASE_SECRET_KEY: ${{ secrets.STAGING_SUPABASE_SECRET_KEY }}
+  FULL_RUN: ${{ github.event_name == 'schedule' || inputs.full == true }}
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  staging-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Staging guard (approved project, awake, keys valid)
+        run: npm run staging:check
+      - name: Row Level Security, API and privilege tests
+        run: npm run test:integration
+
+  staging-e2e:
+    needs: staging-rls
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - name: Staging guard
+        run: npm run staging:check
+      - name: Security tests (every push)
+        if: env.FULL_RUN != 'true'
+        run: npx playwright test e2e/security.spec.ts --project=desktop
+      - name: Whole end-to-end suite (weekly, on demand)
+        if: env.FULL_RUN == 'true'
+        run: npx playwright test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: playwright-report/
+          retention-days: 14
+
+  zap:
+    needs: staging-rls
+    if: github.event_name == 'schedule' || inputs.full == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start a production build wired to staging (localhost only)
+        run: |
+          npm run staging:serve > server.log 2>&1 &
+          npx --yes wait-on@8.0.3 --timeout 600000 http://localhost:3100
+      - name: OWASP ZAP baseline and gentle active scan of localhost
+        run: bash scripts/security/zap-scan.sh http://localhost:3100
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-report-${{ github.run_id }}
+          path: zap/
+          retention-days: 30

@@ -1,11 +1,14 @@
 /**
- * Discovery permissions and recommendations against the real database, with throwaway users.
+ * Discovery permissions and recommendations against the staging database, with throwaway users.
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { totp } from "../../e2e/helpers/totp";
+import { assertStagingUrl, TEST_CAPTCHA_TOKEN } from "../guard/staging-env";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+assertStagingUrl(url); // staging only (see tests/guard/staging-env.ts)
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -17,7 +20,7 @@ const created: string[] = [];
 
 async function createUser(role?: "admin"): Promise<TestUser> {
   const email = `discovery-test-${randomUUID()}@example.com`;
-  const password = randomBytes(24).toString("base64url");
+  const password = `${randomBytes(18).toString("base64url")}Aa1!`; // meets the Auth password rules
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
@@ -27,8 +30,22 @@ async function createUser(role?: "admin"): Promise<TestUser> {
   if (error) throw error;
   created.push(data.user.id);
   const db = createClient(url, publishableKey, { auth: { persistSession: false } });
-  const { error: signInError } = await db.auth.signInWithPassword({ email, password });
+  const { error: signInError } = await db.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: TEST_CAPTCHA_TOKEN },
+  });
   if (signInError) throw signInError;
+  if (role === "admin") {
+    // Admins act only from a session that passed two-step verification (is_admin() needs aal2).
+    const { data: factor, error: enrollError } = await db.auth.mfa.enroll({ factorType: "totp" });
+    if (enrollError) throw enrollError;
+    const verified = await db.auth.mfa.challengeAndVerify({
+      factorId: factor.id,
+      code: totp(factor.totp.secret),
+    });
+    if (verified.error) throw verified.error;
+  }
   return { id: data.user.id, db };
 }
 
@@ -131,14 +148,21 @@ describe("recommendations", () => {
 
     const { data: cards } = await anon
       .from("cards")
-      .select("id, illustrator_id, has_image, card_pokemon(dex_id)")
+      .select("id, illustrator_id, has_image, card_pokemon(dex_id), card_tags(tag_id)")
       .in("id", ids);
-    const { data: owned } = await anon.from("cards").select("illustrator_id").eq("id", "sv03.5-199").single();
+    const { data: owned } = await anon
+      .from("cards")
+      .select("illustrator_id, card_tags(tag_id)")
+      .eq("id", "sv03.5-199")
+      .single();
+    // Public reads see approved tags only, the ones recommendations use.
+    const ownedTags = new Set(owned!.card_tags.map((t: { tag_id: number }) => t.tag_id));
     for (const card of cards!) {
       expect(card.has_image).toBe(true);
       const related =
         card.illustrator_id === owned!.illustrator_id ||
-        card.card_pokemon.some((p: { dex_id: number }) => p.dex_id === 6);
+        card.card_pokemon.some((p: { dex_id: number }) => p.dex_id === 6) ||
+        card.card_tags.some((t: { tag_id: number }) => ownedTags.has(t.tag_id));
       expect(related, card.id).toBe(true);
     }
   });

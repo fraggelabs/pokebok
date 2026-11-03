@@ -1,18 +1,42 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { assertStagingUrl, TEST_CAPTCHA_TOKEN } from "../../tests/guard/staging-env";
 import { totp } from "./totp";
 
 /**
  * Throwaway, pre-confirmed users for end-to-end tests, created with the secret key so no
- * emails are sent. Each test deletes its user afterwards.
+ * emails are sent. Each test deletes its user afterwards. Staging only: playwright.config.ts sets
+ * the variables from the staging guard, and each client checks the project again.
  */
-function admin() {
+export function admin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!url || !secret)
     throw new Error("E2E auth tests need NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY");
+  assertStagingUrl(url);
   return createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/** A client with the publishable key (what a browser has), not signed in yet. */
+export function publicClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  assertStagingUrl(url);
+  return createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/** Signs a user in directly through the API, as a script outside the site could. */
+export async function apiSignIn(user: Pick<TestUser, "email" | "password">) {
+  const client = publicClient();
+  const { data, error } = await client.auth.signInWithPassword({
+    email: user.email,
+    password: user.password,
+    options: { captchaToken: TEST_CAPTCHA_TOKEN },
+  });
+  if (error) throw error;
+  return { client, session: data.session };
 }
 
 /** totpSecret is set once the user has two-step verification on (see enrollTotp). */
@@ -54,13 +78,7 @@ export async function setRole(user: TestUser, role: "admin") {
 
 /** Turns on two-step verification for the user, as they would with an authenticator app. */
 export async function enrollTotp(user: TestUser): Promise<void> {
-  const client = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-  const signedIn = await client.auth.signInWithPassword({ email: user.email, password: user.password });
-  if (signedIn.error) throw signedIn.error;
+  const { client } = await apiSignIn(user);
   const { data, error } = await client.auth.mfa.enroll({ factorType: "totp" });
   if (error) throw error;
   const verified = await client.auth.mfa.challengeAndVerify({
@@ -71,10 +89,20 @@ export async function enrollTotp(user: TestUser): Promise<void> {
   user.totpSecret = data.totp.secret;
 }
 
+/**
+ * Waits until the CAPTCHA widget in `scope` has put its token into the form (it does so on its own
+ * with Cloudflare's test site key). Forms protected by CAPTCHA fail when sent without one.
+ */
+export async function captchaReady(scope: Page | Locator) {
+  if (!process.env.E2E_TURNSTILE) return;
+  await expect(scope.locator('input[name="captcha_token"]')).not.toHaveValue("", { timeout: 20_000 });
+}
+
 export async function signIn(page: Page, user: TestUser, next = "/collection") {
   await page.goto(`/auth/sign-in?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
+  await captchaReady(page);
   await page.getByRole("button", { name: "Sign in" }).click();
   if (user.totpSecret) {
     await page.waitForURL((url) => url.pathname === "/auth/mfa");

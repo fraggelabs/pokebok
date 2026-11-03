@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
-import { createTestUser, deleteTestUser, enrollTotp, signIn, type TestUser } from "./helpers/test-user";
+import {
+  admin,
+  createTestUser,
+  deleteTestUser,
+  enrollTotp,
+  signIn,
+  type TestUser,
+} from "./helpers/test-user";
 
 test("homepage shows the latest sets and cards", async ({ page }) => {
   await page.goto("/");
@@ -19,9 +25,7 @@ test("homepage shows a featured illustrator", async ({ page }) => {
 
 /** An approved tag with one of its cards, read from the database (tags are reviewed by hand). */
 async function approvedTag() {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
-    auth: { persistSession: false },
-  });
+  const db = admin();
   const { data } = await db
     .from("card_tags")
     .select("card_id, tags!inner(slug, name_en), cards!inner(name_en, has_image)")
@@ -68,9 +72,7 @@ test("long themes are split into pages of 48 cards", async ({ page }) => {
 
 /** Whether these cards carry the approved tag, as a subset of the ids (one query; tags span thousands of cards). */
 async function approvedCardIds(slug: string, cardIds: string[]): Promise<Set<string>> {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
-    auth: { persistSession: false },
-  });
+  const db = admin();
   const { data } = await db
     .from("card_tags")
     .select("card_id, tags!inner(slug)")
@@ -120,9 +122,7 @@ test.describe("admin", () => {
   });
 
   test("an admin can approve a pending tag suggestion", async ({ page }) => {
-    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
-      auth: { persistSession: false },
-    });
+    const db = admin();
     const slug = `e2e-${randomUUID().slice(0, 8)}`;
     const { data: tag } = await db
       .from("tags")

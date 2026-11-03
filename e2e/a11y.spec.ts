@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { settled } from "./helpers/settled";
 
 // Automated WCAG 2.1 AA checks (axe) on the main pages, in both themes.
 // Automated checks find roughly a third of accessibility problems; manual keyboard and
@@ -31,7 +32,7 @@ for (const scheme of ["light", "dark"] as const) {
       test(`${path} has no WCAG A/AA violations`, async ({ page, isMobile }) => {
         test.skip(isMobile, "layout-independent; desktop is enough");
         await page.goto(path);
-        await page.waitForLoadState("networkidle");
+        await settled(page);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
           .analyze();

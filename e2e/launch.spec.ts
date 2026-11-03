@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settled } from "./helpers/settled";
 
 // Launch basics: security headers, a CSP that blocks nothing the site needs, crawler files.
 
@@ -22,7 +23,7 @@ test("the content security policy blocks nothing on the main pages", async ({ pa
   });
   for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/?q=eevee"]) {
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    await settled(page);
   }
   // A blocked card image would be reported here too ("Refused to load the image"). Whether TCGdex
   // itself serves the image is not asserted: its CDN throttles the parallel test runs.
