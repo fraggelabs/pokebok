@@ -42,8 +42,12 @@ function loadTurnstile(): Promise<TurnstileApi> {
 
 export const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
-/** `attempt` changes after each submit, which resets the single-use token. */
-export function Turnstile({ attempt }: { attempt: unknown }) {
+/**
+ * `attempt` changes after each submit, which resets the single-use token. `quiet` keeps the box
+ * hidden unless Cloudflare needs the visitor to interact (used on the account page, where the
+ * check only guards the password confirmation); the token is still produced and verified.
+ */
+export function Turnstile({ attempt, quiet = false }: { attempt: unknown; quiet?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
 
@@ -58,6 +62,7 @@ export function Turnstile({ attempt }: { attempt: unknown }) {
           "response-field-name": "captcha_token",
           theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
           size: "flexible",
+          appearance: quiet ? "interaction-only" : "always",
         });
       })
       .catch(() => {});
@@ -66,12 +71,12 @@ export function Turnstile({ attempt }: { attempt: unknown }) {
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = null;
     };
-  }, []);
+  }, [quiet]);
 
   useEffect(() => {
     if (widget.current) window.turnstile?.reset(widget.current);
   }, [attempt]);
 
   if (!turnstileSiteKey) return null;
-  return <div ref={container} data-captcha="" className="min-h-[65px]" />;
+  return <div ref={container} data-captcha="" className={quiet ? undefined : "min-h-[65px]"} />;
 }
