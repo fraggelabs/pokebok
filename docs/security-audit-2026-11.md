@@ -1,6 +1,6 @@
 # Security audit, November 2026
 
-Status: tests executed 2026-11-03; production changes P3 to P10 await the owner's approval.
+Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c) and P4 are in production; P5 to P10 await the owner's approval.
 No secrets appear in this report. How to run everything again: `docs/security.md`.
 
 ## 1. Executive summary
@@ -15,9 +15,9 @@ found are configuration and process issues around the platform, not in the appli
 - **F2 (Medium, fixed in code; cleanup pending approval):** the test suites created and deleted
   test users in the production database; 7 of the 9 production accounts are leftover test users.
 - **F4 (Medium, site fixed in code):** a signed-out session kept opening personal pages for up to an hour.
-- **F3 (Medium, open):** brute-force/credential-stuffing protection on sign-in is weaker than it
-  looks: CAPTCHA is not active in production and Supabase rate-limits server-side sign-ins by the
-  server's IP, not the visitor's.
+- **F3 (Medium, partly fixed):** brute-force/credential-stuffing protection on sign-in was weaker
+  than it looked: CAPTCHA was not active in production (now active, P4) and Supabase rate-limits
+  server-side sign-ins by the server's IP, not the visitor's (open: P5).
 
 The site is not claimed to be free of vulnerabilities. An independent penetration test is
 recommended before wider marketing (section 7).
@@ -63,7 +63,7 @@ Cloudflare test secret accepts test tokens.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F1  | Preview deployments received production `SUPABASE_SECRET_KEY` and `CRON_SECRET` (all variables targeted Production + Preview). Any branch build would have run with full database access to production. Mitigated by Vercel Authentication on previews and a private repo; no preview deployment existed at the time.                                                                                                    | Confirmed (configuration)                                      | High     | **Fixed** (P1, 2026-11-03)                                                                                                                                                                                |
 | F2  | Integration and E2E tests created and deleted users in the production database; failed cleanups left 7 test accounts (`@example.com`) among 9 production users.                                                                                                                                                                                                                                                          | Confirmed                                                      | Medium   | Fixed in code (staging guard). Cleanup of the 7 accounts: _pending approval_                                                                                                                              |
-| F3  | Sign-in brute force: Turnstile not configured in production; sign-in runs as a Server Function, so Supabase sees Vercel's IP (documented: server-side clients are rate-limited by the server's address unless `Sb-Forwarded-For` is used with a secret key). Effects: per-visitor limits do not apply through the site, and one attacker can exhaust the shared limit (login denial for others). No WAF rate-limit rule. | Confirmed by documentation and code; not load-tested on Vercel | Medium   | Open: P4 (Turnstile), P5 (WAF rate limit)                                                                                                                                                                 |
+| F3  | Sign-in brute force: Turnstile not configured in production; sign-in runs as a Server Function, so Supabase sees Vercel's IP (documented: server-side clients are rate-limited by the server's address unless `Sb-Forwarded-For` is used with a secret key). Effects: per-visitor limits do not apply through the site, and one attacker can exhaust the shared limit (login denial for others). No WAF rate-limit rule. | Confirmed by documentation and code; not load-tested on Vercel | Medium   | **Partly fixed**: Turnstile active in production since 2026-11-03 (P4); open: P5 (WAF rate limit)                                                                                                         |
 | F4  | A session signed out (or a copied cookie) kept working until its access token expired (1 h): the site checked tokens locally (`getClaims`), and the database API accepts any unexpired token. Measured on staging: after sign-out, copied cookies still opened `/account`; the database API answered HTTP 200 with the old token, while the Auth server rejected it.                                                     | Confirmed                                                      | Medium   | Site: **fixed in code** (proxy verifies sessions with the Auth server on personal routes; regression test), staging-verified, not yet in production (P3). Database API: open, P6 (shorter token lifetime) |
 | F5  | Leaked-password protection (HaveIBeenPwned) off; requires Supabase Pro. Strong password rules (10+, mixed classes) are enforced.                                                                                                                                                                                                                                                                                         | Confirmed                                                      | Low      | Accepted (cost)                                                                                                                                                                                           |
 | F6  | No SAST, secret scanning, dependency gate or required checks before production.                                                                                                                                                                                                                                                                                                                                          | Confirmed (process)                                            | Medium   | Fixed in code (workflows); Deployment Checks: _pending P9_                                                                                                                                                |
@@ -131,12 +131,10 @@ on desktop, touch effects on mobile).
 
 **Not executed yet**
 
-| Test                                                             | Why                                                                                                  | When                                                                  |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| OWASP ZAP baseline + active scan                                 | Needs Docker; runs in `staging-tests.yml`                                                            | First weekly/manual run after the push and the staging GitHub secrets |
-| Isolation check 5 (preview bundle contains only the staging ref) | No staging preview deployment yet                                                                    | First push of branch `staging`                                        |
-| Rate-limit/brute-force measurement on Vercel (F3)                | Would need traffic through the real Vercel edge; F3 is confirmed from documentation and code instead | Optional, after P4/P5                                                 |
-| Real Turnstile widget end-to-end                                 | Needs the owner's Cloudflare site key                                                                | Before P4                                                             |
+| Test                                              | Why                                                                                                  | When                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| OWASP ZAP baseline + active scan                  | Needs Docker; runs in `staging-tests.yml`                                                            | First weekly/manual run after the push and the staging GitHub secrets |
+| Rate-limit/brute-force measurement on Vercel (F3) | Would need traffic through the real Vercel edge; F3 is confirmed from documentation and code instead | Optional, after P4/P5                                                 |
 
 **Areas not covered by automated testing**: Supabase dashboard settings beyond what behaviour shows
 (checked by hand), email templates and deliverability, account security of the owner's GitHub,
@@ -145,17 +143,18 @@ business-logic abuse beyond the tested paths.
 
 ## 5. Remediation summary
 
-| Finding   | Change                                                                                                                        | Files                                                                                                                       | Regression test                              | Verified                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
-| F1        | Vercel variables split: Production only; Preview → staging (P1)                                                               | Vercel project settings                                                                                                     | — (manual API check)                         | ✓ Vercel API                                  |
-| F2        | Fail-closed staging guard for every database test; tests moved to staging                                                     | `tests/guard/*`, `playwright.config.ts`, `vitest.integration.config.mts`, `e2e/helpers/test-user.ts`, `tests/integration/*` | guard unit tests (23), `check-config`        | ✓ runs aborted for production/unknown/missing |
-| F4 (site) | Proxy verifies sessions with the Auth server on personal routes and drops dead sessions                                       | `src/lib/supabase/proxy.ts`                                                                                                 | `proxy.test.ts`, Playwright "copied session" | ✓ staging                                     |
-| F6        | Security workflow (config rules, npm audit, Gitleaks, Semgrep), staging test workflow (RLS, E2E, ZAP), actions pinned to SHAs | `.github/workflows/*`, `.semgrep.yml`, `.gitleaks.toml`, `scripts/security/*`                                               | `check-config.test.ts`                       | Locally ✓; in GitHub after push               |
-| F13       | Catalog ids and slugs validated before any query                                                                              | `src/lib/catalog/keys.ts`, `src/lib/catalog/queries.ts`                                                                     | `keys.test.ts`, Playwright "odd input"       | ✓ staging                                     |
-| F15       | Older integration tests repaired (password rules, admin aal2, tag-based recommendations)                                      | `tests/integration/*`                                                                                                       | themselves                                   | ✓ 70/70                                       |
-| Tests     | CAPTCHA-aware waits; Turnstile test keys in E2E                                                                               | `e2e/helpers/settled.ts`, `src/components/auth/turnstile.tsx` (`data-captcha`)                                              | whole suite                                  | ✓ 191/191                                     |
+| Finding   | Change                                                                                                                        | Files                                                                                                                       | Regression test                                                     | Verified                                                                     |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| F1        | Vercel variables split: Production only; Preview → staging (P1)                                                               | Vercel project settings                                                                                                     | — (manual API check)                                                | ✓ Vercel API                                                                 |
+| F2        | Fail-closed staging guard for every database test; tests moved to staging                                                     | `tests/guard/*`, `playwright.config.ts`, `vitest.integration.config.mts`, `e2e/helpers/test-user.ts`, `tests/integration/*` | guard unit tests (23), `check-config`                               | ✓ runs aborted for production/unknown/missing                                |
+| F4 (site) | Proxy verifies sessions with the Auth server on personal routes and drops dead sessions                                       | `src/lib/supabase/proxy.ts`                                                                                                 | `proxy.test.ts`, Playwright "copied session"                        | ✓ staging                                                                    |
+| F6        | Security workflow (config rules, npm audit, Gitleaks, Semgrep), staging test workflow (RLS, E2E, ZAP), actions pinned to SHAs | `.github/workflows/*`, `.semgrep.yml`, `.gitleaks.toml`, `scripts/security/*`                                               | `check-config.test.ts`                                              | Locally ✓; in GitHub after push                                              |
+| F13       | Catalog ids and slugs validated before any query                                                                              | `src/lib/catalog/keys.ts`, `src/lib/catalog/queries.ts`                                                                     | `keys.test.ts`, Playwright "odd input"                              | ✓ staging                                                                    |
+| F15       | Older integration tests repaired (password rules, admin aal2, tag-based recommendations)                                      | `tests/integration/*`                                                                                                       | themselves                                                          | ✓ 70/70                                                                      |
+| F3 (part) | Turnstile in production: site key in Vercel Production, CAPTCHA required by production Supabase (P4)                          | Vercel and Supabase settings                                                                                                | E2E with Turnstile test keys; real widget tested by hand on staging | ✓ production refuses sign-in without or with a fake token (`captcha_failed`) |
+| Tests     | CAPTCHA-aware waits; Turnstile test keys in E2E                                                                               | `e2e/helpers/settled.ts`, `src/components/auth/turnstile.tsx` (`data-captcha`)                                              | whole suite                                                         | ✓ 191/191                                                                    |
 
-The code fixes for F4 and F13 are **not in production yet**; they ship with P3 after approval.
+The code fixes for F4, F13 and F16 shipped with P3, F17, F19 and F20 with P3c (see the change log in `docs/security.md`).
 
 ## 6. Continuous security protection
 
@@ -166,16 +165,15 @@ that adds a table or function until it is classified.
 
 ## 7. Remaining risks and next steps (prioritised)
 
-1. **F3 brute force**: P4 Turnstile in production (real widget tested on staging first), P5 WAF
-   rate-limit rule on POST `/auth/*` and `/account` (log first, then 429).
-2. **Ship the code fixes**: P3 (push, checks green, then production).
-3. **F4 database API**: P6 shorter access-token lifetime (e.g. 15–30 min) limits a stolen token's
+1. **F3 brute force**: Turnstile is active in production (P4); still open: P5 WAF rate-limit rule
+   on POST `/auth/*` and `/account` (log first, then 429).
+2. **F4 database API**: P6 shorter access-token lifetime (e.g. 15–30 min) limits a stolen token's
    reach; the site path is fixed in code.
-4. **P9 Deployment Checks**, so untested code cannot reach production.
-5. **F2 cleanup**: delete the 7 leftover `@example.com` test accounts in production (P10).
-6. **F10**: optional migration revoking default table grants (P8).
-7. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
-8. **Account security outside the code**: two-factor authentication on the owner's GitHub, Vercel,
+3. **P9 Deployment Checks**, so untested code cannot reach production.
+4. **F2 cleanup**: delete the 7 leftover `@example.com` test accounts in production (P10).
+5. **F10**: optional migration revoking default table grants (P8).
+6. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
+7. **Account security outside the code**: two-factor authentication on the owner's GitHub, Vercel,
    Supabase and Cloudflare accounts (the most likely real-world path to a takeover).
-9. **Independent penetration test** before wider marketing. Automated tests cannot replace a human
+8. **Independent penetration test** before wider marketing. Automated tests cannot replace a human
    reviewer, and this report does not claim the site is free of vulnerabilities.
