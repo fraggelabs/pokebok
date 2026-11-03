@@ -1,6 +1,6 @@
 # Security audit, November 2026
 
-Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c) and P4 are in production; P5 to P10 await the owner's approval.
+Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode) and P9 are in production; P6, P7, P8 and P10 await the owner's approval.
 No secrets appear in this report. How to run everything again: `docs/security.md`.
 
 ## 1. Executive summary
@@ -168,7 +168,7 @@ that adds a table or function until it is classified.
 1. **F3 brute force**: Turnstile is active in production (P4); the P5 firewall rate-limit rule on POST `/auth/*` and `/account` runs in log mode: review its log, then switch it to 429.
 2. **F4 database API**: P6 shorter access-token lifetime (e.g. 15–30 min) limits a stolen token's
    reach; the site path is fixed in code.
-3. **P9 Deployment Checks**, so untested code cannot reach production.
+3. **P9 Deployment Checks**: done; production now waits for CI, Security and the staging RLS tests.
 4. **F2 cleanup**: delete the 7 leftover `@example.com` test accounts in production (P10).
 5. **F10**: optional migration revoking default table grants (P8).
 6. **F8**: review firewall logs, then switch the OWASP rules for SQLi/XSS to deny (P7).
