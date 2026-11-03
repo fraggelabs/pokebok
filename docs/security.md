@@ -64,24 +64,22 @@ In GitHub Actions:
 Any failure turns the run red. Nothing is skipped silently: a paused staging project fails the
 first step with a message.
 
-## Before production: Deployment Checks
+## Before production: test on staging first
 
-**Status (2026-11-03): configured but not holding.** Vercel → Project → Settings → Build and
-Deployment → Deployment Checks lists `check` (CI), `static` (Security) and `staging-rls` (Staging
-tests) as required, but on this project (Hobby plan) Vercel assigned www.pokebok.com to
-`dpl_3ZEHycDcYeKVXAZ66JUH917WXEfh` 0.2 s after its build was ready, while all three checks were still
-running. So, today, nothing stops an untested commit on `main` from going live.
+Every push to `main` goes live as soon as Vercel has built it; nothing in Vercel or GitHub (private
+repository on GitHub Free) blocks an untested commit. The gate is the **process**:
 
-Until a working gate is in place, the gate is the **process**: every change goes to `staging` first;
-only when CI, Security and Staging tests are green for that exact commit on `staging` is `main`
-fast-forwarded to it (same commit, so the same code that was tested).
+1. Push the change to `staging` (preview deployment against the staging database).
+2. Wait until CI (`check`), Security (`static`) and Staging tests (`staging-rls`, plus
+   `staging-e2e` on push) are green for that exact commit on `staging`.
+3. Fast-forward `main` to that same commit (`git merge --ff-only staging`) and push, with the
+   owner's approval. The same workflows run again on `main`; if anything turns red, use Instant
+   Rollback in Vercel and fix it on `staging`.
 
-- Vercel matches the checks by **job name**. `npm run security:config` fails if one of the three
-  jobs is renamed or its name appears in more than one workflow; after a deliberate rename,
-  update the Deployment Checks in Vercel and `DEPLOYMENT_CHECK_JOBS` in
-  `scripts/security/check-config.ts` together.
-- The workflows and Vercel skip the same documentation-only changes.
-- If staging is paused, `staging-rls` fails: restore staging (see below) and re-run the job.
+Only the owner and Claude work on the site, so this is enough. Vercel Deployment Checks were tried
+(P9) and removed: on this Hobby project they were listed as required but did not hold the
+deployment (see the change log). Documentation-only changes skip both CI and the Vercel build.
+If staging is paused, `staging-rls` fails: restore staging (see below) and re-run the job.
 
 ## Supabase Free pausing
 
@@ -109,6 +107,8 @@ Supabase dashboard (pokebok-staging → Restore project) or ask Claude to use th
    `pull_request_target`, production secrets only in scheduled production jobs.
 8. Changes to production configuration (Vercel variables, firewall, Supabase Auth settings) need the
    owner's explicit approval each time; record the old value here first so it can be restored.
+9. Publishing: `staging` first, `main` only after CI, Security and Staging tests are green for the
+   same commit there (see "Before production"); pushing to `main` needs the owner's approval.
 
 ## Production change log
 
@@ -127,3 +127,4 @@ Supabase dashboard (pokebok-staging → Restore project) or ask Claude to use th
 | 2026-11-03 | **P6** (approved by the owner): access token expiry (Supabase → Authentication → Sessions, `JWT_EXP`) lowered from 3600 s to **900 s** in production, after testing on staging: staging set to 120 s, then the new opt-in test `e2e/session-refresh.spec.ts` (`E2E_SESSION_REFRESH=130`) signed in, waited past expiry, and stayed signed in on the account page and the collection with a refreshed session cookie (passed); staging then set to 900 s too. Refresh-token reuse detection stays on (10 s interval). Verified in production: setting reads 900 after reload, no Auth errors, no runtime errors.                                                                                                                                                                                                                            | Old: 3600 s in both projects. Rollback: set Access token expiry back to 3600 in Authentication → Sessions (applies to new tokens at once, no deploy).                                                                                                               |
 | 2026-11-03 | **P8** (approved by the owner): migration `no_default_table_grants` (repo file `20261103120000_no_default_table_grants.sql`, production history version 20261103160654): new tables and sequences in `public` created by `postgres` no longer give `anon`/`authenticated` any rights (F10). Tested on staging first: a probe table and serial sequence got no visitor rights while `service_role` kept its own; the rollback SQL restored the old defaults exactly and the migration was put back; `npm run test:integration` 70/70; advisors unchanged. Production: backup run #4 first (artifact `pokebok-users-41670453566`); afterwards the defaults match staging, the fingerprints of all existing table and column grants are identical to before, advisors unchanged (only F5 and F9), card and set pages load, no runtime errors. | Old: tables `anon=arwdm`, `authenticated=arwdm`; sequences `rwU`. Rollback: the two `grant` statements in the migration's header comment (tested on staging).                                                                                                       |
 | 2026-11-03 | **P9 correction**: the Deployment Checks do **not** hold production deployments on this project. Evidence: `main` → 4350055 (docs, opt-in test, migration file; no app code; approved by the owner) built `dpl_3ZEHycDcYeKVXAZ66JUH917WXEfh`, ready at 1793722265425; www.pokebok.com pointed to it at 1793722265601, while `check`, `static` and `staging-rls` were all still running. The earlier P9 row drew the wrong conclusion (the checks were simply green by the time it was looked at). The same commit had passed all three on `staging` first (Staging tests #17), so nothing untested went live. Interim gate: the staging-first process (section above).                                                                                                                                                                     | Checks left configured (harmless). Next: a free gate that really holds (Deploy Hook) is proposed to the owner.                                                                                                                                                      |
+| 2026-11-03 | **P9 removed** (approved by the owner): the three Deployment Checks (`check`, `staging-rls`, `static`) deleted in Vercel → Settings → Build and Deployment → Deployment Checks and saved; after a reload it shows "No checks configured". The job-name rule in `scripts/security/check-config.ts` removed again (it only existed for Vercel). The gate is the staging-first process (section above).                                                                                                                                                                                                                                                                                                                                                                                                                                       | Rollback: Add Checks → GitHub → select the three jobs (they did not hold deployments anyway).                                                                                                                                                                       |
