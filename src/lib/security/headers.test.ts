@@ -14,6 +14,11 @@ describe("security headers", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
+  it("isolates the site's windows from other origins", () => {
+    const headers = securityHeaders({ supabaseUrl, isDev: false });
+    expect(headers).toContainEqual({ key: "Cross-Origin-Opener-Policy", value: "same-origin" });
+  });
+
   it("relaxes only what development needs", () => {
     const csp = contentSecurityPolicy({ supabaseUrl, isDev: true });
     expect(csp).toContain("'unsafe-eval'");

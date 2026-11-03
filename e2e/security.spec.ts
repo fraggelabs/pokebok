@@ -54,6 +54,7 @@ test.describe("HTTP security headers", () => {
       expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
       expect(headers["strict-transport-security"]).toContain("max-age=63072000");
       expect(headers["permissions-policy"]).toContain("camera=()");
+      expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
       expect(headers["x-powered-by"]).toBeUndefined();
     });
   }

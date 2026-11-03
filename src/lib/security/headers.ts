@@ -45,6 +45,10 @@ export function securityHeaders(options: { supabaseUrl: string; isDev: boolean }
       key: "Permissions-Policy",
       value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
     },
+    // Keeps other sites' windows out of this one's browsing context (site isolation against
+    // Spectre-style leaks). Sign-in uses no popups, and the CAPTCHA runs in an iframe, so nothing
+    // here needs a cross-origin window. (Cross-Origin-Embedder-Policy would block TCGdex images.)
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ...(options.isDev
       ? []
       : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
