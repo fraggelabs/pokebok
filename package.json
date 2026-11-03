@@ -25,7 +25,12 @@
     "bios:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-illustrator-bios.ts",
     "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/refresh-prices.ts",
     "effects:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-effects.ts",
-    "holo:masks": "node --env-file-if-exists=.env.local --import tsx scripts/holo/art-masks.ts"
+    "holo:masks": "node --env-file-if-exists=.env.local --import tsx scripts/holo/art-masks.ts",
+    "staging:check": "node --import tsx tests/guard/check.ts",
+    "staging:seed": "node --import tsx scripts/staging/seed.ts",
+    "staging:serve": "node --import tsx scripts/staging/serve.ts",
+    "security:config": "node --import tsx scripts/security/check-config.ts",
+    "test:security": "npm run test:integration -- security && playwright test e2e/security.spec.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

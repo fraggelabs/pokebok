@@ -1,0 +1,70 @@
+# Static security checks on every push and pull request (no secrets needed, safe for any branch):
+#   - repository security rules (scripts/security/check-config.ts): workflow permissions, pinned
+#     actions, where secrets may be used, test isolation, nothing secret behind NEXT_PUBLIC_;
+#   - Semgrep static analysis (OWASP Top 10, Next.js, TypeScript, secrets, our own rules);
+#   - Gitleaks over the whole git history (leaked keys, tokens, passwords);
+#   - npm audit of the production dependencies (high and critical).
+# Any finding fails the job. Vercel waits for this job ("Security / static") before releasing a
+# production deployment (docs/security.md).
+name: Security
+
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  schedule:
+    - cron: "0 6 * * 1" # Mondays: new advisories for unchanged dependencies
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  SEMGREP_VERSION: 1.183.0
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Gitleaks scans every commit
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Repository security rules
+        run: npm run security:config
+
+      - name: Dependency audit (production, high and critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Gitleaks (secrets in the whole history)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 .
+
+      - name: Semgrep (static analysis)
+        run: |
+          python3 -m pip install --quiet --user "semgrep==${SEMGREP_VERSION}"
+          ~/.local/bin/semgrep scan --metrics=off --error --quiet \
+            --config p/owasp-top-ten --config p/nextjs --config p/typescript --config p/secrets \
+            --config .semgrep.yml

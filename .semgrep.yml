@@ -1,0 +1,91 @@
+# Project-specific Semgrep rules (run with the public rule packs in .github/workflows/security.yml).
+# Each rule protects a security decision; see docs/security.md before changing one.
+rules:
+  - id: admin-action-without-requireAdmin
+    message: >-
+      Every admin Server Function must start by calling requireAdmin(); the database checks
+      is_admin() too, but this layer must not be skipped.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/app/admin/actions.ts"]
+    patterns:
+      - pattern: export async function $F(...) { ... }
+      - pattern-not: |
+          export async function $F(...) {
+            ...
+            await requireAdmin();
+            ...
+          }
+
+  - id: account-action-without-requireUser
+    message: >-
+      Every account Server Function must verify the signed-in user with requireUser() (which also
+      enforces two-step verification) before doing anything.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/app/account/actions.ts"]
+    patterns:
+      - pattern: export async function $F(...) { ... }
+      - pattern-not: |
+          export async function $F(...) {
+            ...
+            await requireUser();
+            ...
+          }
+
+  - id: secret-key-client-outside-allowed-places
+    message: >-
+      The secret-key (admin) client bypasses Row Level Security. It is only allowed for deleting
+      the user's own auth account and for the cron import; ask before using it anywhere else.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/"]
+      exclude: ["src/lib/supabase/admin.ts", "src/app/account/actions.ts", "src/app/api/cron/daily/route.ts"]
+    pattern: createAdminClient(...)
+
+  - id: secret-env-in-app-code
+    message: The secret key may only be read in src/lib/supabase/admin.ts (server-only).
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/"]
+      exclude: ["src/lib/supabase/admin.ts"]
+    pattern: process.env.SUPABASE_SECRET_KEY
+
+  - id: server-trusts-getSession
+    message: >-
+      getSession() reads the session cookie without verifying it. On the server, use getClaims()
+      (verified) to decide who the user is.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/app/", "src/lib/"]
+      exclude: ["src/lib/supabase/client.ts"]
+    pattern: $SUPABASE.auth.getSession()
+
+  - id: raw-html-outside-theme-script
+    message: >-
+      dangerouslySetInnerHTML bypasses React's escaping (XSS). Only the fixed theme script may use
+      it; render text instead.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/"]
+      exclude: ["src/components/theme/inline-script.tsx"]
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+
+  - id: unsafe-redirect-target
+    message: >-
+      Redirect targets taken from the request must go through safeNextPath() (open redirects).
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["src/app/"]
+    patterns:
+      - pattern-either:
+          - pattern: redirect(readString($FD, "next"))
+          - pattern: redirect($P.get("next"))
+          - pattern: NextResponse.redirect(new URL($P.get("next"), ...))

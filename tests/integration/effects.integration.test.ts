@@ -1,12 +1,15 @@
 /**
- * Holo effect overrides against the real database, with throwaway users.
+ * Holo effect overrides against the staging database, with throwaway users.
  * Uses a common card whose automatic finish is "none".
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { totp } from "../../e2e/helpers/totp";
+import { assertStagingUrl, TEST_CAPTCHA_TOKEN } from "../guard/staging-env";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+assertStagingUrl(url); // staging only (see tests/guard/staging-env.ts)
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -18,7 +21,7 @@ const created: string[] = [];
 
 async function signIn(role?: "admin"): Promise<SupabaseClient> {
   const email = `effects-test-${randomUUID()}@example.com`;
-  const password = randomBytes(24).toString("base64url");
+  const password = `${randomBytes(18).toString("base64url")}Aa1!`; // meets the Auth password rules
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
@@ -28,8 +31,22 @@ async function signIn(role?: "admin"): Promise<SupabaseClient> {
   if (error) throw error;
   created.push(data.user.id);
   const db = createClient(url, publishableKey, { auth: { persistSession: false } });
-  const { error: signInError } = await db.auth.signInWithPassword({ email, password });
+  const { error: signInError } = await db.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: TEST_CAPTCHA_TOKEN },
+  });
   if (signInError) throw signInError;
+  if (role === "admin") {
+    // Admins act only from a session that passed two-step verification (is_admin() needs aal2).
+    const { data: factor, error: enrollError } = await db.auth.mfa.enroll({ factorType: "totp" });
+    if (enrollError) throw enrollError;
+    const verified = await db.auth.mfa.challengeAndVerify({
+      factorId: factor.id,
+      code: totp(factor.totp.secret),
+    });
+    if (verified.error) throw verified.error;
+  }
   return db;
 }
 

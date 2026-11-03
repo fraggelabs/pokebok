@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
 import {
+  apiSignIn,
+  captchaReady,
   createTestUser,
   deleteTestUser,
   enrollTotp,
@@ -12,6 +13,7 @@ import {
   type TestUser,
 } from "./helpers/test-user";
 import { totp } from "./helpers/totp";
+import { settled } from "./helpers/settled";
 
 // Each test gets its own throwaway user; the two projects (desktop, mobile) run in parallel.
 let user: TestUser;
@@ -33,6 +35,7 @@ test("wrong password shows a generic error", async ({ page }) => {
   await page.goto("/auth/sign-in");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill("definitely-not-the-password");
+  await captchaReady(page);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Incorrect email or password." })).toBeVisible();
 });
@@ -143,7 +146,7 @@ test("collection and account pages have no WCAG A/AA violations", async ({ page,
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     for (const path of ["/collection", "/collection/album", "/collection/wishlist", "/account"]) {
       await page.goto(path);
-      await page.waitForLoadState("networkidle");
+      await settled(page);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
@@ -170,6 +173,7 @@ test("two-step verification: set it up, then sign-in asks for a code", async ({ 
   await page.goto("/auth/sign-in?next=/collection");
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
+  await captchaReady(page);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/auth\/mfa\?next=%2Fcollection/);
   await page.goto("/account");
@@ -201,12 +205,8 @@ test("two-step verification: set it up, then sign-in asks for a code", async ({ 
 
 test("with two-step verification on, a password-only session cannot touch the data", async () => {
   await enrollTotp(user);
-  const client = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-  await client.auth.signInWithPassword({ email: user.email, password: user.password });
+  // apiSignIn throws if the sign-in itself fails, so the checks below test the database rule.
+  const { client } = await apiSignIn(user);
   const insert = await client.from("collection_items").insert({ card_id: "sv03.5-199" });
   expect(insert.error).not.toBeNull();
   const read = await client.from("profiles").select("user_id");
@@ -272,12 +272,14 @@ test("deleting the account requires confirmation and the password, and removes t
   const confirm = form.getByLabel('Type "DELETE" to confirm');
   await confirm.fill("delete");
   await form.getByLabel("Current password").fill(user.password);
+  await captchaReady(form);
   await form.getByRole("button", { name: "Delete my account" }).click();
   await expect(form.getByRole("alert")).toHaveText("Type DELETE to confirm.");
   expect(await userExists(user.id)).toBe(true);
 
   await confirm.fill("DELETE");
   await form.getByLabel("Current password").fill("Not-the-password-1!");
+  await captchaReady(form);
   await form.getByRole("button", { name: "Delete my account" }).click();
   await expect(form.getByRole("alert")).toHaveText("That isn't your current password.");
   expect(await userExists(user.id)).toBe(true);
@@ -285,6 +287,7 @@ test("deleting the account requires confirmation and the password, and removes t
   // The form clears after each attempt.
   await confirm.fill("DELETE");
   await form.getByLabel("Current password").fill(user.password);
+  await captchaReady(form);
   await form.getByRole("button", { name: "Delete my account" }).click();
   await expect(page).toHaveURL(/\/\?account=deleted/);
   expect(await userExists(user.id)).toBe(false);
@@ -307,10 +310,12 @@ test("changing email or password needs the current password", async ({ page }) =
     await passwordForm.getByLabel("Current password").fill(current);
   };
   await fill("Not-the-password-1!");
+  await captchaReady(passwordForm);
   await passwordForm.getByRole("button", { name: "Change password" }).click();
   await expect(passwordForm.getByRole("alert")).toHaveText("That isn't your current password.");
 
   await fill(user.password); // the form clears after each attempt
+  await captchaReady(passwordForm);
   await passwordForm.getByRole("button", { name: "Change password" }).click();
   await expect(passwordForm.getByRole("status")).toHaveText("Your password has been changed.");
   // The user's own session survives the extra sign-in that checked the password.

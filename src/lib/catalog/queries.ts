@@ -5,6 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { weekIndex } from "@/lib/discovery/rotation";
 import { estimatedValue } from "@/lib/prices/values";
 import { pickShowpieces } from "./effects";
+import { isCatalogId, isSlug } from "./keys";
 import type { IllustratorCardFacts } from "./illustrator-profile";
 import type { EffectProfile } from "./rarity";
 
@@ -145,6 +146,7 @@ export type SetDetail = SetSummary & {
 export async function getSet(id: string): Promise<SetDetail | null> {
   "use cache";
   cached();
+  if (!isCatalogId(id)) return null;
   const db = createPublicClient();
   const { data: set, error } = await db
     .from("sets")
@@ -204,6 +206,7 @@ export type CardDetail = CardSummary & {
 export async function getCard(id: string): Promise<CardDetail | null> {
   "use cache";
   cached();
+  if (!isCatalogId(id)) return null;
   const { data, error } = await createPublicClient()
     .from("cards")
     .select(
@@ -411,6 +414,7 @@ const SHOWY_FINISHES = ["illustration-rare", "rainbow", "gold", "full-art-textur
 export async function getIllustratorShowcase(slug: string, count: number): Promise<CardSummary[]> {
   "use cache";
   cached();
+  if (!isSlug(slug)) return [];
   const db = createPublicClient();
   const base = () =>
     db
@@ -440,6 +444,7 @@ export async function getIllustrator(
 ): Promise<{ name: string; slug: string; cards: CardSummary[] } | null> {
   "use cache";
   cached();
+  if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: illustrator, error } = await db
     .from("illustrators")
@@ -468,6 +473,7 @@ export async function getIllustratorProfile(
 ): Promise<{ bio: string | null; cards: IllustratorCardFacts[] } | null> {
   "use cache";
   cached();
+  if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: illustrator, error } = await db
     .from("illustrators")
@@ -513,6 +519,7 @@ export async function getPokemon(slug: string): Promise<{
 } | null> {
   "use cache";
   cached();
+  if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: pokemon, error } = await db
     .from("pokemon")

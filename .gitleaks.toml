@@ -1,0 +1,16 @@
+# Gitleaks configuration (secret scanning in .github/workflows/security.yml).
+# The default rules apply; only generated data and lockfiles are skipped (no secrets there, and
+# their long random-looking strings would drown real findings).
+title = "PokeBok"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated data, images and lockfiles"
+paths = [
+  '''package-lock\.json''',
+  '''^data/''',
+  '''^public/''',
+  '''^src/lib/holo/mask-sets\.json$''',
+]
