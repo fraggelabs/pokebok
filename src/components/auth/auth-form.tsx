@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { useFullPageRedirect } from "./full-page-redirect";
-import { Turnstile } from "./turnstile";
+import { CaptchaNote, Turnstile, useCaptchaStatus } from "./turnstile";
 import { buttonClasses } from "@/components/ui/button";
 
 type Field = {
@@ -42,6 +42,7 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, { email: defaultEmail });
   useFullPageRedirect(state.redirectTo);
   const busy = pending || !!state.redirectTo;
+  const [captchaStatus, setCaptchaStatus] = useCaptchaStatus(captcha);
 
   if (state.message) {
     return (
@@ -84,13 +85,18 @@ export function AuthForm({
         </div>
       ))}
       {extra}
-      {captcha && <Turnstile attempt={state} />}
+      {captcha && <Turnstile attempt={state} onStatus={setCaptchaStatus} />}
+      <CaptchaNote status={captchaStatus} />
       {state.error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={busy} className={buttonClasses("primary", "md", "w-full")}>
+      <button
+        type="submit"
+        disabled={busy || captchaStatus !== "ready"}
+        className={buttonClasses("primary", "md", "w-full")}
+      >
         {busy ? pendingLabel : submitLabel}
       </button>
     </form>

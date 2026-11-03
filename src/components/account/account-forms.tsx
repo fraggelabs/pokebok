@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useId, useRef, type ReactNode } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { useFullPageRedirect } from "@/components/auth/full-page-redirect";
-import { Turnstile } from "@/components/auth/turnstile";
+import { CaptchaNote, Turnstile, useCaptchaStatus } from "@/components/auth/turnstile";
 import { buttonClasses } from "@/components/ui/button";
 import { CURRENCIES } from "@/lib/prices/values";
 
@@ -26,14 +26,16 @@ export function SettingForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   useFullPageRedirect(state.redirectTo);
+  const [captchaStatus, setCaptchaStatus] = useCaptchaStatus(captcha);
   return (
     <form action={formAction} className="space-y-4">
       {children}
-      {captcha && <Turnstile attempt={state} quiet />}
+      {captcha && <Turnstile attempt={state} onStatus={setCaptchaStatus} />}
+      <CaptchaNote status={captchaStatus} />
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          disabled={pending || !!state.redirectTo}
+          disabled={pending || !!state.redirectTo || captchaStatus !== "ready"}
           className={buttonClasses(danger ? "danger" : "primary")}
         >
           {pending ? "Saving…" : submitLabel}

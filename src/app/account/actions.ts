@@ -66,7 +66,7 @@ async function checkCurrentPassword(
     if (error.code === "invalid_credentials") return "That isn't your current password.";
     if (error.status === 429 || error.code?.startsWith("over_"))
       return "Too many attempts. Please wait a few minutes and try again.";
-    if (error.code === "captcha_failed") return "Please complete the security check and try again.";
+    if (error.code === "captcha_failed") return "The security check did not go through. Please try again.";
     return "Couldn't check your password. Please try again.";
   }
   await probe.auth.signOut({ scope: "local" });

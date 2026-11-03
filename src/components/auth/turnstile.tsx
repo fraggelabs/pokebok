@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TURNSTILE_ORIGIN } from "@/lib/security/headers";
 
 /**
- * Cloudflare Turnstile CAPTCHA (free), shown only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set.
+ * Cloudflare Turnstile CAPTCHA (free), active only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set.
  * The widget writes its token into a hidden "captcha_token" field of the surrounding form; the
  * Server Function passes it to Supabase Auth, which verifies it with the secret key configured
  * in the Supabase dashboard. Tokens are single-use, so the widget resets after every attempt.
+ * The box stays hidden ("interaction-only") unless Cloudflare needs the visitor to click; the
+ * checks behind it run either way. An empty box takes no space in the forms.
  */
 
 type TurnstileApi = {
@@ -42,12 +44,33 @@ function loadTurnstile(): Promise<TurnstileApi> {
 
 export const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
-/**
- * `attempt` changes after each submit, which resets the single-use token. `quiet` keeps the box
- * hidden unless Cloudflare needs the visitor to interact (used on the account page, where the
- * check only guards the password confirmation); the token is still produced and verified.
- */
-export function Turnstile({ attempt, quiet = false }: { attempt: unknown; quiet?: boolean }) {
+/** "checking" until the widget has a token; forms keep their submit button disabled until "ready". */
+export type CaptchaStatus = "checking" | "ready" | "failed";
+
+/** The form's CAPTCHA status: "ready" straight away when the form has none or none is configured. */
+export function useCaptchaStatus(enabled: boolean | undefined) {
+  return useState<CaptchaStatus>(enabled && turnstileSiteKey ? "checking" : "ready");
+}
+
+/** Explains a failed check, since the box itself is usually hidden. */
+export function CaptchaNote({ status }: { status: CaptchaStatus }) {
+  if (status !== "failed") return null;
+  return (
+    <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+      The security check could not run. Turn off any blocker for this site, or try another browser, then
+      reload the page.
+    </p>
+  );
+}
+
+/** `attempt` changes after each submit, which resets the single-use token. */
+export function Turnstile({
+  attempt,
+  onStatus,
+}: {
+  attempt: unknown;
+  onStatus: (status: CaptchaStatus) => void;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
 
@@ -62,21 +85,29 @@ export function Turnstile({ attempt, quiet = false }: { attempt: unknown; quiet?
           "response-field-name": "captcha_token",
           theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
           size: "flexible",
-          appearance: quiet ? "interaction-only" : "always",
+          appearance: "interaction-only",
+          callback: () => onStatus("ready"),
+          "expired-callback": () => onStatus("checking"),
+          "error-callback": () => onStatus("failed"),
+          "unsupported-callback": () => onStatus("failed"),
         });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) onStatus("failed");
+      });
     return () => {
       cancelled = true;
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = null;
     };
-  }, [quiet]);
+  }, [onStatus]);
 
   useEffect(() => {
-    if (widget.current) window.turnstile?.reset(widget.current);
-  }, [attempt]);
+    if (!widget.current) return;
+    onStatus("checking");
+    window.turnstile?.reset(widget.current);
+  }, [attempt, onStatus]);
 
   if (!turnstileSiteKey) return null;
-  return <div ref={container} data-captcha="" className={quiet ? undefined : "min-h-[65px]"} />;
+  return <div ref={container} data-captcha="" />;
 }

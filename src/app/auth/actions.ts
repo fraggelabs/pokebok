@@ -20,7 +20,7 @@ function authErrorMessage(error: { code?: string; status?: number; message: stri
     error.code === "over_email_send_rate_limit"
   )
     return "Too many attempts. Please wait a few minutes and try again.";
-  if (error.code === "captcha_failed") return "Please complete the security check and try again.";
+  if (error.code === "captcha_failed") return "The security check did not go through. Please try again.";
   if (error.code === "weak_password") return "Please choose a stronger password.";
   if (error.code === "same_password") return "Your new password must be different from the current one.";
   return "Something went wrong. Please try again.";
