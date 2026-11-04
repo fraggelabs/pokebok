@@ -101,6 +101,7 @@ export function FeatureBanner({
                   profile={card.effectProfile}
                   setId={card.setId}
                   stage={card.stage}
+                  rarityCode={card.rarityCode}
                   cardId={card.id}
                   mode="tile"
                 >

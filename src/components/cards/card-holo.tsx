@@ -3,7 +3,7 @@
 import "./holo.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EffectProfile } from "@/lib/catalog/rarity";
-import { cardFrame, evolutionPortrait } from "@/lib/holo/frame";
+import { cardFrame, evolutionPortrait, portraitCut } from "@/lib/holo/frame";
 import { artMaskFor, mayHaveArtMask, type ArtMask } from "@/lib/holo/masks";
 import {
   REST,
@@ -22,6 +22,8 @@ type Props = {
   setId: string;
   /** Evolved cards show a portrait of the earlier stage, which the holo leaves out. */
   stage?: string | null;
+  /** Decides how much of that portrait whole-card foil leaves out (holo/frame.ts). */
+  rarityCode?: string | null;
   /** Picks the card's exact artwork mask where there is one (holo/masks.ts). */
   cardId?: string;
   children: ReactNode;
@@ -38,7 +40,7 @@ type Props = {
  * CSS custom properties (see holo.css). Animation runs on requestAnimationFrame only while the
  * spring is moving. Reduced-motion users get a still sheen without tilt.
  */
-export function CardHolo({ profile, setId, stage, cardId, children, mode = "detail" }: Props) {
+export function CardHolo({ profile, setId, stage, rarityCode, cardId, children, mode = "detail" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const spring = useRef<SpringState>({ value: { ...REST }, velocity: { x: 0, y: 0, o: 0 } });
   const target = useRef<HoloPoint>({ ...REST });
@@ -142,6 +144,7 @@ export function CardHolo({ profile, setId, stage, cardId, children, mode = "deta
       data-profile={profile}
       data-frame={cardFrame(setId)}
       data-portrait={evolutionPortrait(setId, stage) ?? undefined}
+      data-portrait-cut={portraitCut({ setId, stage, rarity: rarityCode, profile }) ?? undefined}
       data-art-mask={mask ? "" : waiting ? "pending" : undefined}
       style={
         mask

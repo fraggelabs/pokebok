@@ -14,6 +14,7 @@ export function CardFinishViewer({
   profile,
   setId,
   stage,
+  rarityCode,
   cardId,
   reverseAvailable,
   children,
@@ -21,6 +22,7 @@ export function CardFinishViewer({
   profile: EffectProfile;
   setId: string;
   stage: string | null;
+  rarityCode: string | null;
   cardId: string;
   reverseAvailable: boolean;
   children: ReactNode;
@@ -30,7 +32,7 @@ export function CardFinishViewer({
 
   return (
     <div>
-      <CardHolo profile={shown} setId={setId} stage={stage} cardId={cardId}>
+      <CardHolo profile={shown} setId={setId} stage={stage} rarityCode={rarityCode} cardId={cardId}>
         {children}
       </CardHolo>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-xs text-text-subtle">
