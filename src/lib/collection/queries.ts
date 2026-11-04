@@ -77,39 +77,6 @@ export async function getCollection(view: CollectionView): Promise<CollectionCar
   return cards;
 }
 
-/** The newest cards of a view, for the overview (only what a card tile needs). */
-export async function getPreview(view: CollectionView, limit: number): Promise<CardSummary[]> {
-  const supabase = await createClient();
-  const table = view === "owned" ? "collection_items" : "wishlist_items";
-  const { data, error } = await supabase
-    .from(table)
-    .select(
-      "cards!inner(id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images(base_url))",
-    )
-    .order("added_at", { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(`Could not load ${view}: ${error.message}`);
-  return data.map(({ cards: c }) => ({
-    id: c.id,
-    setId: c.set_id,
-    localId: c.local_id,
-    nameEn: c.name_en,
-    imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
-    effectProfile: c.effect_profile,
-    stage: c.stage,
-    rarityCode: c.rarity_code,
-  }));
-}
-
-export async function getCounts(): Promise<{ owned: number; wishlist: number }> {
-  const supabase = await createClient();
-  const [owned, wishlist] = await Promise.all([
-    supabase.from("collection_items").select("card_id", { count: "exact", head: true }),
-    supabase.from("wishlist_items").select("card_id", { count: "exact", head: true }),
-  ]);
-  return { owned: owned.count ?? 0, wishlist: wishlist.count ?? 0 };
-}
-
 export type CollectionValue = { owned: string; wishlist: string | null; pricedOwned: number } | null;
 
 /**

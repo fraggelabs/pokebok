@@ -27,10 +27,10 @@ test("cards can be collected and wishlisted straight from a tile", async ({ page
     await ivysaur.getByRole("button", { name: "Add Ivysaur to your collection" }).click();
     await expect(ivysaur.getByRole("button", { name: /wishlist/ })).toHaveCount(0);
 
-    await page.goto("/collection/album");
+    await page.goto("/collection");
     await expect(page.getByRole("link", { name: /Bulbasaur/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Ivysaur/ })).toBeVisible();
-    await page.goto("/collection/wishlist");
+    await page.goto("/collection?view=wishlist");
     await expect(page.getByText("Your wishlist is empty.")).toBeVisible();
 
     // The state is read back on a fresh visit.

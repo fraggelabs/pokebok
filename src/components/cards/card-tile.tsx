@@ -10,16 +10,19 @@ export function CardTile({
   card,
   sizes,
   priority,
+  wishlisted,
 }: {
   card: CardSummary;
   sizes?: string;
   priority?: boolean;
+  /** Marks the card as on the user's wishlist, where owned cards are shown beside it. */
+  wishlisted?: boolean;
 }) {
   const name = card.nameEn;
   return (
     // The collect and wishlist buttons sit beside the name, outside the link (a button can't be
     // inside one); the name makes room for them only when they are there (signed in).
-    <div className="relative [&:has([data-quick])_[data-caption]]:pr-[4.75rem]">
+    <div className="relative [&:has([data-quick=one])_[data-caption]]:pr-10 [&:has([data-quick=two])_[data-caption]]:pr-[4.75rem]">
       {/* No prefetch: a page shows dozens of cards, and each prefetch makes Vercel render and
           store that card's page (ISR writes, limited on the free plan). */}
       <Link
@@ -27,7 +30,11 @@ export function CardTile({
         prefetch={false}
         className="group block focus-visible:outline-none"
       >
-        <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
+        <div
+          className={`rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg ${
+            wishlisted ? "outline-3 outline-offset-2 outline-cta" : ""
+          }`}
+        >
           {card.imageBaseUrl ? (
             <CardHolo
               profile={card.effectProfile}
@@ -54,6 +61,11 @@ export function CardTile({
             {name}
           </p>
           <p className="font-mono text-[0.6875rem] text-text-subtle">{cardNumber(card)}</p>
+          {wishlisted && (
+            <p className="mt-1 w-fit rounded-full bg-cta px-2 py-px text-[0.6875rem] font-semibold text-cta-text">
+              Wishlist
+            </p>
+          )}
         </div>
       </Link>
       <div className="absolute right-0 bottom-0.5">

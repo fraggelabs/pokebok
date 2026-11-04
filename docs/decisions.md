@@ -219,3 +219,14 @@ returns to the OS preference.
   follow each other.
 - **Components:** `ui/button.tsx` (primary, secondary, ghost), `ui/panel.tsx`, `home/*`, and `ROW_BLEED` so rows
   run to the edge of a page or a panel.
+
+## 014 — The collection is one page (2026-11-04)
+
+- **Why:** the owner disliked clicking Collection and then Collection again, and having the collection and the wishlist
+  feel like two separate things. Sketched together on a canvas; the owner chose a side menu with sets.
+- **What:** `/collection` opens straight on the owned cards under a heading that never changes. A side menu picks
+  Owned, Wishlist (`?view=wishlist`), All (`?view=all`) or a set (`?set=<id>&show=<tab>`). In a set every card has its
+  place, with an empty slot for each missing one. `/collection/album` and `/collection/wishlist` redirect here.
+- **Left out on purpose:** duplicates (the database stores only whether a card is owned, and the owner doesn't want
+  them), the favorite illustrator, and "Add cards" and "Open set page" buttons (they led nowhere new).
+- **Phones:** nothing scrolls sideways. The sets fold away behind one button instead of a sideways row.

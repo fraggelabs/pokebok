@@ -5,8 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   // Explore and the homepage were merged; old links (and their ?q= searches) land on the homepage.
+  // The collection's separate list pages became one page. Search queries carry over in both cases.
   async redirects() {
-    return [{ source: "/explore", destination: "/", permanent: true }];
+    return [
+      { source: "/explore", destination: "/", permanent: true },
+      { source: "/collection/album", destination: "/collection", permanent: true },
+      { source: "/collection/wishlist", destination: "/collection?view=wishlist", permanent: true },
+    ];
   },
   async headers() {
     return [

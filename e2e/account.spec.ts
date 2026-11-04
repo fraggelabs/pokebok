@@ -64,7 +64,8 @@ test("collect a card, see it in the album and set progress, then remove it", asy
 
   await page.goto("/collection");
   await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 199\)/ })).toBeVisible();
-  await expect(page.getByText("151").first()).toBeVisible();
+  await page.goto("/collection?set=sv03.5");
+  await expect(page.getByText("1 of 207 cards, 206 missing.")).toBeVisible();
 
   await page.goto("/sets/sv03.5");
   await expect(page.getByText(/You own\s*1\s*of 207 cards/)).toBeVisible();
@@ -81,41 +82,88 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
   await page.getByRole("button", { name: "Add to wishlist" }).click();
   await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
 
-  // The overview shows a glimpse of both lists; the wishlist's button opens the whole list.
+  // The collection opens on the owned cards; the wishlist is one click away on the same page.
   await page.goto("/collection");
   await expect(page.getByText("Your album is empty.")).toBeVisible();
-  const wishlist = page.getByRole("region", { name: "Wishlist" });
-  await expect(wishlist.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
-  await wishlist.getByRole("link", { name: "Open your wishlist" }).click();
-  await expect(page).toHaveURL(/\/collection\/wishlist$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Your wishlist" })).toBeVisible();
+  const views = page.getByRole("navigation", { name: "Collection views" });
+  await views.getByRole("link", { name: /^Wishlist/ }).click();
+  await expect(page).toHaveURL(/\/collection\?view=wishlist$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your collection" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\)/ })).toBeVisible();
+
+  // "All" shows it too, marked as a wishlist card.
+  await views.getByRole("link", { name: /^All/ }).click();
+  await expect(page).toHaveURL(/\/collection\?view=all$/);
+  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\).*Wishlist/ })).toBeVisible();
 
   await page.goto("/cards/sv03.5-006");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
-  await page.goto("/collection/wishlist");
+  await page.goto("/collection?view=wishlist");
   await expect(page.getByText("Your wishlist is empty.")).toBeVisible();
 });
 
-test("the collection overview does not scroll sideways on phones", async ({ page, isMobile }) => {
+test("a set shows every card, and a missing one can be added from its slot", async ({ page }) => {
+  await signIn(page, user, "/cards/sv03.5-199");
+  await page.getByRole("button", { name: "Add to collection" }).click();
+  await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+
+  await page.goto("/collection?set=sv03.5");
+  await expect(page.getByText("1 of 207 cards, 206 missing.")).toBeVisible();
+
+  // Adding from the slot turns it into the card, and the numbers follow.
+  await page.getByRole("button", { name: "Add Bulbasaur to your collection" }).first().click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Bulbasaur added to your collection." }),
+  ).toBeVisible();
+  await expect(page.getByText("2 of 207 cards, 205 missing.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Bulbasaur \(sv03\.5 001\)/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add Ivysaur to your wishlist" }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "Ivysaur added to your wishlist." })).toBeVisible();
+
+  const tabs = page.getByRole("navigation", { name: "Show cards" });
+  await tabs.getByRole("link", { name: "Wishlist" }).click();
+  await expect(page).toHaveURL(/set=sv03\.5&show=wishlist/);
+  await expect(page.getByRole("link", { name: /Ivysaur \(sv03\.5 002\)/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Bulbasaur/ })).toHaveCount(0);
+
+  await tabs.getByRole("link", { name: "Missing" }).click();
+  await expect(page.getByRole("link", { name: /Ivysaur (sv03.5 002)/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Add Venusaur ex to your collection" }).first(),
+  ).toBeVisible();
+});
+
+test("the collection does not scroll sideways on phones", async ({ page, isMobile }) => {
   test.skip(!isMobile, "a phone layout check");
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+  for (const path of ["/collection", "/collection?view=all", "/collection?set=sv03.5"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Your collection" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBe(0);
+  }
+  // The sets fold out as a list that wraps within the page, and choosing one closes it.
   await page.goto("/collection");
-  await expect(page.getByRole("link", { name: "Open your collection" })).toBeVisible();
+  await page.getByText("Your sets (1)").click();
+  await page.getByRole("link", { name: /151/ }).click();
+  await expect(page).toHaveURL(/\/collection\?set=sv03\.5$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
-test("old collection links lead to the new lists", async ({ page }) => {
-  await signIn(page, user, "/collection?view=wishlist");
-  await expect(page).toHaveURL(/\/collection\/wishlist$/);
-  await page.goto("/collection?set=swsh9&sort=set");
-  await expect(page).toHaveURL(/\/collection\/album\?set=swsh9&sort=set$/);
+test("old collection links lead to the one page", async ({ page }) => {
+  await signIn(page, user, "/collection");
+  await page.goto("/collection/wishlist");
+  await expect(page).toHaveURL(/\/collection\?view=wishlist$/);
+  await page.goto("/collection/album");
+  await expect(page).toHaveURL(/\/collection$/);
+  await page.goto("/collection/album?q=charizard");
+  await expect(page).toHaveURL(/\/collection\?q=charizard$/);
 });
 
-test("collection filters narrow the album", async ({ page }) => {
+test("collection filters narrow the owned cards", async ({ page }) => {
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
@@ -123,18 +171,23 @@ test("collection filters narrow the album", async ({ page }) => {
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
-  await page.goto("/collection/album?set=swsh9");
+  await page.goto("/collection?q=charizard");
   await expect(page.getByText("1 of 2 cards")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toBeVisible();
-  await page.goto("/collection/album?q=charizard");
   await expect(page.getByRole("link", { name: /Charizard ex/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toHaveCount(0);
+
+  await page.goto("/collection");
+  await page.getByRole("search").getByRole("searchbox").fill("arceus");
+  await page.getByRole("search").getByRole("searchbox").press("Enter");
+  await expect(page).toHaveURL(/q=arceus/);
+  await expect(page.getByRole("link", { name: /Arceus VSTAR/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Charizard ex/ })).toHaveCount(0);
 });
 
 test("collection and account pages have no WCAG A/AA violations", async ({ page, isMobile }) => {
   test.skip(isMobile, "layout-independent; desktop is enough");
-  // Eight pages (four, in light and dark), each waited on and scanned by axe.
-  test.slow();
+  // Ten pages (five, in light and dark), each waited on and scanned by axe.
+  test.setTimeout(300_000);
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
@@ -144,7 +197,13 @@ test("collection and account pages have no WCAG A/AA violations", async ({ page,
 
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-    for (const path of ["/collection", "/collection/album", "/collection/wishlist", "/account"]) {
+    for (const path of [
+      "/collection",
+      "/collection?view=wishlist",
+      "/collection?view=all",
+      "/collection?set=sv03.5",
+      "/account",
+    ]) {
       await page.goto(path);
       await settled(page);
       const results = await new AxeBuilder({ page })
