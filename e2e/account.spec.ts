@@ -103,36 +103,41 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
   await expect(page.getByText("Your wishlist is empty.")).toBeVisible();
 });
 
-test("a set shows every card, and a missing one can be added from its slot", async ({ page }) => {
+test("a set opens on owned cards, and All shows the rest darkened and ready to add", async ({ page }) => {
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
+  // A set opens on the cards you own.
   await page.goto("/collection?set=sv03.5");
   await expect(page.getByText("1 of 207 cards, 206 missing.")).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Show cards" });
+  await expect(tabs.getByRole("link", { name: "Owned" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 199\)/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Bulbasaur to your collection" })).toHaveCount(0);
 
-  // Adding from the slot turns it into the card, and the numbers follow.
-  await page.getByRole("button", { name: "Add Bulbasaur to your collection" }).first().click();
+  await tabs.getByRole("link", { name: "All" }).click();
+  await expect(page).toHaveURL(/set=sv03\.5&show=all/);
+  const tile = (name: string) => page.locator("li").filter({ has: page.getByRole("link", { name }) });
+  const bulbasaur = tile("Bulbasaur (sv03.5 001)");
+  await expect(bulbasaur.locator("[data-unowned]")).toHaveCount(1);
+  await expect(tile("Charizard ex (sv03.5 199)").locator("[data-unowned]")).toHaveCount(0);
+
+  // Adding it brightens the card, and the numbers follow.
+  await bulbasaur.getByRole("button", { name: "Add Bulbasaur to your collection" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Bulbasaur added to your collection." }),
   ).toBeVisible();
   await expect(page.getByText("2 of 207 cards, 205 missing.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Bulbasaur \(sv03\.5 001\)/ })).toBeVisible();
+  await expect(bulbasaur.locator("[data-unowned]")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Add Ivysaur to your wishlist" }).first().click();
+  await tile("Ivysaur (sv03.5 002)").getByRole("button", { name: "Add Ivysaur to your wishlist" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Ivysaur added to your wishlist." })).toBeVisible();
 
-  const tabs = page.getByRole("navigation", { name: "Show cards" });
   await tabs.getByRole("link", { name: "Wishlist" }).click();
   await expect(page).toHaveURL(/set=sv03\.5&show=wishlist/);
   await expect(page.getByRole("link", { name: /Ivysaur \(sv03\.5 002\)/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Bulbasaur/ })).toHaveCount(0);
-
-  await tabs.getByRole("link", { name: "Missing" }).click();
-  await expect(page.getByRole("link", { name: /Ivysaur (sv03.5 002)/ })).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Add Venusaur ex to your collection" }).first(),
-  ).toBeVisible();
 });
 
 test("the collection does not scroll sideways on phones", async ({ page, isMobile }) => {
@@ -140,7 +145,7 @@ test("the collection does not scroll sideways on phones", async ({ page, isMobil
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
-  for (const path of ["/collection", "/collection?view=all", "/collection?set=sv03.5"]) {
+  for (const path of ["/collection", "/collection?view=all", "/collection?set=sv03.5&show=all"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: "Your collection" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBe(0);
@@ -201,7 +206,7 @@ test("collection and account pages have no WCAG A/AA violations", async ({ page,
       "/collection",
       "/collection?view=wishlist",
       "/collection?view=all",
-      "/collection?set=sv03.5",
+      "/collection?set=sv03.5&show=all",
       "/account",
     ]) {
       await page.goto(path);

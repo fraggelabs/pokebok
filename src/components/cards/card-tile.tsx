@@ -11,12 +11,15 @@ export function CardTile({
   sizes,
   priority,
   wishlisted,
+  dimmed,
 }: {
   card: CardSummary;
   sizes?: string;
   priority?: boolean;
   /** Marks the card as on the user's wishlist, where owned cards are shown beside it. */
   wishlisted?: boolean;
+  /** Darkens the card, for one the user doesn't own shown among those they do; hovering lifts it. */
+  dimmed?: boolean;
 }) {
   const name = card.nameEn;
   return (
@@ -35,26 +38,36 @@ export function CardTile({
             wishlisted ? "outline-3 outline-offset-2 outline-cta" : ""
           }`}
         >
-          {card.imageBaseUrl ? (
-            <CardHolo
-              profile={card.effectProfile}
-              setId={card.setId}
-              stage={card.stage}
-              rarityCode={card.rarityCode}
-              cardId={card.id}
-              mode="tile"
-            >
-              <CardImage
-                baseUrl={card.imageBaseUrl}
-                alt={`${name} (${cardNumber(card)})`}
-                name={name}
-                sizes={sizes}
-                priority={priority}
-              />
-            </CardHolo>
-          ) : (
-            <MissingCardImage name={name} />
-          )}
+          {/* A wrapper of its own, so that the wishlist outline around it stays bright. */}
+          <div
+            data-unowned={dimmed ? "" : undefined}
+            className={
+              dimmed
+                ? "rounded-card brightness-[.45] saturate-[.7] transition duration-300 group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 group-focus-visible:saturate-100"
+                : undefined
+            }
+          >
+            {card.imageBaseUrl ? (
+              <CardHolo
+                profile={card.effectProfile}
+                setId={card.setId}
+                stage={card.stage}
+                rarityCode={card.rarityCode}
+                cardId={card.id}
+                mode="tile"
+              >
+                <CardImage
+                  baseUrl={card.imageBaseUrl}
+                  alt={`${name} (${cardNumber(card)})`}
+                  name={name}
+                  sizes={sizes}
+                  priority={priority}
+                />
+              </CardHolo>
+            ) : (
+              <MissingCardImage name={name} />
+            )}
+          </div>
         </div>
         <div data-caption className="mt-2.5 px-0.5">
           <p className="truncate text-sm font-medium" title={name}>

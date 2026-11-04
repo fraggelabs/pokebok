@@ -106,18 +106,12 @@ describe("statistics", () => {
     ]);
   });
 
-  it("lists a set with only wishlist cards at zero, after the sets the user owns cards from", () => {
-    const wished = card({ id: "base-1", setId: "base", setNameEn: "Base", setCardCount: 102 });
-    expect(setProgress(cards.slice(0, 1), [wished]).map((r) => [r.setId, r.owned])).toEqual([
-      ["sv03.5", 1],
-      ["base", 0],
-    ]);
-  });
-
-  it("keeps percentages of a set within 100", () => {
+  it("keeps percentages of a set within 100, and above 0 once a card is owned", () => {
     expect(setPercent(1, 3)).toBe(33);
     expect(setPercent(5, 4)).toBe(100);
     expect(setPercent(0, 0)).toBe(0);
+    expect(setPercent(0, 200)).toBe(0);
+    expect(setPercent(1, 400)).toBe(1);
   });
 
   it("merges owned and wishlist cards, newest first", () => {
@@ -129,20 +123,20 @@ describe("statistics", () => {
 
 describe("the place on the collection page", () => {
   it("defaults to the owned cards", () => {
-    expect(parseLocation({})).toEqual({ mode: "owned", setId: undefined, tab: "all" });
+    expect(parseLocation({})).toEqual({ mode: "owned", setId: undefined, tab: "owned" });
     expect(parseLocation({ view: "nonsense", show: "nonsense" })).toEqual({
       mode: "owned",
       setId: undefined,
-      tab: "all",
+      tab: "owned",
     });
   });
 
   it("reads the view, the set and the tab", () => {
     expect(parseLocation({ view: "wishlist" }).mode).toBe("wishlist");
     expect(parseLocation({ view: "all" }).mode).toBe("all");
-    expect(parseLocation({ set: "sv03.5", show: "missing" })).toMatchObject({
+    expect(parseLocation({ set: "sv03.5", show: "all" })).toMatchObject({
       setId: "sv03.5",
-      tab: "missing",
+      tab: "all",
     });
   });
 
@@ -153,9 +147,10 @@ describe("the place on the collection page", () => {
   it("builds addresses that read back as the same place", () => {
     expect(collectionHref({ mode: "owned" })).toBe("/collection");
     expect(collectionHref({ mode: "wishlist" })).toBe("/collection?view=wishlist");
-    expect(collectionHref({ setId: "sv03.5", tab: "all" })).toBe("/collection?set=sv03.5");
-    const href = collectionHref({ setId: "sv03.5", tab: "missing", q: "mew ex" });
-    expect(href).toBe("/collection?set=sv03.5&show=missing&q=mew+ex");
+    expect(collectionHref({ setId: "sv03.5", tab: "owned" })).toBe("/collection?set=sv03.5");
+    expect(collectionHref({ setId: "sv03.5", tab: "all" })).toBe("/collection?set=sv03.5&show=all");
+    const href = collectionHref({ setId: "sv03.5", tab: "wishlist", q: "mew ex" });
+    expect(href).toBe("/collection?set=sv03.5&show=wishlist&q=mew+ex");
   });
 });
 
@@ -180,7 +175,6 @@ describe("a set's slots", () => {
 
   it("narrows by tab and search", () => {
     expect(ids("owned")).toEqual([["s-1", "owned"]]);
-    expect(ids("missing")).toEqual([["s-3", "missing"]]);
     expect(ids("wishlist")).toEqual([["s-2", "wishlist"]]);
     expect(ids("all", "venu")).toEqual([["s-3", "missing"]]);
     expect(ids("owned", "venu")).toEqual([]);

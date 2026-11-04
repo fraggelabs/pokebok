@@ -109,13 +109,10 @@ export type SetProgressRow = {
   total: number;
 };
 
-/**
- * The user's sets, closest to complete first. A set with only wishlist cards is listed too (at
- * zero), so that its cards can be reached through the set.
- */
-export function setProgress(owned: CollectionCard[], wishlist: CollectionCard[] = []): SetProgressRow[] {
+/** The sets the user owns cards from, closest to complete first. */
+export function setProgress(owned: CollectionCard[]): SetProgressRow[] {
   const bySet = new Map<string, SetProgressRow>();
-  const rowFor = (c: CollectionCard) => {
+  for (const c of owned) {
     const row = bySet.get(c.setId) ?? {
       setId: c.setId,
       name: c.setNameEn,
@@ -123,17 +120,19 @@ export function setProgress(owned: CollectionCard[], wishlist: CollectionCard[] 
       owned: 0,
       total: c.setCardCount,
     };
+    row.owned++;
     bySet.set(c.setId, row);
-    return row;
-  };
-  for (const c of owned) rowFor(c).owned++;
-  for (const c of wishlist) rowFor(c);
+  }
   return [...bySet.values()].sort((a, b) => b.owned / (b.total || 1) - a.owned / (a.total || 1));
 }
 
-/** Whole percent of a set, never above 100 (the listed count can lag behind the catalog). */
+/**
+ * Whole percent of a set: never above 100 (the listed count can lag behind the catalog), and never
+ * 0 once a card is owned (one card of a big set shouldn't read as nothing).
+ */
 export function setPercent(owned: number, total: number): number {
-  return Math.min(100, Math.round((owned / (total || 1)) * 100));
+  if (owned <= 0) return 0;
+  return Math.max(1, Math.min(100, Math.round((owned / (total || 1)) * 100)));
 }
 
 /** Owned and wishlist cards together, newest first. */
@@ -144,13 +143,16 @@ export function mergeNewestFirst(owned: CollectionCard[], wishlist: CollectionCa
 // ---------- Where on the collection page we are ----------
 
 export type CollectionMode = "owned" | "wishlist" | "all";
-export type SetTab = "all" | "owned" | "missing" | "wishlist";
+export type SetTab = "owned" | "wishlist" | "all";
 
-const SET_TABS: readonly string[] = ["all", "owned", "missing", "wishlist"];
+const SET_TABS: readonly string[] = ["owned", "wishlist", "all"];
 
 export type CollectionLocation = { mode: CollectionMode; setId?: string; tab: SetTab };
 
-/** /collection?view=wishlist|all, or /collection?set=<id>&show=<tab>; anything else is "owned". */
+/**
+ * /collection?view=wishlist|all, or /collection?set=<id>&show=<tab>; anything else is "owned", and
+ * a set opens on the cards the user owns.
+ */
 export function parseLocation(params: Record<string, string | string[] | undefined>): CollectionLocation {
   const one = (key: string) => {
     const value = params[key];
@@ -162,7 +164,7 @@ export function parseLocation(params: Record<string, string | string[] | undefin
   return {
     mode: view === "wishlist" || view === "all" ? view : "owned",
     setId: one("set"),
-    tab: show && SET_TABS.includes(show) ? (show as SetTab) : "all",
+    tab: show && SET_TABS.includes(show) ? (show as SetTab) : "owned",
   };
 }
 
@@ -176,7 +178,7 @@ export function collectionHref(place: {
   const query = new URLSearchParams();
   if (place.setId) {
     query.set("set", place.setId);
-    if (place.tab && place.tab !== "all") query.set("show", place.tab);
+    if (place.tab && place.tab !== "owned") query.set("show", place.tab);
   } else if (place.mode && place.mode !== "owned") {
     query.set("view", place.mode);
   }
