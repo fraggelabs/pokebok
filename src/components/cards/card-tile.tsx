@@ -25,7 +25,7 @@ export function CardTile({
   return (
     // The collect and wishlist buttons sit beside the name, outside the link (a button can't be
     // inside one); the name makes room for them only when they are there (signed in).
-    <div className="relative [&:has([data-quick=one])_[data-caption]]:pr-10 [&:has([data-quick=two])_[data-caption]]:pr-[4.75rem]">
+    <div className="relative [&:has([data-quick])_[data-caption]]:pr-[4.75rem]">
       {/* No prefetch: a page shows dozens of cards, and each prefetch makes Vercel render and
           store that card's page (ISR writes, limited on the free plan). */}
       <Link

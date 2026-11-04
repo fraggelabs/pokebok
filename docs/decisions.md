@@ -231,4 +231,6 @@ returns to the OS preference.
   `/collection/album` and `/collection/wishlist` redirect here.
 - **Left out on purpose:** duplicates (the database stores only whether a card is owned, and the owner doesn't want
   them), the favorite illustrator, and "Add cards" and "Open set page" buttons (they led nowhere new).
+- **Removing a card:** only on its own page. An owned card's tile has no buttons anywhere on the site, so a slip can't
+  lose it.
 - **Phones:** nothing scrolls sideways. The sets fold away behind one button instead of a sideways row.
