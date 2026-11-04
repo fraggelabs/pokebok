@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, HeartIcon, PlusIcon } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +18,9 @@ type CardState = { owned: boolean; wished: boolean };
 type Store = {
   states: Record<string, CardState>;
   watch: (cardId: string) => () => void;
-  toggle: (cardId: string, list: "owned" | "wished") => Promise<void>;
+  toggle: (cardId: string, list: "owned" | "wished", name: string) => Promise<void>;
+  /** The latest saved change: how many there have been this visit, and what it was in words. */
+  lastChange: { count: number; text: string };
 };
 
 const QuickCollectContext = createContext<Store | null>(null);
@@ -26,6 +29,7 @@ const BATCH = 200;
 
 export function QuickCollectProvider({ children }: { children: ReactNode }) {
   const [states, setStates] = useState<Record<string, CardState>>({});
+  const [lastChange, setLastChange] = useState({ count: 0, text: "" });
   // Cards on screen (a count per id: a card can appear in two rows), and those not looked up yet.
   const onScreen = useRef(new Map<string, number>());
   const pending = useRef(new Set<string>());
@@ -80,7 +84,7 @@ export function QuickCollectProvider({ children }: { children: ReactNode }) {
   );
 
   const toggle = useCallback(
-    async (cardId: string, list: "owned" | "wished") => {
+    async (cardId: string, list: "owned" | "wished", name: string) => {
       const current = states[cardId];
       if (!current) return;
       const active = current[list];
@@ -98,34 +102,56 @@ export function QuickCollectProvider({ children }: { children: ReactNode }) {
             ? { owned: !active, wished: active ? prev[cardId].wished : false }
             : { ...prev[cardId], wished: !active },
       }));
+      const where = list === "owned" ? "your collection" : "your wishlist";
+      setLastChange((prev) => ({
+        count: prev.count + 1,
+        text: active ? `${name} removed from ${where}.` : `${name} added to ${where}.`,
+      }));
     },
     [states],
   );
 
   return (
-    <QuickCollectContext.Provider value={{ states, watch, toggle }}>{children}</QuickCollectContext.Provider>
+    <QuickCollectContext.Provider value={{ states, watch, toggle, lastChange }}>
+      {children}
+    </QuickCollectContext.Provider>
   );
 }
 
-const quickButton =
-  "grid size-8 place-items-center rounded-full border transition active:scale-90 disabled:opacity-50";
+/**
+ * For the collection page, which shows the lists themselves: says what just changed, and fetches
+ * the page again so that the cards, counts and progress follow.
+ */
+export function CollectionStatus() {
+  const store = useContext(QuickCollectContext);
+  const router = useRouter();
+  const count = store?.lastChange.count ?? 0;
+  const [seen] = useState(count); // changes made before this page opened are old news
 
-/** The two small buttons beside a card tile's name: add to (or remove from) collection and wishlist. */
-export function QuickCollect({ cardId, name }: { cardId: string; name: string }) {
+  useEffect(() => {
+    if (count > seen) router.refresh();
+  }, [count, seen, router]);
+
+  return (
+    <p role="status" className="text-sm text-text-muted [&:not(:empty)]:mb-4">
+      {count > seen ? store?.lastChange.text : null}
+    </p>
+  );
+}
+
+/** One card's state and the action that changes it. */
+function useCardLists(cardId: string, name: string) {
   const store = useContext(QuickCollectContext);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const watch = store?.watch;
   useEffect(() => watch?.(cardId), [watch, cardId]);
 
-  const state = store?.states[cardId];
-  if (!store || !state) return null;
-
   const run = async (list: "owned" | "wished") => {
     setBusy(true);
     setFailed(false);
     try {
-      await store.toggle(cardId, list);
+      await store?.toggle(cardId, list, name);
     } catch {
       setFailed(true);
     } finally {
@@ -133,9 +159,20 @@ export function QuickCollect({ cardId, name }: { cardId: string; name: string })
     }
   };
 
+  return { state: store?.states[cardId], busy, failed, run };
+}
+
+const quickButton =
+  "grid size-8 place-items-center rounded-full border transition active:scale-90 disabled:opacity-50";
+
+/** The two small buttons beside a card tile's name: add to (or remove from) collection and wishlist. */
+export function QuickCollect({ cardId, name }: { cardId: string; name: string }) {
+  const { state, busy, failed, run } = useCardLists(cardId, name);
+  if (!state) return null;
+
   return (
     <div
-      data-quick
+      data-quick={state.owned ? "one" : "two"}
       className="flex shrink-0 gap-1.5"
       role="group"
       aria-label={`${name}: collection and wishlist`}
@@ -185,5 +222,43 @@ export function QuickCollect({ cardId, name }: { cardId: string; name: string })
         {state.owned ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
       </button>
     </div>
+  );
+}
+
+const slotButton =
+  "grid size-11 place-items-center rounded-xl text-text-muted transition hover:bg-surface-raised hover:text-accent active:scale-90 disabled:opacity-50";
+
+/**
+ * The two buttons in the empty slot of a card the user doesn't have. Once one has been used the
+ * page refreshes and the slot becomes a card, so they stay off until then.
+ */
+export function MissingCardActions({ cardId, name }: { cardId: string; name: string }) {
+  const { state, busy, failed, run } = useCardLists(cardId, name);
+  const disabled = !state || busy || state.owned || state.wished;
+  const hint = failed ? "Couldn't save. Please try again." : undefined;
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={`Add ${name} to your collection`}
+        title={hint ?? "Add to collection"}
+        onClick={() => run("owned")}
+        className={`${slotButton} ${failed ? "ring-2 ring-red-500" : ""}`}
+      >
+        <PlusIcon className="size-6" />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={`Add ${name} to your wishlist`}
+        title={hint ?? "Add to wishlist"}
+        onClick={() => run("wished")}
+        className={slotButton}
+      >
+        <HeartIcon className="size-5" />
+      </button>
+    </>
   );
 }

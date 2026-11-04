@@ -109,9 +109,13 @@ export type SetProgressRow = {
   total: number;
 };
 
-export function setProgress(cards: CollectionCard[]): SetProgressRow[] {
+/**
+ * The user's sets, closest to complete first. A set with only wishlist cards is listed too (at
+ * zero), so that its cards can be reached through the set.
+ */
+export function setProgress(owned: CollectionCard[], wishlist: CollectionCard[] = []): SetProgressRow[] {
   const bySet = new Map<string, SetProgressRow>();
-  for (const c of cards) {
+  const rowFor = (c: CollectionCard) => {
     const row = bySet.get(c.setId) ?? {
       setId: c.setId,
       name: c.setNameEn,
@@ -119,15 +123,93 @@ export function setProgress(cards: CollectionCard[]): SetProgressRow[] {
       owned: 0,
       total: c.setCardCount,
     };
-    row.owned++;
     bySet.set(c.setId, row);
-  }
+    return row;
+  };
+  for (const c of owned) rowFor(c).owned++;
+  for (const c of wishlist) rowFor(c);
   return [...bySet.values()].sort((a, b) => b.owned / (b.total || 1) - a.owned / (a.total || 1));
 }
 
-export function favoriteIllustrator(
-  cards: CollectionCard[],
-): { name: string; slug: string; count: number } | null {
-  const top = filterOptions(cards).illustrators[0];
-  return top && top.count >= 2 ? { name: top.label, slug: top.value, count: top.count } : null;
+/** Whole percent of a set, never above 100 (the listed count can lag behind the catalog). */
+export function setPercent(owned: number, total: number): number {
+  return Math.min(100, Math.round((owned / (total || 1)) * 100));
+}
+
+/** Owned and wishlist cards together, newest first. */
+export function mergeNewestFirst(owned: CollectionCard[], wishlist: CollectionCard[]): CollectionCard[] {
+  return [...owned, ...wishlist].sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+}
+
+// ---------- Where on the collection page we are ----------
+
+export type CollectionMode = "owned" | "wishlist" | "all";
+export type SetTab = "all" | "owned" | "missing" | "wishlist";
+
+const SET_TABS: readonly string[] = ["all", "owned", "missing", "wishlist"];
+
+export type CollectionLocation = { mode: CollectionMode; setId?: string; tab: SetTab };
+
+/** /collection?view=wishlist|all, or /collection?set=<id>&show=<tab>; anything else is "owned". */
+export function parseLocation(params: Record<string, string | string[] | undefined>): CollectionLocation {
+  const one = (key: string) => {
+    const value = params[key];
+    const v = Array.isArray(value) ? value[0] : value;
+    return v && v.length <= 100 ? v : undefined;
+  };
+  const view = one("view");
+  const show = one("show");
+  return {
+    mode: view === "wishlist" || view === "all" ? view : "owned",
+    setId: one("set"),
+    tab: show && SET_TABS.includes(show) ? (show as SetTab) : "all",
+  };
+}
+
+/** The URL of a place on the collection page; defaults are left out so the plain page stays /collection. */
+export function collectionHref(place: {
+  mode?: CollectionMode;
+  setId?: string;
+  tab?: SetTab;
+  q?: string;
+}): string {
+  const query = new URLSearchParams();
+  if (place.setId) {
+    query.set("set", place.setId);
+    if (place.tab && place.tab !== "all") query.set("show", place.tab);
+  } else if (place.mode && place.mode !== "owned") {
+    query.set("view", place.mode);
+  }
+  if (place.q) query.set("q", place.q);
+  const text = query.toString();
+  return text ? `/collection?${text}` : "/collection";
+}
+
+// ---------- A set's slots ----------
+
+export type SlotStatus = "owned" | "wishlist" | "missing";
+
+/** Every card of a set with what it is to this user, narrowed by the tab and the search. */
+export function setSlots<C extends { id: string; nameEn: string; setId: string; localId: string }>(
+  cards: C[],
+  ownedIds: ReadonlySet<string>,
+  wishlistIds: ReadonlySet<string>,
+  tab: SetTab,
+  q?: string,
+): { card: C; status: SlotStatus }[] {
+  const query = q ? normalizeSearchText(q) : "";
+  return cards
+    .map((card) => {
+      const status: SlotStatus = ownedIds.has(card.id)
+        ? "owned"
+        : wishlistIds.has(card.id)
+          ? "wishlist"
+          : "missing";
+      return { card, status };
+    })
+    .filter(({ status }) => tab === "all" || status === tab)
+    .filter(
+      ({ card }) =>
+        !query || normalizeSearchText(`${card.nameEn} ${card.setId} ${card.localId}`).includes(query),
+    );
 }

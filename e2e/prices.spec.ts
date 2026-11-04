@@ -26,10 +26,9 @@ test("a chosen currency is used for card values and the collection's total", asy
     await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
 
     await page.goto("/collection");
-    await expect(page.getByText("Estimated value", { exact: true })).toBeVisible();
-    await expect(page.getByText("Estimated value", { exact: true }).locator("..")).toContainText(
-      /SEK\s[\d,]+/,
-    );
+    const overview = page.getByRole("region", { name: "Overview" });
+    await expect(overview.getByText("Owned", { exact: true }).locator("..")).toContainText(/SEK\s[\d,]+/);
+    await expect(overview).toContainText("Estimated values from Cardmarket price trends.");
   } finally {
     await deleteTestUser(user);
   }
