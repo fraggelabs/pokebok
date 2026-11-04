@@ -17,15 +17,14 @@ test("cards can be collected and wishlisted straight from a tile", async ({ page
     const ivysaur = tile("Ivysaur (sv03.5 002)");
 
     await bulbasaur.getByRole("button", { name: "Add Bulbasaur to your collection" }).click();
-    await expect(
-      bulbasaur.getByRole("button", { name: "Remove Bulbasaur from your collection" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    // An owned card has no buttons on its tile: removing it happens on its own page.
+    await expect(bulbasaur.getByRole("button")).toHaveCount(0);
     await ivysaur.getByRole("button", { name: "Add Ivysaur to your wishlist" }).click();
     await expect(ivysaur.getByRole("button", { name: "Remove Ivysaur from your wishlist" })).toBeVisible();
 
     // Owning a wishlisted card takes it off the wishlist.
     await ivysaur.getByRole("button", { name: "Add Ivysaur to your collection" }).click();
-    await expect(ivysaur.getByRole("button", { name: /wishlist/ })).toHaveCount(0);
+    await expect(ivysaur.getByRole("button")).toHaveCount(0);
 
     await page.goto("/collection");
     await expect(page.getByRole("link", { name: /Bulbasaur/ })).toBeVisible();
@@ -36,8 +35,9 @@ test("cards can be collected and wishlisted straight from a tile", async ({ page
     // The state is read back on a fresh visit.
     await page.goto("/sets/sv03.5");
     await expect(
-      bulbasaur.getByRole("button", { name: "Remove Bulbasaur from your collection" }),
+      tile("Venusaur ex (sv03.5 003)").getByRole("button", { name: "Add Venusaur ex to your collection" }),
     ).toBeVisible();
+    await expect(bulbasaur.getByRole("button")).toHaveCount(0);
   } finally {
     await deleteTestUser(user);
   }

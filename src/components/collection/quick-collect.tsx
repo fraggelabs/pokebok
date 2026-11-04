@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, HeartIcon, PlusIcon } from "@/components/ui/icons";
+import { HeartIcon, PlusIcon } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -165,61 +165,49 @@ function useCardLists(cardId: string, name: string) {
 const quickButton =
   "grid size-8 place-items-center rounded-full border transition active:scale-90 disabled:opacity-50";
 
-/** The two small buttons beside a card tile's name: add to (or remove from) collection and wishlist. */
+/**
+ * The small buttons beside a card tile's name: add to the collection, add to or remove from the
+ * wishlist. An owned card has none: it is removed on its own page, so a slip on a tile can't lose it.
+ */
 export function QuickCollect({ cardId, name }: { cardId: string; name: string }) {
   const { state, busy, failed, run } = useCardLists(cardId, name);
-  if (!state) return null;
+  if (!state || state.owned) return null;
 
   return (
     <div
-      data-quick={state.owned ? "one" : "two"}
+      data-quick
       className="flex shrink-0 gap-1.5"
       role="group"
       aria-label={`${name}: collection and wishlist`}
     >
-      {!state.owned && (
-        <button
-          type="button"
-          disabled={busy}
-          aria-pressed={state.wished}
-          aria-label={state.wished ? `Remove ${name} from your wishlist` : `Add ${name} to your wishlist`}
-          title={
-            failed
-              ? "Couldn't save. Please try again."
-              : state.wished
-                ? "On your wishlist"
-                : "Add to wishlist"
-          }
-          onClick={() => run("wished")}
-          className={`${quickButton} ${
-            state.wished
-              ? "border-rose-400/60 bg-rose-500/15 text-rose-600 dark:text-rose-300"
-              : "border-border bg-surface-raised text-text-muted hover:border-rose-400/60 hover:text-rose-600 dark:hover:text-rose-300"
-          }`}
-        >
-          <HeartIcon className={`size-4 ${state.wished ? "fill-current" : ""}`} />
-        </button>
-      )}
       <button
         type="button"
         disabled={busy}
-        aria-pressed={state.owned}
-        aria-label={state.owned ? `Remove ${name} from your collection` : `Add ${name} to your collection`}
+        aria-pressed={state.wished}
+        aria-label={state.wished ? `Remove ${name} from your wishlist` : `Add ${name} to your wishlist`}
         title={
-          failed
-            ? "Couldn't save. Please try again."
-            : state.owned
-              ? "In your collection"
-              : "Add to collection"
+          failed ? "Couldn't save. Please try again." : state.wished ? "On your wishlist" : "Add to wishlist"
         }
-        onClick={() => run("owned")}
+        onClick={() => run("wished")}
         className={`${quickButton} ${
-          state.owned
-            ? "border-[var(--cta-edge)] bg-cta text-cta-text"
-            : "border-border bg-surface-raised text-text-muted hover:border-accent hover:text-accent"
-        } ${failed ? "ring-2 ring-red-500" : ""}`}
+          state.wished
+            ? "border-rose-400/60 bg-rose-500/15 text-rose-600 dark:text-rose-300"
+            : "border-border bg-surface-raised text-text-muted hover:border-rose-400/60 hover:text-rose-600 dark:hover:text-rose-300"
+        }`}
       >
-        {state.owned ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+        <HeartIcon className={`size-4 ${state.wished ? "fill-current" : ""}`} />
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        aria-label={`Add ${name} to your collection`}
+        title={failed ? "Couldn't save. Please try again." : "Add to collection"}
+        onClick={() => run("owned")}
+        className={`${quickButton} border-border bg-surface-raised text-text-muted hover:border-accent hover:text-accent ${
+          failed ? "ring-2 ring-red-500" : ""
+        }`}
+      >
+        <PlusIcon className="size-4" />
       </button>
     </div>
   );
