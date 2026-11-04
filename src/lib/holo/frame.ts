@@ -74,3 +74,37 @@ export function evolutionPortrait(setId: string, stage: string | null | undefine
   const match = PORTRAITS.find(([pattern]) => pattern.test(setId));
   return match ? match[1] : "sv-ring";
 }
+
+/** What whole-card foil leaves out of the portrait: all of it, or only the disc inside its ring. */
+export type PortraitCut = "full" | "disc";
+
+/**
+ * Per rarity, from Pokémon TCG Live's foil masks. Gold cards foil the portrait as well, so they
+ * are left out, as are the older eras, whose masks aren't available.
+ */
+const PORTRAIT_CUTS: Record<string, PortraitCut> = {
+  "illustration-rare": "full",
+  "shiny-rare": "full",
+  "double-rare": "disc",
+  "mega-attack-rare": "disc",
+  "ultra-rare": "disc",
+  "special-illustration-rare": "disc",
+  "shiny-ultra-rare": "disc",
+};
+
+/** Scarlet & Violet, Mega Evolution. */
+const PORTRAIT_CUT_SETS = /^(sv|me|30th)/;
+
+/** Classic and reverse holo always leave the portrait out, so this is for whole-card foil only. */
+export function portraitCut(card: {
+  setId: string;
+  stage: string | null | undefined;
+  rarity: string | null | undefined;
+  profile: string;
+}): PortraitCut | null {
+  if (card.profile === "none" || card.profile === "holo-classic" || card.profile === "reverse-holo") {
+    return null;
+  }
+  if (!PORTRAIT_CUT_SETS.test(card.setId) || !evolutionPortrait(card.setId, card.stage)) return null;
+  return PORTRAIT_CUTS[card.rarity ?? ""] ?? null;
+}

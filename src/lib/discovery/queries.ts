@@ -11,7 +11,8 @@ import { pickForWeek } from "./rotation";
  * show up quickly; admin actions revalidate the tag immediately.
  */
 
-const CARD_SELECT = "id, set_id, local_id, name_en, effect_profile, stage, card_images!inner(base_url)";
+const CARD_SELECT =
+  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images!inner(base_url)";
 
 type CardRow = {
   id: string;
@@ -20,6 +21,7 @@ type CardRow = {
   name_en: string;
   effect_profile: CardSummary["effectProfile"];
   stage: string | null;
+  rarity_code: string | null;
   card_images: { base_url: string }[];
 };
 
@@ -32,6 +34,7 @@ function toSummary(c: CardRow): CardSummary {
     imageBaseUrl: c.card_images[0]?.base_url ?? null,
     effectProfile: c.effect_profile,
     stage: c.stage,
+    rarityCode: c.rarity_code,
   };
 }
 

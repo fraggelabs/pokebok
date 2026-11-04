@@ -10,6 +10,7 @@ function card(overrides: Partial<CollectionCard> & Pick<CollectionCard, "id">): 
     imageBaseUrl: null,
     effectProfile: "none",
     stage: "Basic",
+    rarityCode: "common",
     addedAt: "2026-10-01T00:00:00Z",
     setNameEn: "151",
     setReleaseDate: "2023-09-22",

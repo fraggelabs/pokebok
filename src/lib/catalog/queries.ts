@@ -23,9 +23,12 @@ export type CardSummary = {
   effectProfile: EffectProfile;
   /** Basic, Stage1, Stage2…: evolved cards have a portrait the holo leaves out (holo/frame.ts). */
   stage: string | null;
+  /** Decides how much of that portrait whole-card foil leaves out (holo/frame.ts). */
+  rarityCode: string | null;
 };
 
-const CARD_SUMMARY_SELECT = "id, set_id, local_id, name_en, effect_profile, stage, card_images(base_url)";
+const CARD_SUMMARY_SELECT =
+  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images(base_url)";
 
 type CardSummaryRow = {
   id: string;
@@ -34,6 +37,7 @@ type CardSummaryRow = {
   name_en: string;
   effect_profile: EffectProfile;
   stage: string | null;
+  rarity_code: string | null;
   card_images: { base_url: string }[] | null;
 };
 
@@ -46,6 +50,7 @@ function toSummary(row: CardSummaryRow): CardSummary {
     imageBaseUrl: row.card_images?.[0]?.base_url ?? null,
     effectProfile: row.effect_profile,
     stage: row.stage,
+    rarityCode: row.rarity_code,
   };
 }
 
@@ -379,6 +384,7 @@ export async function searchCards(normalizedQuery: string): Promise<CardSummary[
     imageBaseUrl: imageByCard.get(c.id) ?? null,
     effectProfile: c.effect_profile,
     stage: c.stage,
+    rarityCode: c.rarity_code,
   }));
 }
 
