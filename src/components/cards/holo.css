@@ -19,6 +19,8 @@
   --o: 0;
   --hyp: 0;
   --strength: 0.6;
+  /* Overall level of the foil (shine and sparkle), on top of each profile's own strength. */
+  --foil: 0.8;
   --glare: 0.55;
   --sparkle: 0;
   --sparkle-size: 160px;
@@ -181,7 +183,7 @@
 
 /* ---------- Shine (the foil itself) ---------- */
 .holo__shine {
-  opacity: calc(var(--o) * var(--strength));
+  opacity: calc(var(--o) * var(--strength) * var(--foil));
   background-image: var(--spectrum);
   background-size: 300% 300%;
   background-position: var(--bgx) var(--bgy);
@@ -212,7 +214,7 @@
 
 /* ---------- Sparkle (coloured glitter, normal blending so it shows on light areas too) ---------- */
 .holo__sparkle {
-  opacity: calc(var(--o) * var(--sparkle));
+  opacity: calc(var(--o) * var(--sparkle) * var(--foil));
   background-image: var(--spectrum);
   background-size: 300% 300%;
   background-position: var(--bgy) var(--bgx);
@@ -359,6 +361,86 @@
     var(--evo-pos);
   mask-repeat: repeat, no-repeat;
   mask-composite: subtract;
+}
+
+/* Where the foil lies on some rarities (lib/holo/frame.ts), measured as left / top / width / height
+   in % of the card. The portrait is left out as above; without one its layer is empty. */
+
+/* Illustration Rare: inside the silver frame (3.8 / 3.44 / 92.1 / 93.12), weaker where the
+   attack text usually lies, to keep it readable. */
+.holo[data-foil-zone="illustration"] {
+  --zone: linear-gradient(#000 50%, rgb(0 0 0 / 0.45) 57%);
+  --zone-size: 92.1% 93.12%;
+  --zone-pos: 48.1% 50%;
+}
+.holo[data-foil-zone="illustration"] .holo__shine {
+  mask-image: var(--zone), var(--evo-shape);
+  mask-size: var(--zone-size), var(--evo-size);
+  mask-position: var(--zone-pos), var(--evo-pos);
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+.holo[data-foil-zone="illustration"] .holo__sparkle {
+  mask-image: var(--glitter), var(--zone), var(--evo-shape);
+  mask-size:
+    var(--sparkle-size) var(--sparkle-size),
+    var(--zone-size),
+    var(--evo-size);
+  mask-position:
+    calc(var(--hyp) * 12px) 0,
+    var(--zone-pos),
+    var(--evo-pos);
+  mask-repeat: repeat, no-repeat, no-repeat;
+  mask-composite: intersect, subtract;
+}
+
+/* Shiny Rare: the artwork window (7.6 / 10.43 / 84.2 / 36.91; on evolved cards it starts below the
+   "Evolves from" bar, 11.9 / 35.44) and the card's outer band, outside 3.8 / 3.64 / 91.8 / 92.92. */
+.holo[data-foil-zone="shiny"] {
+  --art-size: 84.2% 36.91%;
+  --art-pos: 48.1% 16.53%;
+  --inner-size: 91.8% 92.92%;
+  --inner-pos: 46.3% 51.4%;
+}
+.holo[data-foil-zone="shiny"][data-portrait] {
+  --art-size: 84.2% 35.44%;
+  --art-pos: 48.1% 18.43%;
+}
+/* The whole card minus (the portrait plus (the inner area minus the artwork)). */
+.holo[data-foil-zone="shiny"] .holo__shine {
+  mask-image:
+    linear-gradient(#000, #000), var(--evo-shape), linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-size:
+    100% 100%,
+    var(--evo-size),
+    var(--inner-size),
+    var(--art-size);
+  mask-position:
+    0 0,
+    var(--evo-pos),
+    var(--inner-pos),
+    var(--art-pos);
+  mask-repeat: no-repeat;
+  mask-composite: subtract, add, subtract;
+}
+.holo[data-foil-zone="shiny"] .holo__sparkle {
+  mask-image:
+    var(--glitter), linear-gradient(#000, #000), var(--evo-shape), linear-gradient(#000, #000),
+    linear-gradient(#000, #000);
+  mask-size:
+    var(--sparkle-size) var(--sparkle-size),
+    100% 100%,
+    var(--evo-size),
+    var(--inner-size),
+    var(--art-size);
+  mask-position:
+    calc(var(--hyp) * 12px) 0,
+    0 0,
+    var(--evo-pos),
+    var(--inner-pos),
+    var(--art-pos);
+  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  mask-composite: intersect, subtract, add, subtract;
 }
 
 /* ex / V / VMAX: the whole card is foil. */

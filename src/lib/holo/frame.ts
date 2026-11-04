@@ -108,3 +108,18 @@ export function portraitCut(card: {
   if (!PORTRAIT_CUT_SETS.test(card.setId) || !evolutionPortrait(card.setId, card.stage)) return null;
   return PORTRAIT_CUTS[card.rarity ?? ""] ?? null;
 }
+
+/** Where the foil lies on rarities that don't foil the whole card (holo.css, data-foil-zone). */
+export type FoilZone = "illustration" | "shiny";
+
+/** The same sets as the portrait cut: the older eras couldn't be checked. */
+export function foilZone(card: {
+  setId: string;
+  rarity: string | null | undefined;
+  profile: string;
+}): FoilZone | null {
+  if (!PORTRAIT_CUT_SETS.test(card.setId)) return null;
+  if (card.rarity === "illustration-rare" && card.profile === "illustration-rare") return "illustration";
+  if (card.rarity === "shiny-rare" && card.profile === "shiny") return "shiny";
+  return null;
+}
