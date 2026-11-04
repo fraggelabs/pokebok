@@ -225,8 +225,10 @@ returns to the OS preference.
 - **Why:** the owner disliked clicking Collection and then Collection again, and having the collection and the wishlist
   feel like two separate things. Sketched together on a canvas; the owner chose a side menu with sets.
 - **What:** `/collection` opens straight on the owned cards under a heading that never changes. A side menu picks
-  Owned, Wishlist (`?view=wishlist`), All (`?view=all`) or a set (`?set=<id>&show=<tab>`). In a set every card has its
-  place, with an empty slot for each missing one. `/collection/album` and `/collection/wishlist` redirect here.
+  Owned, Wishlist (`?view=wishlist`), All (`?view=all`) or a set you own cards from (`?set=<id>&show=<tab>`). A set
+  opens on the owned cards; its All tab shows the whole set with the cards you don't own darkened, the owner's own
+  choice and the one exception to leaving card images untouched (hovering shows them as they are).
+  `/collection/album` and `/collection/wishlist` redirect here.
 - **Left out on purpose:** duplicates (the database stores only whether a card is owned, and the owner doesn't want
   them), the favorite illustrator, and "Add cards" and "Open set page" buttons (they led nowhere new).
 - **Phones:** nothing scrolls sideways. The sets fold away behind one button instead of a sideways row.

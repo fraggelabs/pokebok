@@ -6,7 +6,7 @@ import { CardTile } from "@/components/cards/card-tile";
 import { PageContainer } from "@/components/layout/page-intro";
 import { buttonClasses, ButtonLink, segmentOption, segmentTrack } from "@/components/ui/button";
 import { AlbumIcon, CardsIcon, ChevronRightIcon, HeartIcon } from "@/components/ui/icons";
-import { cardCount, cardNumber } from "@/lib/catalog/display";
+import { cardCount } from "@/lib/catalog/display";
 import { getSet, type CardSummary } from "@/lib/catalog/queries";
 import {
   applyFilters,
@@ -32,13 +32,13 @@ import {
   type CollectionValue,
 } from "@/lib/collection/queries";
 import { AutoSubmitSelect } from "./auto-submit-select";
-import { CollectionStatus, MissingCardActions } from "./quick-collect";
+import { CollectionStatus } from "./quick-collect";
 
 /**
  * The collection is one page: the heading stays put, a side menu picks what to show (owned,
- * wishlist, all, or one set), and the cards sit beside it. Inside a set every card has its place,
- * with an empty slot for each one still missing. On phones the menu stacks above the cards and
- * nothing scrolls sideways.
+ * wishlist, all, or one set), and the cards sit beside it. A set opens on the cards the user owns;
+ * "All" shows the whole set, with the cards they don't own darkened. On phones the menu stacks above
+ * the cards and nothing scrolls sideways.
  */
 export async function CollectionView({
   searchParams,
@@ -58,7 +58,7 @@ export async function CollectionView({
   ]);
   if (location.setId && !set) redirect("/collection");
 
-  const sets = setProgress(owned, wishlist);
+  const sets = setProgress(owned);
   const current = set ? sets.find((row) => row.setId === set.id) : undefined;
   const have = current?.owned ?? 0;
 
@@ -390,6 +390,7 @@ function ListCards({
                 sizes={tileSizes}
                 priority={i < 6}
                 wishlisted={mode === "all" && wishlistIds.has(card.id)}
+                dimmed={mode === "all" && wishlistIds.has(card.id)}
               />
             </li>
           ))}
@@ -429,16 +430,14 @@ function FilterSelect({
 }
 
 const TABS: { tab: SetTab; label: string }[] = [
-  { tab: "all", label: "All" },
   { tab: "owned", label: "Owned" },
-  { tab: "missing", label: "Missing" },
   { tab: "wishlist", label: "Wishlist" },
+  { tab: "all", label: "All" },
 ];
 
 const TAB_EMPTY: Record<SetTab, string> = {
   all: "No cards match.",
   owned: "You don't own any cards from this set yet.",
-  missing: "You own every card in this set.",
   wishlist: "No cards from this set are on your wishlist.",
 };
 
@@ -483,7 +482,7 @@ function SetCards({
           className="flex min-w-48 flex-1 gap-2.5"
         >
           <input type="hidden" name="set" value={setId} />
-          {tab !== "all" && <input type="hidden" name="show" value={tab} />}
+          {tab !== "owned" && <input type="hidden" name="show" value={tab} />}
           <SearchField defaultValue={q} />
           <button type="submit" className="sr-only focus:not-sr-only">
             Search
@@ -495,38 +494,18 @@ function SetCards({
         <ul className={grid}>
           {slots.map(({ card, status }) => (
             <li key={card.id}>
-              {status === "missing" ? (
-                <MissingSlot card={card} />
-              ) : (
-                <CardTile card={card} sizes={tileSizes} wishlisted={status === "wishlist"} />
-              )}
+              <CardTile
+                card={card}
+                sizes={tileSizes}
+                wishlisted={tab === "all" && status === "wishlist"}
+                dimmed={tab === "all" && status !== "owned"}
+              />
             </li>
           ))}
         </ul>
       ) : (
         <p className="py-8 text-center text-text-muted">{q ? "No cards match." : TAB_EMPTY[tab]}</p>
       )}
-    </>
-  );
-}
-
-/** The place of a card the user doesn't have: its name and number, and the two ways to add it. */
-function MissingSlot({ card }: { card: CardSummary }) {
-  return (
-    <>
-      <div className="flex aspect-card flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-border-strong bg-surface-sunken/60">
-        <MissingCardActions cardId={card.id} name={card.nameEn} />
-      </div>
-      <Link
-        href={`/cards/${encodeURIComponent(card.id)}`}
-        prefetch={false}
-        className="mt-2.5 block px-0.5 text-text-muted hover:text-accent"
-      >
-        <p className="truncate text-sm" title={card.nameEn}>
-          {card.nameEn}
-        </p>
-        <p className="font-mono text-[0.6875rem] text-text-subtle">{cardNumber(card)}</p>
-      </Link>
     </>
   );
 }
