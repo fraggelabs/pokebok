@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { isRevokedSession } from "./proxy";
+import { isRevokedSession, signInPathFor } from "./proxy";
+
+describe("signInPathFor", () => {
+  it("sends personal pages to sign-in and keeps the way back", () => {
+    expect(signInPathFor("/collection", "")).toBe("/auth/sign-in?next=%2Fcollection");
+    expect(signInPathFor("/account", "")).toBe("/auth/sign-in?next=%2Faccount");
+    expect(signInPathFor("/collection", "?set=sv03.5&show=all")).toBe(
+      "/auth/sign-in?next=%2Fcollection%3Fset%3Dsv03.5%26show%3Dall",
+    );
+  });
+
+  it.each(["/account/export", "/admin", "/admin/review", "/auth/sign-in", "/collection/other", "/"])(
+    "leaves %s alone",
+    (path) => {
+      expect(signInPathFor(path, "")).toBeNull();
+    },
+  );
+});
 
 describe("isRevokedSession", () => {
   it.each([

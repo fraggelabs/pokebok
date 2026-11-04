@@ -31,6 +31,25 @@ test("personal pages require signing in", async ({ page }) => {
   await expect(page).toHaveURL(/\/auth\/sign-in\?next=(%2F|\/)account/);
 });
 
+test("signed-out visitors go to sign-in before the page starts, keeping the way back", async ({
+  page,
+  request,
+}) => {
+  // A redirect as the very first answer: no loading shell of the page comes first.
+  for (const path of ["/collection", "/account", "/collection?view=wishlist"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers().location, path).toBe(`/auth/sign-in?next=${encodeURIComponent(path)}`);
+  }
+
+  await page.goto("/collection?view=wishlist");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+  await captchaReady(page);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/collection\?view=wishlist$/);
+});
+
 test("wrong password shows a generic error", async ({ page }) => {
   await page.goto("/auth/sign-in");
   await page.getByLabel("Email").fill(user.email);
