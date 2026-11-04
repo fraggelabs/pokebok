@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SetTile } from "@/components/cards/set-tile";
 import { PageContainer, PageIntro } from "@/components/layout/page-intro";
 import { Panel } from "@/components/ui/panel";
-import { cardCount } from "@/lib/catalog/display";
+import { cardCount, newestSeriesFirst } from "@/lib/catalog/display";
 import { getSeriesWithSets, type SetSummary } from "@/lib/catalog/queries";
 
 export const metadata: Metadata = { title: "Sets" };
@@ -18,9 +18,11 @@ const SERIES_TONES = ["#8b7cff", "#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8"].map
 export default async function SetsPage() {
   const series = await getSeriesWithSets();
   // Sets without any card images are left out until TCGdex publishes them.
-  const withImages = series
-    .map((s) => ({ ...s, sets: s.sets.filter((set) => set.imageCount > 0) }))
-    .filter((s) => s.sets.length > 0);
+  const withImages = newestSeriesFirst(
+    series
+      .map((s) => ({ ...s, sets: s.sets.filter((set) => set.imageCount > 0) }))
+      .filter((s) => s.sets.length > 0),
+  );
 
   return (
     <PageContainer>

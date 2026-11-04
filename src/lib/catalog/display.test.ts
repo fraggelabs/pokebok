@@ -1,6 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { cardCount, cardNumber, formatReleaseDate, printedNumber } from "./display";
+import { cardCount, cardNumber, formatReleaseDate, newestSeriesFirst, printedNumber } from "./display";
 import { cardImageSrcSet, cardImageUrl } from "./images";
+
+describe("series order", () => {
+  const series = (nameEn: string, ...dates: (string | null)[]) => ({
+    nameEn,
+    sets: dates.map((releaseDate, i) => ({
+      id: `${nameEn}-${i}`,
+      nameEn: `${nameEn} ${i}`,
+      releaseDate,
+      cardCount: 1,
+      imageCount: 1,
+      logoUrl: null,
+    })),
+  });
+
+  it("puts the series with the latest set first, whatever order its sets are in", () => {
+    const sorted = newestSeriesFirst([
+      series("Sword & Shield", "2019-11-15", "2023-01-20"),
+      series("Mega Evolution", "2026-09-16", "2025-09-25"),
+      series("Scarlet & Violet", "2023-03-31", "2025-07-17"),
+    ]);
+    expect(sorted.map((s) => s.nameEn)).toEqual(["Mega Evolution", "Scarlet & Violet", "Sword & Shield"]);
+  });
+
+  it("puts series without a date last and doesn't change the given list", () => {
+    const given = [series("No date", null), series("Base", "1999-01-09")];
+    expect(newestSeriesFirst(given).map((s) => s.nameEn)).toEqual(["Base", "No date"]);
+    expect(given[0].nameEn).toBe("No date");
+  });
+});
 
 describe("card display", () => {
   it("pluralizes card counts", () => {

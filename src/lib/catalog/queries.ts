@@ -108,8 +108,12 @@ export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   cached();
   const db = createPublicClient();
   const [series, sets] = await Promise.all([
-    db.from("series").select("id, name_en, sort_order").order("sort_order", { ascending: false }),
-    db.from("sets").select(SET_SUMMARY_SELECT).order("release_date", { ascending: false, nullsFirst: false }),
+    db.from("series").select("id, name_en"),
+    db
+      .from("sets")
+      .select(SET_SUMMARY_SELECT)
+      .order("release_date", { ascending: false, nullsFirst: false })
+      .order("id", { ascending: false }),
   ]);
   if (series.error) fail("series", series.error);
   if (sets.error) fail("sets", sets.error);
