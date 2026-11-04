@@ -110,8 +110,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Resend</strong> sends account emails (confirmation, password reset, email change). It
-          processes your email address and the message. Resend is a US company, so this data may be processed
-          in the US.
+          processes your email address and the message, sent from its EU (Ireland) region. Resend is a US
+          company, so this data may be processed in the US.
         </li>
         {usesTurnstile() && (
           <li>
