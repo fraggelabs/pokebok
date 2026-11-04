@@ -1,11 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { portraitCut } from "./frame";
+import { foilZone, portraitCut } from "./frame";
 
 const card = (rarity: string | null, profile: string, setId = "sv10", stage: string | null = "Stage1") => ({
   setId,
   stage,
   rarity,
   profile,
+});
+
+describe("foil zone", () => {
+  it("applies to Illustration Rare and Shiny Rare on the checked eras", () => {
+    expect(foilZone(card("illustration-rare", "illustration-rare", "me03", "Basic"))).toBe("illustration");
+    expect(foilZone(card("shiny-rare", "shiny", "sv04.5"))).toBe("shiny");
+  });
+
+  it("leaves other rarities and older eras alone", () => {
+    expect(foilZone(card("special-illustration-rare", "illustration-rare"))).toBeNull();
+    expect(foilZone(card("shiny-ultra-rare", "shiny", "sv04.5"))).toBeNull();
+    expect(foilZone(card("shiny-rare", "shiny", "swsh4.5sv"))).toBeNull();
+  });
+
+  it("follows a finish chosen by hand or the reverse holo switch", () => {
+    expect(foilZone(card("illustration-rare", "gold"))).toBeNull();
+    expect(foilZone(card("illustration-rare", "reverse-holo"))).toBeNull();
+  });
 });
 
 describe("portrait cut for whole-card foil", () => {

@@ -3,7 +3,7 @@
 import "./holo.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EffectProfile } from "@/lib/catalog/rarity";
-import { cardFrame, evolutionPortrait, portraitCut } from "@/lib/holo/frame";
+import { cardFrame, evolutionPortrait, foilZone, portraitCut } from "@/lib/holo/frame";
 import { artMaskFor, mayHaveArtMask, type ArtMask } from "@/lib/holo/masks";
 import {
   REST,
@@ -145,6 +145,7 @@ export function CardHolo({ profile, setId, stage, rarityCode, cardId, children, 
       data-frame={cardFrame(setId)}
       data-portrait={evolutionPortrait(setId, stage) ?? undefined}
       data-portrait-cut={portraitCut({ setId, stage, rarity: rarityCode, profile }) ?? undefined}
+      data-foil-zone={foilZone({ setId, rarity: rarityCode, profile }) ?? undefined}
       data-art-mask={mask ? "" : waiting ? "pending" : undefined}
       style={
         mask
