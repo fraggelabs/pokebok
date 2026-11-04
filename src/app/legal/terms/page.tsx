@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   const email = contactEmail();
   return (
-    <LegalPage title="Terms of Service" updated="November 2, 2026">
+    <LegalPage title="Terms of Service" updated="November 4, 2026">
       <h2>The service</h2>
       <p>
         PokeBok is a free, non-commercial fan site for browsing the English Pokémon card catalog by set,
@@ -28,7 +28,14 @@ export default function TermsPage() {
         Pokémon and all related names, card images and artwork are trademarks and © of Nintendo, Creatures
         Inc., GAME FREAK inc. and The Pokémon Company. PokeBok is not affiliated with or endorsed by them.
         Card data and images come from the community project <a href="https://tcgdex.dev/">TCGdex</a>; they
-        may contain errors or gaps.
+        may contain errors or gaps. Rights holders who want content removed can contact us
+        {email ? (
+          <>
+            {" "}
+            at <a href={`mailto:${email}`}>{email}</a>
+          </>
+        ) : null}
+        .
       </p>
       <p>
         Estimated card values come from Cardmarket&apos;s price trends (via TCGdex), converted with the
@@ -46,9 +53,9 @@ export default function TermsPage() {
       </p>
       <p>
         You can export your data at any time from your account page. You can also delete your account there:
-        deletion is immediate and permanent, removes your profile, collection and wishlist, and cannot be
-        undone. Encrypted backups that still hold the data expire within 30 days, as described in the{" "}
-        <Link href="/legal/privacy">Privacy Policy</Link>.
+        deletion is immediate and permanent, removes your account, email address, profile, collection and
+        wishlist, and cannot be undone. Encrypted backups that still hold the data expire within 30 days, as
+        described in the <Link href="/legal/privacy">Privacy Policy</Link>.
       </p>
 
       <h2>Acceptable use</h2>
@@ -76,10 +83,7 @@ export default function TermsPage() {
       </p>
 
       <h2>Changes</h2>
-      <p>
-        We may update these terms. The date above shows the latest version; for significant changes we will
-        also notify account holders by email before they take effect.
-      </p>
+      <p>We may update these terms. The date above shows the latest version.</p>
 
       <h2>Law and contact</h2>
       <p>
