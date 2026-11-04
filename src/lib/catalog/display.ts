@@ -1,4 +1,11 @@
-import type { CardSummary } from "./queries";
+import type { CardSummary, SeriesWithSets } from "./queries";
+
+/** Series by their latest set, newest first; a series without any dated set comes last. */
+export function newestSeriesFirst<T extends Pick<SeriesWithSets, "nameEn" | "sets">>(series: T[]): T[] {
+  const latest = (s: T) =>
+    s.sets.reduce((max, set) => ((set.releaseDate ?? "") > max ? (set.releaseDate as string) : max), "");
+  return [...series].sort((a, b) => latest(b).localeCompare(latest(a)) || a.nameEn.localeCompare(b.nameEn));
+}
 
 /** "1 card", "12 cards". */
 export function cardCount(n: number, adjective = ""): string {
