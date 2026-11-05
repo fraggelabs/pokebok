@@ -5,7 +5,10 @@ name: Refresh card values
 
 on:
   schedule:
-    - cron: "15 5 * * *" # daily 05:15 UTC, after Cardmarket's nightly update
+    # Daily 22:15 UTC. GitHub has started scheduled runs 7-8 hours late, so this aims for the early
+    # morning in Sweden, after Cardmarket's nightly update. If it runs on time, it picks up that update
+    # the next day.
+    - cron: "15 22 * * *"
   workflow_dispatch:
 
 permissions:
