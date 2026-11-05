@@ -1,3 +1,4 @@
+import { isGalleryCard } from "./gallery";
 import { sortNumber } from "./names";
 import { rarityEffect, type EffectProfile } from "./rarity";
 
@@ -111,6 +112,9 @@ export function goldSecretStart(cards: SetCard[]): number | null {
  */
 const FULL_ART_HOLO_RARES = new Set(["cel25-5"]);
 
+/** Gold cards that goldSecretStart() can't find: a lone secret rare with no gold run around it. */
+const GOLD_SECRET_RARES = new Set(["cel25-25"]);
+
 export type EffectInput = {
   id: string;
   /** Our rarity code (cards.rarity_code), not the raw TCGdex string. */
@@ -124,7 +128,13 @@ export type EffectInput = {
 
 export function resolveEffectProfile(card: EffectInput): EffectProfile {
   if (FULL_ART_HOLO_RARES.has(card.id)) return "holo-full";
+  if (GOLD_SECRET_RARES.has(card.id)) return "gold";
   const code = card.rarityCode;
+  if (isGalleryCard(card.id)) {
+    // A gallery's secret rares are its gold cards, and its plain rares have no artwork window.
+    if (code === "secret-rare") return "gold";
+    if (code === "rare" || code === "holo-rare") return "holo-full";
+  }
   const number = sortNumber(card.localId);
   if (code === "secret-rare" && card.goldFrom !== null && number !== null && number >= card.goldFrom) {
     return "gold";

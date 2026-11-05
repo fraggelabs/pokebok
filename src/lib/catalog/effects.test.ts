@@ -44,6 +44,25 @@ describe("resolveEffectProfile", () => {
     expect(resolveEffectProfile({ ...card, id: "cel25-11", localId: "11" })).toBe("holo-classic");
   });
 
+  it("gives gallery cards full-art finishes, whatever their rarity is called elsewhere", () => {
+    const card = { ...base, localId: "TG01", officialCount: 30, variants: holo };
+    const finish = (id: string, rarityCode: string) => resolveEffectProfile({ ...card, id, rarityCode });
+    expect(finish("swsh10tg-TG01", "rare")).toBe("holo-full");
+    expect(finish("swsh12tg-TG01", "holo-rare")).toBe("holo-full");
+    expect(finish("swsh10tg-TG13", "ultra-rare")).toBe("full-art-texture");
+    expect(finish("swsh12tg-TG23", "full-art-trainer")).toBe("full-art-texture");
+    expect(finish("swsh10tg-TG29", "secret-rare")).toBe("gold");
+    expect(finish("swsh12.5gg-GG70", "secret-rare")).toBe("gold");
+    // The main sets keep the ordinary rules.
+    expect(finish("swsh10-001", "rare")).toBe("holo-classic");
+    expect(finish("swsh10-200", "secret-rare")).toBe("rainbow");
+  });
+
+  it("knows Celebrations Mew is gold, though its set has no gold run", () => {
+    const card = { ...base, localId: "25", officialCount: 25, rarityCode: "secret-rare", variants: holo };
+    expect(resolveEffectProfile({ ...card, id: "cel25-25" })).toBe("gold");
+  });
+
   it("treats unrated holo cards numbered past the set size as textured full arts", () => {
     const card = { ...base, officialCount: 60, rarityCode: null, variants: holo };
     expect(resolveEffectProfile({ ...card, localId: "065" })).toBe("full-art-texture");

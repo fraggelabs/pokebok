@@ -334,3 +334,21 @@ returns to the OS preference.
   TCG Live's foil mask of `sv01-189` puts the foil in the same box.
 - **Not done:** the same mask leaves the character out of the foil. Whether printed cards do too is unchecked, so the
   whole box stays foil. Older eras keep their windows, unmeasured for trainers.
+
+## 023 — Gallery cards get their images from the main set, and full-art finishes (2026-11-05)
+
+- **Why:** TCGdex lists all 190 Trainer Gallery and Galarian Gallery cards (`swsh9tg`, `swsh10tg`, `swsh11tg`, `swsh12tg`,
+  `swsh12.5gg`) without an image, so they were hidden. The files exist under the main set, for example
+  `en/swsh/swsh10/TG01`. All 190 answered 200 there, and a sample of 28 showed the right card. Their low rarities gave
+  plain rares a foil window that these full arts don't have, and their gold cards got rainbow.
+- **What:** `GALLERY_PARENT_SETS` in `src/lib/catalog/gallery.ts` names each main set. `fetchSets` fills in the image, so
+  set counts and the daily sync agree, and `findMissingImages` still checks each file. This is the same printed card, so
+  decision 006's rule against images from other editions doesn't apply. Finishes in `resolveEffectProfile`:
+  - Secret rares (TG29, TG30, GG67–GG70): `gold`. Set lists and guides call them gold, and the scans show it.
+  - Rare and Holo Rare (Character Rares): `holo-full`, as in decision 021.
+  - Other rarities keep their rules: Ultra Rare and Full Art Trainer stay textured, Holo Rare V and VMAX stay `holo-full`.
+- **Celebrations Mew 25/25:** `cel25-25` is `gold`, listed by hand in `GOLD_SECRET_RARES`. Listings call it gold and a scan
+  shows it. TCGdex serves no image for it, so it stays hidden: images come only from TCGdex (006).
+- **Not confirmed:** no readable source describes the foil texture of any gallery card. Bulbapedia and TCGCollector refuse
+  automated reads. So Silver Tempest's V and VMAX cards (`holo-full`) differ from the same class in other galleries
+  (Ultra Rare, textured).

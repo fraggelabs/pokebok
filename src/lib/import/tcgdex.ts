@@ -5,11 +5,13 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { findSpeciesInName, slugify, sortNumber, type Species } from "@/lib/catalog/names";
+import { GALLERY_PARENT_SETS } from "@/lib/catalog/gallery";
 import { mapRarity, type EffectProfile, type Rarity } from "@/lib/catalog/rarity";
 import { goldSecretStart, resolveEffectProfile } from "@/lib/catalog/effects";
 import { normalizeSearchText } from "@/lib/catalog/search";
 
 export const TCGDEX_API = "https://api.tcgdex.net/v2/en";
+const TCGDEX_ASSETS = "https://assets.tcgdex.net/en";
 /** Pokémon TCG Pocket is a digital game; its cards cannot be collected, so its series is skipped. */
 export const EXCLUDED_SERIES = new Set(["tcgp"]);
 const POKEAPI_NAMES =
@@ -90,10 +92,28 @@ export async function fetchSetList(get: FetchJson): Promise<TcgdexSetBrief[]> {
   return [...new Map((raw ?? []).filter((s) => !skip.has(s.id)).map((s) => [s.id, s])).values()];
 }
 
+/**
+ * TCGdex lists no images for gallery cards, but serves them under the set they were printed in
+ * (en/swsh/swsh10/TG01, not en/swsh/swsh10tg/TG01). findMissingImages() still checks each one.
+ */
+function withGalleryImages(set: TcgdexSet): TcgdexSet {
+  const parent = GALLERY_PARENT_SETS[set.id];
+  if (!parent) return set;
+  return {
+    ...set,
+    cards: set.cards.map((c) => ({
+      ...c,
+      image: c.image ?? `${TCGDEX_ASSETS}/${set.serie.id}/${parent}/${c.localId}`,
+    })),
+  };
+}
+
 export async function fetchSets(get: FetchJson, ids: string[]): Promise<TcgdexSet[]> {
   const sets = await mapPool(ids, 4, (id) => get<TcgdexSet>(`${TCGDEX_API}/sets/${encodeURIComponent(id)}`));
   // Also checked here, in case a set moved into an excluded series after the list was read.
-  return sets.filter((s): s is TcgdexSet => s !== null && !EXCLUDED_SERIES.has(s.serie.id));
+  return sets
+    .filter((s): s is TcgdexSet => s !== null && !EXCLUDED_SERIES.has(s.serie.id))
+    .map(withGalleryImages);
 }
 
 export async function fetchCardDetails(
@@ -101,12 +121,12 @@ export async function fetchCardDetails(
   sets: TcgdexSet[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<{ setId: string; card: TcgdexCard | null }[]> {
-  const refs = sets.flatMap((s) => s.cards.map((c) => ({ setId: s.id, id: c.id })));
+  const refs = sets.flatMap((s) => s.cards.map((c) => ({ setId: s.id, id: c.id, image: c.image })));
   let done = 0;
   return mapPool(refs, 6, async (ref) => {
     const card = await get<TcgdexCard>(`${TCGDEX_API}/cards/${encodeURIComponent(ref.id)}`);
     onProgress?.(++done, refs.length);
-    return { setId: ref.setId, card };
+    return { setId: ref.setId, card: card && { ...card, image: card.image ?? ref.image } };
   });
 }
 
