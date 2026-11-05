@@ -28,7 +28,7 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "PokeBok — The art of collecting",
+    default: "PokeBok — Collect What You Love",
     template: "%s · PokeBok",
   },
   description: "Explore every Pokémon card set, discover illustrators and track your collection.",

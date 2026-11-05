@@ -31,11 +31,12 @@ export function HeroStage({
             id="hero-title"
             className="font-display text-[2.6rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.25rem]"
           >
-            Every Pokémon card, shown like art.
+            Collect What You Love
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty opacity-80">
-            Search the whole English catalog, tilt the holos, explore the illustrators and keep track of your
-            own collection.
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-pretty opacity-80">
+            <span className="block font-medium">Beyond the price tag, there&apos;s art worth collecting.</span>
+            Explore beautiful Pokémon card illustrations, discover hidden gems, and build a collection inspired
+            by what you love — not what it&apos;s worth.
           </p>
           {search}
         </div>
