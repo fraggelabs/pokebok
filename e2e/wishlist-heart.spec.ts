@@ -16,6 +16,24 @@ test("the arrows on a card's page go through its set in order", async ({ page })
   await expect(page).toHaveURL(/\/cards\/sv03\.5-001$/);
 });
 
+test("a card's page links the stages before and after it", async ({ page }) => {
+  const from = page.getByRole("list", { name: "Evolves from" });
+  const into = page.getByRole("list", { name: "Evolves into" });
+
+  await page.goto("/cards/sv03.5-002"); // Ivysaur, Stage 1
+  await expect(from.getByRole("link", { name: "Bulbasaur" })).toBeVisible();
+  await expect(into.getByRole("link", { name: "Venusaur" })).toBeVisible();
+
+  await page.goto("/cards/sv03.5-001"); // Bulbasaur, Basic
+  await expect(from).toHaveCount(0);
+  await into.getByRole("link", { name: "Ivysaur" }).click();
+  await expect(page).toHaveURL(/\/pokemon\/ivysaur$/);
+
+  await page.goto("/cards/sv03.5-199"); // Charizard ex, Stage 2
+  await expect(from.getByRole("link", { name: "Charmeleon" })).toBeVisible();
+  await expect(into).toHaveCount(0);
+});
+
 test("card tiles show a heart for wishlist cards and have no buttons", async ({ page }) => {
   const tile = (name: string) => page.locator("li").filter({ has: page.getByRole("link", { name }) });
   const heart = page.getByRole("img", { name: "On your wishlist" });

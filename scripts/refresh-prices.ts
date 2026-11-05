@@ -10,7 +10,15 @@ import { createClient } from "@supabase/supabase-js";
 import { fetchJson, mapPool, TCGDEX_API } from "../src/lib/import/tcgdex";
 import { CURRENCIES } from "../src/lib/prices/values";
 
-type Cardmarket = { updated?: string; trend?: number | null; avg30?: number | null };
+// The "-holo" figures are Cardmarket's reverse holo prices. They are published for every card, also
+// those without a reverse holo print, so the card page decides whether to show them.
+type Cardmarket = {
+  updated?: string;
+  trend?: number | null;
+  avg30?: number | null;
+  "trend-holo"?: number | null;
+  "avg30-holo"?: number | null;
+};
 type PricedCard = { pricing?: { cardmarket?: Cardmarket | null } | null };
 
 const PAGE = 1000;
@@ -72,6 +80,8 @@ async function main() {
       card_id: id,
       trend: amount(cm?.trend),
       avg30: amount(cm?.avg30),
+      reverse_trend: amount(cm?.["trend-holo"]),
+      reverse_avg30: amount(cm?.["avg30-holo"]),
       source_updated_at: cm?.updated ?? null,
       updated_at: new Date().toISOString(),
     };

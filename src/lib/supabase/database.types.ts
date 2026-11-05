@@ -93,6 +93,8 @@ export type Database = {
         Row: {
           avg30: number | null;
           card_id: string;
+          reverse_avg30: number | null;
+          reverse_trend: number | null;
           source_updated_at: string | null;
           trend: number | null;
           updated_at: string;
@@ -100,6 +102,8 @@ export type Database = {
         Insert: {
           avg30?: number | null;
           card_id: string;
+          reverse_avg30?: number | null;
+          reverse_trend?: number | null;
           source_updated_at?: string | null;
           trend?: number | null;
           updated_at?: string;
@@ -344,8 +348,8 @@ export type Database = {
         Relationships: [];
       };
       pokemon: {
-        Row: { dex_id: number; name_en: string; slug: string };
-        Insert: { dex_id: number; name_en: string; slug: string };
+        Row: { dex_id: number; evolves_from_dex: number | null; name_en: string; slug: string };
+        Insert: { dex_id: number; evolves_from_dex?: number | null; name_en: string; slug: string };
         Update: Partial<Database["public"]["Tables"]["pokemon"]["Insert"]>;
         Relationships: [];
       };

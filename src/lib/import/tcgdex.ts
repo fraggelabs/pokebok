@@ -14,6 +14,8 @@ export const TCGDEX_API = "https://api.tcgdex.net/v2/en";
 export const EXCLUDED_SERIES = new Set(["tcgp"]);
 const POKEAPI_NAMES =
   "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
+const POKEAPI_SPECIES =
+  "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species.csv";
 const USER_AGENT = "pokebok-import (non-commercial fan site)";
 
 // ---------- TCGdex types (only the fields we use) ----------
@@ -185,16 +187,28 @@ export function parseCsvLine(line: string): string[] {
   return cells;
 }
 
-/** English species names by Pokédex number. */
+/** English species names, and the species each evolves from, by Pokédex number. */
 export async function loadSpecies(): Promise<Map<number, Species>> {
-  const res = await fetch(POKEAPI_NAMES, { cache: "no-store" });
-  if (!res.ok) throw new Error("Failed to download PokeAPI species names");
+  const [names, details] = await Promise.all([
+    fetch(POKEAPI_NAMES, { cache: "no-store" }),
+    fetch(POKEAPI_SPECIES, { cache: "no-store" }),
+  ]);
+  if (!names.ok || !details.ok) throw new Error("Failed to download PokeAPI species data");
+  const evolvesFrom = new Map<number, number>();
+  for (const line of (await details.text()).split(/\r?\n/).slice(1)) {
+    // id, identifier, generation_id, evolves_from_species_id, ...
+    const [id, , , from] = parseCsvLine(line);
+    if (from) evolvesFrom.set(Number(id), Number(from));
+  }
   const ENGLISH = "9";
   const species = new Map<number, Species>();
-  for (const line of (await res.text()).split(/\r?\n/).slice(1)) {
+  for (const line of (await names.text()).split(/\r?\n/).slice(1)) {
     if (!line) continue;
     const [id, lang, name] = parseCsvLine(line);
-    if (lang === ENGLISH && name) species.set(Number(id), { dexId: Number(id), nameEn: name });
+    if (lang === ENGLISH && name) {
+      const dexId = Number(id);
+      species.set(dexId, { dexId, nameEn: name, evolvesFromDex: evolvesFrom.get(dexId) ?? null });
+    }
   }
   return species;
 }
@@ -505,7 +519,12 @@ export async function writeCatalog(db: AnyClient, batch: CatalogBatch, species: 
     "pokemon",
     [...usedDex].map((d) => {
       const s = species.get(d)!;
-      return { dex_id: d, name_en: s.nameEn, slug: slugify(s.nameEn) };
+      return {
+        dex_id: d,
+        name_en: s.nameEn,
+        slug: slugify(s.nameEn),
+        evolves_from_dex: s.evolvesFromDex ?? null,
+      };
     }),
     "dex_id",
   );

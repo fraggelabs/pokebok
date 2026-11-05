@@ -6,7 +6,8 @@ import { CardImage, MissingCardImage } from "@/components/cards/card-image";
 import { CardFinishViewer } from "@/components/cards/card-finish-viewer";
 import { SetBadge } from "@/components/cards/set-tile";
 import { CardValue } from "@/components/prices/card-value";
-import { hasReverseVariant } from "@/lib/catalog/effects";
+import { EFFECT_LABELS, hasReverseVariant } from "@/lib/catalog/effects";
+import { evolutionDirections } from "@/lib/catalog/evolutions";
 import { AdminCardLink } from "@/components/admin/admin-card-link";
 import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { FeatureCarousel, SectionHeader } from "@/components/discovery/sections";
@@ -17,7 +18,14 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
 import { formatReleaseDate, printedNumber, setNeighbours } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
-import { getCard, getFeaturedCardIds, getRelatedCards, getSet, type CardDetail } from "@/lib/catalog/queries";
+import {
+  getCard,
+  getEvolutions,
+  getFeaturedCardIds,
+  getRelatedCards,
+  getSet,
+  type CardDetail,
+} from "@/lib/catalog/queries";
 
 export async function generateStaticParams() {
   return (await getFeaturedCardIds()).map((id) => ({ id }));
@@ -64,6 +72,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const illustratorHref = card.illustrator
     ? `/illustrators/${encodeURIComponent(card.illustrator.slug)}`
     : null;
+  const values = cardValues(card);
 
   return (
     <PageContainer>
@@ -147,9 +156,12 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               <Suspense fallback={<InTheArtwork card={card} tags={[]} />}>
                 <ArtworkTags card={card} />
               </Suspense>
-              {card.value && (
+              <Suspense fallback={null}>
+                <Evolutions card={card} />
+              </Suspense>
+              {values.length > 0 && (
                 <div>
-                  <CardValue eur={card.value.eur} updatedAt={card.value.updatedAt} />
+                  <CardValue values={values} updatedAt={card.value?.updatedAt ?? null} />
                 </div>
               )}
               <div className="mt-8">
@@ -172,6 +184,45 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
       </div>
     </PageContainer>
   );
+}
+
+/**
+ * A price per finish, named like the finish switch beside the card. Cardmarket's reverse holo price
+ * is published for every card, so it only counts for cards that have such a print.
+ */
+function cardValues(card: CardDetail) {
+  const standard = { label: EFFECT_LABELS[card.effectProfile], eur: card.value?.eur ?? null };
+  const reverse = { label: EFFECT_LABELS["reverse-holo"], eur: card.value?.reverseEur ?? null };
+  return [standard, ...(hasReverseVariant(card.variants) ? [reverse] : [])].filter(
+    (value): value is { label: string; eur: number } => value.eur !== null,
+  );
+}
+
+/** The stages before and after this card, each leading to that Pokémon's cards. */
+async function Evolutions({ card }: { card: CardDetail }) {
+  if (card.pokemon.length !== 1) return null;
+  const directions = evolutionDirections(card);
+  if (!directions.from && !directions.into) return null;
+  const { dexId, evolvesFromDex } = card.pokemon[0];
+  const { from, into } = await getEvolutions(dexId, evolvesFromDex);
+  const rows = [
+    { label: "Evolves from", pokemon: directions.from && from ? [from] : [] },
+    { label: "Evolves into", pokemon: directions.into ? into : [] },
+  ].filter((row) => row.pokemon.length > 0);
+  return rows.map((row) => (
+    <div key={row.label} className="mt-3 flex flex-wrap items-center gap-2 first:mt-5">
+      <span className="mr-1 text-sm opacity-70">{row.label}</span>
+      <ul aria-label={row.label} className="flex flex-wrap gap-2">
+        {row.pokemon.map((p) => (
+          <li key={p.slug}>
+            <Chip href={`/pokemon/${p.slug}`} strong>
+              {p.nameEn}
+            </Chip>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
 }
 
 /**

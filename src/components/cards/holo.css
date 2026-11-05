@@ -445,7 +445,7 @@
 
 /* ex / V / VMAX: the whole card is foil. */
 .holo[data-profile="holo-full"] .holo__shine {
-  --strength: 0.5;
+  --strength: 0.32;
 }
 
 /* SR / CSR full arts: etched texture catches the light. */
