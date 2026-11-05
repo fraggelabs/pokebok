@@ -93,6 +93,7 @@ export type Database = {
         Row: {
           avg30: number | null;
           card_id: string;
+          cardmarket_id: number | null;
           reverse_avg30: number | null;
           reverse_trend: number | null;
           source_updated_at: string | null;
@@ -102,6 +103,7 @@ export type Database = {
         Insert: {
           avg30?: number | null;
           card_id: string;
+          cardmarket_id?: number | null;
           reverse_avg30?: number | null;
           reverse_trend?: number | null;
           source_updated_at?: string | null;

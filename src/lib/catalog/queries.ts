@@ -209,6 +209,8 @@ export type CardDetail = CardSummary & {
    * the card's standard print, and its reverse holo (shown only if the card has one).
    */
   value: { eur: number | null; reverseEur: number | null; updatedAt: string | null } | null;
+  /** The card's product on Cardmarket, for the link on its page. */
+  cardmarketId: number | null;
   hp: number | null;
   types: string[] | null;
   regulationMark: string | null;
@@ -227,7 +229,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
        illustrators(name, slug),
        sets(id, name_en, logo_url, release_date, card_count_official, series(id, name_en)),
        card_pokemon(pokemon(dex_id, name_en, slug, evolves_from_dex)),
-       card_prices(trend, avg30, reverse_trend, reverse_avg30, source_updated_at)`,
+       card_prices(trend, avg30, reverse_trend, reverse_avg30, source_updated_at, cardmarket_id)`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -268,6 +270,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
         evolvesFromDex: p.evolves_from_dex,
       })),
     value: cardValue(data.card_prices),
+    cardmarketId: data.card_prices?.cardmarket_id ?? null,
   };
 }
 
