@@ -34,9 +34,11 @@ export function HeroStage({
             Collect What You Love
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-pretty opacity-80">
-            <span className="block font-medium">Beyond the price tag, there&apos;s art worth collecting.</span>
-            Explore beautiful Pokémon card illustrations, discover hidden gems, and build a collection inspired
-            by what you love — not what it&apos;s worth.
+            <span className="block font-medium">
+              Beyond the price tag, there&apos;s art worth collecting.
+            </span>
+            Explore beautiful Pokémon card illustrations, discover hidden gems, and build a collection
+            inspired by what you love — not what it&apos;s worth.
           </p>
           {search}
         </div>

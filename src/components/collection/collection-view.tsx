@@ -150,7 +150,7 @@ function Overview({
       </dl>
       {value && (
         <p className="mt-3 text-xs leading-snug text-text-subtle lg:mt-4">
-          Estimated values from Cardmarket price trends.
+          Estimated values from Cardmarket price trends, not counting reverse holo.
         </p>
       )}
     </section>
@@ -256,7 +256,8 @@ function SetList({
   className?: string;
 }) {
   return (
-    <ul className={`grid gap-0.5 ${className}`}>
+    // Touch screens have no hover to show what can be tapped, so each set gets a faint frame.
+    <ul className={`grid gap-0.5 [@media(hover:none)]:gap-2 ${className}`}>
       {sets.map((row) => {
         const percent = setPercent(row.owned, row.total);
         return (
@@ -265,7 +266,7 @@ function SetList({
               href={collectionHref({ setId: row.setId })}
               prefetch={false}
               aria-current={row.setId === currentSet ? "page" : undefined}
-              className="block rounded-2xl px-3 py-2.5 transition hover:bg-surface-sunken aria-[current=page]:bg-surface-sunken"
+              className="block rounded-2xl px-3 py-2.5 transition hover:bg-surface-sunken aria-[current=page]:bg-surface-sunken [@media(hover:none)]:border [@media(hover:none)]:border-border"
             >
               <span className="flex justify-between gap-3 text-sm font-medium">
                 <span className="min-w-0 truncate">{row.name}</span>
@@ -491,11 +492,7 @@ function SetCards({
         <ul className={grid}>
           {slots.map(({ card, status }) => (
             <li key={card.id}>
-              <CardTile
-                card={card}
-                sizes={tileSizes}
-                dimmed={tab === "all" && status !== "owned"}
-              />
+              <CardTile card={card} sizes={tileSizes} dimmed={tab === "all" && status !== "owned"} />
             </li>
           ))}
         </ul>

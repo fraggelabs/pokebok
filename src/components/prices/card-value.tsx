@@ -36,10 +36,17 @@ export function loadValueSettings(): Promise<Settings> {
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" });
 
 /**
- * A card's estimated value on its page, in the viewer's currency. The amount is held back (its
- * space kept) until the currency is known, so a euro figure never flashes before the real one.
+ * A card's estimated value on its page, one per finish, in the viewer's currency. The amounts are
+ * held back (their space kept) until the currency is known, so a euro figure never flashes before
+ * the real one.
  */
-export function CardValue({ eur, updatedAt }: { eur: number; updatedAt: string | null }) {
+export function CardValue({
+  values,
+  updatedAt,
+}: {
+  values: { label: string; eur: number }[];
+  updatedAt: string | null;
+}) {
   const [settings, setSettings] = useState<Settings | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -51,16 +58,22 @@ export function CardValue({ eur, updatedAt }: { eur: number; updatedAt: string |
     };
   }, []);
 
-  const shown = formatValue(eur, settings?.currency ?? DEFAULT_CURRENCY, settings?.rates ?? {});
   const updated = updatedAt ? dateFormat.format(new Date(updatedAt)) : null;
   return (
     <div className="mt-6 inline-flex flex-col rounded-2xl border border-[var(--stage-edge)] bg-panel/60 px-4 py-3">
       <span className="text-xs opacity-75">Estimated value</span>
-      <span
-        className={`font-display text-3xl leading-tight font-extrabold tracking-tight transition-opacity ${settings ? "" : "opacity-0"}`}
-      >
-        {shown}
-      </span>
+      <dl className="my-1.5 flex flex-wrap gap-x-7 gap-y-2">
+        {values.map(({ label, eur }) => (
+          <div key={label}>
+            <dt className="text-[0.8125rem] font-semibold">{label}</dt>
+            <dd
+              className={`font-display text-3xl leading-tight font-extrabold tracking-tight transition-opacity ${settings ? "" : "opacity-0"}`}
+            >
+              {formatValue(eur, settings?.currency ?? DEFAULT_CURRENCY, settings?.rates ?? {})}
+            </dd>
+          </div>
+        ))}
+      </dl>
       <span className="text-xs opacity-75">
         Cardmarket price trend, mostly Near Mint sales{updated ? `, ${updated}` : ""}
       </span>

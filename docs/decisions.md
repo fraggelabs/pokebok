@@ -242,3 +242,14 @@ returns to the OS preference.
   page go to the previous and next card in the set, so that going through a set stays quick.
 - **Trade-off:** registering many cards takes more clicks than the tile buttons did. Accepted; tile buttons can come
   back if the arrows turn out not to be enough.
+
+## 016 — A price per finish, and evolution links on card pages (2026-11-05)
+
+- **Prices:** a card page names the finish of each price, in the same words as the finish switch. Cardmarket's "-holo"
+  figures are its reverse holo prices. TCGdex publishes them for every card, also those without such a print (Base Set
+  Charizard: €124 against €404), so they are shown only for cards with a reverse variant. Collection totals keep using
+  the standard print: the collection doesn't record which finish you own, and the page says so.
+- **Evolutions:** per species, from PokeAPI (`pokemon.evolves_from_dex`), and the import keeps them current. The card's
+  stage decides what applies (`lib/catalog/evolutions.ts`): a Basic Pikachu doesn't evolve from Pichu, and V, VMAX, GX
+  and ex cards don't evolve further. Regional forms share their species' line (a card of Galarian Meowth also lists
+  Persian).

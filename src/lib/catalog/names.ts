@@ -1,6 +1,6 @@
 /** Name helpers for the catalog: Pokédex lookups, URL slugs and card number ordering. */
 
-export type Species = { dexId: number; nameEn: string };
+export type Species = { dexId: number; nameEn: string; evolvesFromDex?: number | null };
 
 /**
  * Finds the species named in a card name when the source has no Pokédex number. Names match

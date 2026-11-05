@@ -10,6 +10,18 @@ test("card pages show an estimated value in euros to visitors", async ({ page })
   await expect(value(page)).toContainText("Cardmarket price trend");
 });
 
+test("a card printed in two finishes names the finish of each price", async ({ page }) => {
+  await page.goto("/cards/sv03.5-002");
+  await expect(value(page).getByText("No foil", { exact: true })).toBeVisible();
+  await expect(value(page).getByText("Reverse holo", { exact: true })).toBeVisible();
+  await expect(value(page)).toContainText(/No foil\s*€[\d,.]+\s*Reverse holo\s*€[\d,.]+/);
+
+  // A card with one finish has one price, also when Cardmarket lists a figure for another.
+  await page.goto("/cards/sv03.5-199");
+  await expect(value(page).getByText("Reverse holo", { exact: true })).toHaveCount(0);
+  await expect(value(page).locator("dd")).toHaveCount(1);
+});
+
 test("a chosen currency is used for card values and the collection's total", async ({ page }) => {
   const user = await createTestUser();
   try {
@@ -28,7 +40,9 @@ test("a chosen currency is used for card values and the collection's total", asy
     await page.goto("/collection");
     const overview = page.getByRole("region", { name: "Overview" });
     await expect(overview.getByText("Owned", { exact: true }).locator("..")).toContainText(/SEK\s[\d,]+/);
-    await expect(overview).toContainText("Estimated values from Cardmarket price trends.");
+    await expect(overview).toContainText(
+      "Estimated values from Cardmarket price trends, not counting reverse holo.",
+    );
   } finally {
     await deleteTestUser(user);
   }
