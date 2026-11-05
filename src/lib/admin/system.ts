@@ -1,11 +1,14 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 
 /**
- * What the System page shows. import_runs is closed to the site's users, so this reads with the
- * secret key: call it only after requireAdmin(). Cache refreshes and effect updates are logged in
- * the same table as imports, under their own source.
+ * What the System page shows. import_runs is closed to the site's users, so these need the
+ * secret-key client: admin code gets it from requireAdminClient(). Cache refreshes and effect
+ * updates are logged in the same table as imports, under their own source.
  */
+
+type Db = SupabaseClient<Database>;
 
 const SOURCE = {
   sync: "tcgdex-daily",
@@ -24,24 +27,24 @@ export type Run = {
 };
 
 /** Logs a finished action. Its failure must not undo or fail what was already done. */
-async function logRun(source: string, stats: Record<string, string | number>) {
+async function logRun(db: Db, source: string, stats: Record<string, string | number>) {
   const now = new Date().toISOString();
-  const { error } = await createAdminClient()
+  const { error } = await db
     .from("import_runs")
     .insert({ source, status: "succeeded", started_at: now, finished_at: now, stats });
   if (error) console.error(`Could not log ${source}`, error.message);
 }
 
-export function logCacheRefresh(reason: CacheRefreshReason) {
-  return logRun(SOURCE.cache, { reason });
+export function logCacheRefresh(db: Db, reason: CacheRefreshReason) {
+  return logRun(db, SOURCE.cache, { reason });
 }
 
-export function logEffectUpdate(cards: number) {
-  return logRun(SOURCE.effects, { cards });
+export function logEffectUpdate(db: Db, cards: number) {
+  return logRun(db, SOURCE.effects, { cards });
 }
 
-async function latestRun(source: string): Promise<Run | null> {
-  const { data, error } = await createAdminClient()
+async function latestRun(db: Db, source: string): Promise<Run | null> {
+  const { data, error } = await db
     .from("import_runs")
     .select("started_at, finished_at, status, stats, error")
     .eq("source", source)
@@ -67,12 +70,11 @@ export type SystemStatus = {
   prices: { updatedAt: string | null; withValue: number; withLink: number };
 };
 
-export async function getSystemStatus(): Promise<SystemStatus> {
-  const db = createAdminClient();
+export async function getSystemStatus(db: Db): Promise<SystemStatus> {
   const [sync, cache, effects, sets, latestPrice, withValue, withLink] = await Promise.all([
-    latestRun(SOURCE.sync),
-    latestRun(SOURCE.cache),
-    latestRun(SOURCE.effects),
+    latestRun(db, SOURCE.sync),
+    latestRun(db, SOURCE.cache),
+    latestRun(db, SOURCE.effects),
     db.from("sets").select("card_count_listed, card_count_with_image"),
     db
       .from("card_prices")

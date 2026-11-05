@@ -38,12 +38,17 @@ rules:
   - id: secret-key-client-outside-allowed-places
     message: >-
       The secret-key (admin) client bypasses Row Level Security. It is only allowed for deleting
-      the user's own auth account and for the cron import; ask before using it anywhere else.
+      the user's own auth account, for the cron import, and for admin code through
+      requireAdminClient(), which checks the role first; ask before using it anywhere else.
     severity: ERROR
     languages: [typescript]
     paths:
       include: ["src/"]
-      exclude: ["src/lib/supabase/admin.ts", "src/app/account/actions.ts", "src/app/api/cron/daily/route.ts"]
+      exclude:
+        - "src/lib/supabase/admin.ts"
+        - "src/app/account/actions.ts"
+        - "src/app/api/cron/daily/route.ts"
+        - "src/lib/admin/privileged.ts"
     pattern: createAdminClient(...)
 
   - id: secret-env-in-app-code

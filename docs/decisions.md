@@ -361,7 +361,7 @@ returns to the OS preference.
   and Cardmarket links. It has buttons for refreshing the cache, importing now and updating effects. Effects show the list
   first, and the update stops if the list has changed since. It refreshes the cache by itself when any card changed.
 - **Log:** cache refreshes and effect updates are logged in `import_runs` under their own source, so this needed no schema
-  change. The page reads and writes with the secret key, always after `requireAdmin()`, as `import_runs` is closed to the
+  change. The page reads and writes with the secret key, only through `requireAdminClient()`, as `import_runs` is closed to the
   site's users. "Last cache refresh" means a refresh of the whole cache; single pages also refresh by themselves.
 - **Left out:** starting the price job, which runs on GitHub and would need a GitHub key at Vercel; deleting data and
   backups, where a misclick would cost too much.

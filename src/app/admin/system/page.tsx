@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/button";
-import { requireAdmin } from "@/lib/admin/auth";
+import { requireAdminClient } from "@/lib/admin/privileged";
 import { getSystemStatus, type Run } from "@/lib/admin/system";
 import { systemResult } from "@/lib/admin/system-result";
 import { groupEffectChanges, planEffectChanges } from "@/lib/catalog/apply-effects";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { AdminSkeleton, Panel } from "../ui";
 import { applyEffects, importNow, refreshCacheNow } from "./actions";
 import { RunButton } from "./run-button";
@@ -40,8 +39,8 @@ async function AdminSystemContent({
 }: {
   searchParams: PageProps<"/admin/system">["searchParams"];
 }) {
-  await requireAdmin();
-  const [params, status] = await Promise.all([searchParams, getSystemStatus()]);
+  const db = await requireAdminClient();
+  const [params, status] = await Promise.all([searchParams, getSystemStatus(db)]);
   const result = systemResult(params);
   const missing = status.cards.listed - status.cards.withImage;
   const cacheReason = REASONS[String(status.cache?.stats?.reason)];
@@ -153,7 +152,7 @@ function RunSummary({ run }: { run: Run | null }) {
 }
 
 async function EffectPreview() {
-  const { cards, changes } = await planEffectChanges(createAdminClient());
+  const { cards, changes } = await planEffectChanges(await requireAdminClient());
   if (!changes.length)
     return <p className="text-sm">No cards need changing, out of {cards.toLocaleString("en")} checked.</p>;
   return (

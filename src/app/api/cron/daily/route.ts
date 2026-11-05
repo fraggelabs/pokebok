@@ -25,10 +25,11 @@ export async function GET(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const result = await runDailySync(createAdminClient());
+    const db = createAdminClient();
+    const result = await runDailySync(db);
     if (result.importedSets.length) {
       revalidateTag("catalog", "max");
-      await logCacheRefresh("import");
+      await logCacheRefresh(db, "import");
     }
     return NextResponse.json(result);
   } catch (error) {
