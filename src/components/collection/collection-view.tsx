@@ -150,7 +150,7 @@ function Overview({
       </dl>
       {value && (
         <p className="mt-3 text-xs leading-snug text-text-subtle lg:mt-4">
-          Estimated values from Cardmarket price trends, not counting reverse holo.
+          Estimated values from Cardmarket price trends, not counting reverse holo or cards without a value.
         </p>
       )}
     </section>

@@ -8,7 +8,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { fetchJson, mapPool, TCGDEX_API } from "../src/lib/import/tcgdex";
-import { cardmarketProductId, withoutSharedProductIds } from "../src/lib/prices/cardmarket";
+import { cardmarketProductId, withoutSharedProducts } from "../src/lib/prices/cardmarket";
 import { CURRENCIES } from "../src/lib/prices/values";
 
 // The "-holo" figures are Cardmarket's reverse holo prices. They are published for every card, also
@@ -69,7 +69,6 @@ async function main() {
   console.log(`Cards: ${ids.length}`);
 
   let done = 0;
-  let priced = 0;
   const rows = await mapPool(ids, 4, async (id) => {
     // One failed card (after retries) shouldn't stop the run: it keeps yesterday's price.
     const card = await fetchJson<PricedCard>(`${TCGDEX_API}/cards/${encodeURIComponent(id)}`).catch(
@@ -78,7 +77,7 @@ async function main() {
     if (++done % 1000 === 0) console.log(`  ${done}/${ids.length}`);
     const cm = card?.pricing?.cardmarket;
     if (!card) return null;
-    const row = {
+    return {
       card_id: id,
       cardmarket_id: cardmarketProductId(cm?.idProduct),
       trend: amount(cm?.trend),
@@ -88,16 +87,15 @@ async function main() {
       source_updated_at: cm?.updated ?? null,
       updated_at: new Date().toISOString(),
     };
-    if (row.trend || row.avg30) priced++;
-    return row;
   });
 
   // With --sets, an id shared with a card outside those sets isn't noticed until the next full run.
-  const fresh = withoutSharedProductIds(rows.filter((r): r is NonNullable<typeof r> => r !== null));
+  const fresh = withoutSharedProducts(rows.filter((r): r is NonNullable<typeof r> => r !== null));
   for (let i = 0; i < fresh.length; i += WRITE_BATCH) {
     const { error } = await db.from("card_prices").upsert(fresh.slice(i, i + WRITE_BATCH));
     if (error) throw new Error(`card_prices: ${error.message}`);
   }
+  const priced = fresh.filter((r) => r.trend || r.avg30).length;
   const linked = fresh.filter((r) => r.cardmarket_id !== null).length;
   console.log(
     `Prices: ${fresh.length} cards checked, ${priced} with a value, ${linked} with a Cardmarket link`,

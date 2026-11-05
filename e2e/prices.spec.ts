@@ -33,6 +33,14 @@ test("card pages link to the card on Cardmarket in a new tab", async ({ page }) 
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 });
 
+test("a card sharing a Cardmarket product with another shows no value and no link", async ({ page }) => {
+  // TCGdex gives Stonjourner the id and price of Stonjourner V on the next number.
+  await page.goto("/cards/swsh1-114");
+  await expect(page.getByRole("heading", { name: /Stonjourner/ }).first()).toBeVisible();
+  await expect(page.getByText("Estimated value", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /See offers on Cardmarket/ })).toHaveCount(0);
+});
+
 test("a chosen currency is used for card values and the collection's total", async ({ page }) => {
   const user = await createTestUser();
   try {
@@ -52,7 +60,7 @@ test("a chosen currency is used for card values and the collection's total", asy
     const overview = page.getByRole("region", { name: "Overview" });
     await expect(overview.getByText("Owned", { exact: true }).locator("..")).toContainText(/SEK\s[\d,]+/);
     await expect(overview).toContainText(
-      "Estimated values from Cardmarket price trends, not counting reverse holo.",
+      "Estimated values from Cardmarket price trends, not counting reverse holo or cards without a value.",
     );
   } finally {
     await deleteTestUser(user);

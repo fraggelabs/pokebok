@@ -270,3 +270,28 @@ returns to the OS preference.
   as commercial use on Hobby, so the link stays neutral.
 - **One link per card:** both finishes share one Cardmarket page, where the buyer filters on reverse holo (Filter →
   Extra → Reverse Holo). An `isReverseHolo=Y` parameter on the link was lost in Cardmarket's redirect when tried once.
+
+## 018 — No estimated value on cards sharing a Cardmarket product (2026-11-05)
+
+- **Problem:** TCGdex gives cards that share a product id (decision 017) the same prices, so at least one card in each
+  group shows another card's price. Of 21,291 catalog cards on 2026-11-05, 1,807 in 865 groups shared an id (1,804 with
+  a price), so at least 942 show a price that isn't theirs. They held €75,868 of the catalog's summed €343,841 (22%).
+- **Checked against Cardmarket's pages:** `xyp-XY101` Mewtwo showed €5,550, the price of an XY Promos Mew with no offers
+  (Mewtwo's own products are about €16–20). `ex4-6` Team Aqua's Walrein showed €131.01, Jolteon's price (its own trend:
+  €3.26). `ecard3-33` Vaporeon showed €1,048.64, another print's price (its own: €15.82). Small amounts are wrong too:
+  `swsh1-114` Stonjourner showed Stonjourner V's €1.43.
+- **What:** the nightly job clears the prices along with the id on every card in such a group
+  (`withoutSharedProducts`). Those cards show no value and no link, as cards without Cardmarket data already do.
+- **Collection totals:** `my_collection_value` is unchanged: cards without a value already add nothing to the sums or
+  the priced count. A total may therefore be too low, but is no longer inflated by another card's price, and the
+  collection page says that cards without a value aren't counted.
+- **Rejected:** keeping the price on the card whose name matches Cardmarket's product. This works for only 205 of the 865
+  groups, since most share one name (holo and non-holo prints, say), and needs a second data source for little gain.
+  Filling in the right prices from Cardmarket's own product list is a possible later step, but matching cards by name is
+  unreliable: many products share a name, and the list has no card numbers.
+- **Limits:** one card in each group loses a correct price. A run with `--sets` can't see an id shared with a card
+  outside those sets, so it may restore a price until the next full run; production's nightly run covers every card. A
+  card whose fetch fails keeps yesterday's row, so its partners may show a price for that one night. Card pages are
+  cached for up to a week, so publishing needs the `catalog` cache refreshed once after the first nightly run. Without
+  that, pages already cached keep the old value until they next refresh.
+- **Rollback:** revert the change; the next nightly run restores the prices.

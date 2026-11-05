@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardmarketProductId, cardmarketUrl, withoutSharedProductIds } from "./cardmarket";
+import { cardmarketProductId, cardmarketUrl, withoutSharedProducts } from "./cardmarket";
 
 describe("cardmarketProductId", () => {
   it("keeps a positive whole number", () => {
@@ -14,22 +14,36 @@ describe("cardmarketProductId", () => {
   );
 });
 
-describe("withoutSharedProductIds", () => {
-  it("clears an id on every card that shares it and keeps the rest", () => {
+describe("withoutSharedProducts", () => {
+  const prices = { trend: 131.01, avg30: 120, reverse_trend: 9, reverse_avg30: 8 };
+  const none = { trend: null, avg30: null, reverse_trend: null, reverse_avg30: null };
+
+  it("clears the id and prices on every card sharing an id, and keeps the rest", () => {
     const rows = [
-      { card_id: "a", cardmarket_id: 1 },
-      { card_id: "b", cardmarket_id: 1 },
-      { card_id: "c", cardmarket_id: 2 },
-      { card_id: "d", cardmarket_id: null },
-      { card_id: "e", cardmarket_id: null },
+      { card_id: "a", cardmarket_id: 1, ...prices },
+      { card_id: "b", cardmarket_id: 1, ...prices },
+      { card_id: "c", cardmarket_id: 2, ...prices },
+      { card_id: "d", cardmarket_id: null, ...none },
+      { card_id: "e", cardmarket_id: null, ...none },
     ];
-    expect(withoutSharedProductIds(rows)).toEqual([
-      { card_id: "a", cardmarket_id: null },
-      { card_id: "b", cardmarket_id: null },
-      { card_id: "c", cardmarket_id: 2 },
-      { card_id: "d", cardmarket_id: null },
-      { card_id: "e", cardmarket_id: null },
+    expect(withoutSharedProducts(rows)).toEqual([
+      { card_id: "a", cardmarket_id: null, ...none },
+      { card_id: "b", cardmarket_id: null, ...none },
+      { card_id: "c", cardmarket_id: 2, ...prices },
+      { card_id: "d", cardmarket_id: null, ...none },
+      { card_id: "e", cardmarket_id: null, ...none },
     ]);
+  });
+
+  it("keeps other columns on a cleared card", () => {
+    const rows = [
+      { card_id: "a", cardmarket_id: 1, ...prices, source_updated_at: "2026-11-05" },
+      { card_id: "b", cardmarket_id: 1, ...prices, source_updated_at: "2026-11-05" },
+    ];
+    expect(withoutSharedProducts(rows)[0]).toMatchObject({
+      card_id: "a",
+      source_updated_at: "2026-11-05",
+    });
   });
 });
 
