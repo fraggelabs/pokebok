@@ -352,3 +352,16 @@ returns to the OS preference.
 - **Not confirmed:** no readable source describes the foil texture of any gallery card. Bulbapedia and TCGCollector refuse
   automated reads. So Silver Tempest's V and VMAX cards (`holo-full`) differ from the same class in other galleries
   (Ultra Rare, textured).
+
+## 024 — A System page in the admin area (2026-11-06)
+
+- **Why:** refreshing the cache, importing and updating effects could only be done through Claude, and nothing showed when
+  the jobs had last run.
+- **What:** `/admin/system` shows the last import, cache refresh, effect update and price update, and counts of cards, prices
+  and Cardmarket links. It has buttons for refreshing the cache, importing now and updating effects. Effects show the list
+  first, and the update stops if the list has changed since. It refreshes the cache by itself when any card changed.
+- **Log:** cache refreshes and effect updates are logged in `import_runs` under their own source, so this needed no schema
+  change. The page reads and writes with the secret key, always after `requireAdmin()`, as `import_runs` is closed to the
+  site's users. "Last cache refresh" means a refresh of the whole cache; single pages also refresh by themselves.
+- **Left out:** starting the price job, which runs on GitHub and would need a GitHub key at Vercel; deleting data and
+  backups, where a misclick would cost too much.

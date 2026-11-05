@@ -161,4 +161,24 @@ test.describe("admin", () => {
       await db.from("tags").delete().eq("id", tag!.id);
     }
   });
+
+  test("an admin can see the system status and refresh the cache", async ({ page }) => {
+    user = await createTestUser();
+    await admin().auth.admin.updateUserById(user.id, { app_metadata: { role: "admin" } });
+    await enrollTotp(user);
+    await signIn(page, user, "/admin/system");
+
+    await expect(page.getByRole("heading", { level: 1, name: "System" })).toBeVisible();
+    await expect(page.getByText("Last price update")).toBeVisible();
+
+    await page.getByRole("button", { name: "Refresh the cache" }).click();
+    await expect(page.getByRole("status")).toContainText("The cache was refreshed.");
+    const refreshed = page.getByText("Last cache refresh").locator("xpath=following-sibling::dd[1]");
+    await expect(refreshed).toContainText("(the button on this page)");
+
+    await page.getByRole("link", { name: "Check for changes" }).click();
+    await expect(page.getByText(/cards would change|No cards need changing/)).toBeVisible({
+      timeout: 30_000,
+    });
+  });
 });
