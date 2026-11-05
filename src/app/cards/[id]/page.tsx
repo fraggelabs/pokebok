@@ -14,10 +14,11 @@ import { FeatureCarousel, SectionHeader } from "@/components/discovery/sections"
 import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
 import { buttonClasses, iconButton } from "@/components/ui/button";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
 import { formatReleaseDate, printedNumber, setNeighbours } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
+import { cardmarketUrl } from "@/lib/prices/cardmarket";
 import {
   getCard,
   getEvolutions,
@@ -162,6 +163,20 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               {values.length > 0 && (
                 <div>
                   <CardValue values={values} updatedAt={card.value?.updatedAt ?? null} />
+                </div>
+              )}
+              {card.cardmarketId && (
+                <div className="mt-3">
+                  <a
+                    href={cardmarketUrl(card.cardmarketId)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClasses("secondary", "sm")}
+                  >
+                    See offers on Cardmarket
+                    <ExternalLinkIcon className="size-3.5" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
                 </div>
               )}
               <div className="mt-8">

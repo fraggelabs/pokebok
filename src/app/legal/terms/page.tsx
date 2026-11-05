@@ -8,13 +8,16 @@ export const metadata: Metadata = { title: "Terms of Service" };
 export default function TermsPage() {
   const email = contactEmail();
   return (
-    <LegalPage title="Terms of Service" updated="November 4, 2026">
+    <LegalPage title="Terms of Service" updated="November 5, 2026">
       <h2>The service</h2>
       <p>
         PokeBok is a free, non-commercial fan site for browsing the English Pokémon card catalog by set,
         theme, illustrator and Pokémon, and for keeping a personal collection list and wishlist. It is not a
-        marketplace and has no connection to buying or selling cards. By creating an account you accept these
-        terms.
+        marketplace and does not sell cards. By creating an account you accept these terms.
+      </p>
+      <p>
+        Card pages can link to the same card on Cardmarket. PokeBok is not paid for these links. Anything you
+        buy there is between you and the seller, under Cardmarket&apos;s terms.
       </p>
 
       <h2>Who can use it</h2>

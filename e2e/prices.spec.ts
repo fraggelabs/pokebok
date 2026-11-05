@@ -22,6 +22,17 @@ test("a card printed in two finishes names the finish of each price", async ({ p
   await expect(value(page).locator("dd")).toHaveCount(1);
 });
 
+test("card pages link to the card on Cardmarket in a new tab", async ({ page }) => {
+  await page.goto("/cards/sv03.5-199");
+  const link = page.getByRole("link", { name: /See offers on Cardmarket/ });
+  await expect(link).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.cardmarket\.com\/en\/Pokemon\/Products\?idProduct=\d+$/,
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+});
+
 test("a chosen currency is used for card values and the collection's total", async ({ page }) => {
   const user = await createTestUser();
   try {

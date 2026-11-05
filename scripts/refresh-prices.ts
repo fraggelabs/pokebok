@@ -8,12 +8,14 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { fetchJson, mapPool, TCGDEX_API } from "../src/lib/import/tcgdex";
+import { cardmarketProductId, withoutSharedProductIds } from "../src/lib/prices/cardmarket";
 import { CURRENCIES } from "../src/lib/prices/values";
 
 // The "-holo" figures are Cardmarket's reverse holo prices. They are published for every card, also
 // those without a reverse holo print, so the card page decides whether to show them.
 type Cardmarket = {
   updated?: string;
+  idProduct?: number | null;
   trend?: number | null;
   avg30?: number | null;
   "trend-holo"?: number | null;
@@ -78,6 +80,7 @@ async function main() {
     if (!card) return null;
     const row = {
       card_id: id,
+      cardmarket_id: cardmarketProductId(cm?.idProduct),
       trend: amount(cm?.trend),
       avg30: amount(cm?.avg30),
       reverse_trend: amount(cm?.["trend-holo"]),
@@ -89,12 +92,16 @@ async function main() {
     return row;
   });
 
-  const fresh = rows.filter((r): r is NonNullable<typeof r> => r !== null);
+  // With --sets, an id shared with a card outside those sets isn't noticed until the next full run.
+  const fresh = withoutSharedProductIds(rows.filter((r): r is NonNullable<typeof r> => r !== null));
   for (let i = 0; i < fresh.length; i += WRITE_BATCH) {
     const { error } = await db.from("card_prices").upsert(fresh.slice(i, i + WRITE_BATCH));
     if (error) throw new Error(`card_prices: ${error.message}`);
   }
-  console.log(`Prices: ${fresh.length} cards checked, ${priced} with a value`);
+  const linked = fresh.filter((r) => r.cardmarket_id !== null).length;
+  console.log(
+    `Prices: ${fresh.length} cards checked, ${priced} with a value, ${linked} with a Cardmarket link`,
+  );
 }
 
 main().catch((error) => {

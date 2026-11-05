@@ -253,3 +253,20 @@ returns to the OS preference.
   stage decides what applies (`lib/catalog/evolutions.ts`): a Basic Pikachu doesn't evolve from Pichu, and V, VMAX, GX
   and ex cards don't evolve further. Regional forms share their species' line (a card of Galarian Meowth also lists
   Persian).
+
+## 017 — A plain link to Cardmarket, without commission (2026-11-05)
+
+- **What:** a card page links to the card on Cardmarket ("See offers on Cardmarket"), using the product id TCGdex
+  publishes (`card_prices.cardmarket_id`). Without an id there is no link. Cardmarket because the site's prices already
+  come from there, and it serves European buyers.
+- **Wrong ids:** of 23,771 cards at TCGdex on 2026-11-05, 20,086 had an id and 1,807 of those shared it with another
+  card (Stonjourner and Stonjourner V; `ex2` and `ex4`). The nightly job clears shared ids, so those cards have no
+  link. Checked against Cardmarket's product list, every id exists; the only clearly wrong unshared ids found were three
+  in `tk-sm-r`. Cards sharing an id also show the same price, which this decision doesn't change.
+- **Why no commission:** earning from the links would be legal, but needs clear advertising labels, most likely Vercel
+  Pro, tax reporting, and dropping "non-commercial" from the site. It would also make earning money from Pokémon's card
+  images harder to defend, and the income looks very small. A commission setup needs a new assessment first.
+- **Wording:** "See offers" rather than "Buy", as the site sells nothing. Vercel lists advertising the sale of a product
+  as commercial use on Hobby, so the link stays neutral.
+- **One link per card:** both finishes share one Cardmarket page, where the buyer filters on reverse holo (Filter →
+  Extra → Reverse Holo). An `isReverseHolo=Y` parameter on the link was lost in Cardmarket's redirect when tried once.
