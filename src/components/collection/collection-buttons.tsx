@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +14,7 @@ type Status = "loading" | "signed-out" | "ready";
  * user's own rows, and user_id is filled in by the database, never sent from here.
  */
 export function CollectionButtons({ cardId }: { cardId: string }) {
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("loading");
   const [owned, setOwned] = useState(false);
   const [wished, setWished] = useState(false);
@@ -56,6 +58,8 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
       setOwned(!active);
       if (!active) setWished(false); // owning a card removes it from the wishlist
     } else setWished(!active);
+    // Forget the pages the browser kept, so that going back to the collection shows this change.
+    router.refresh();
   }
 
   if (status === "loading") return <div className="h-11 w-56 animate-pulse rounded-full bg-surface-sunken" />;

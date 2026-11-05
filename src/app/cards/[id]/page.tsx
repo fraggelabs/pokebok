@@ -12,12 +12,12 @@ import { CollectionButtons } from "@/components/collection/collection-buttons";
 import { FeatureCarousel, SectionHeader } from "@/components/discovery/sections";
 import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
-import { buttonClasses } from "@/components/ui/button";
-import { ChevronLeftIcon } from "@/components/ui/icons";
+import { buttonClasses, iconButton } from "@/components/ui/button";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
-import { formatReleaseDate, printedNumber } from "@/lib/catalog/display";
+import { formatReleaseDate, printedNumber, setNeighbours } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
-import { getCard, getFeaturedCardIds, getRelatedCards, type CardDetail } from "@/lib/catalog/queries";
+import { getCard, getFeaturedCardIds, getRelatedCards, getSet, type CardDetail } from "@/lib/catalog/queries";
 
 export async function generateStaticParams() {
   return (await getFeaturedCardIds()).map((id) => ({ id }));
@@ -68,12 +68,18 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   return (
     <PageContainer>
       <div className="grid grid-cols-1 gap-6">
-        <nav aria-label="Breadcrumb">
-          <Link href={setHref} className={buttonClasses("ghost", "sm", "-ml-2")}>
-            <ChevronLeftIcon className="size-4" />
-            {card.set.nameEn}
-          </Link>
-        </nav>
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="-ml-2 min-w-0">
+            <Link href={setHref} className={buttonClasses("ghost", "sm", "max-w-full")}>
+              <ChevronLeftIcon className="size-4 shrink-0" />
+              <span className="truncate">{card.set.nameEn}</span>
+            </Link>
+          </nav>
+          {/* The arrows wait for the set's card list; the big image shouldn't. */}
+          <Suspense fallback={null}>
+            <SetStepper card={card} />
+          </Suspense>
+        </div>
 
         <section
           aria-labelledby="card-title"
@@ -147,7 +153,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                 </div>
               )}
               <div className="mt-8">
-                <CollectionButtons cardId={card.id} />
+                <CollectionButtons key={card.id} cardId={card.id} />
               </div>
               <AdminCardLink cardId={card.id} />
             </div>
@@ -165,6 +171,55 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
         </Suspense>
       </div>
     </PageContainer>
+  );
+}
+
+/**
+ * Previous and next card in the set's order, for going through a set card by card. At either end
+ * of the set the arrow stays in place, greyed out, so the other one doesn't move under the pointer.
+ */
+async function SetStepper({ card }: { card: CardDetail }) {
+  const set = await getSet(card.set.id);
+  if (!set) return null;
+  const { position, total, previous, next } = setNeighbours(set.cards, card.id);
+  if (!position || total < 2) return null;
+  return (
+    <nav aria-label="Cards in this set" className="flex shrink-0 items-center gap-1">
+      <StepLink direction="Previous" card={previous} />
+      <span className="px-1 font-mono text-xs text-text-muted tabular-nums">
+        {position} / {total}
+      </span>
+      <StepLink direction="Next" card={next} />
+    </nav>
+  );
+}
+
+function StepLink({
+  direction,
+  card,
+}: {
+  direction: "Previous" | "Next";
+  card: { id: string; nameEn: string } | null;
+}) {
+  const Icon = direction === "Previous" ? ChevronLeftIcon : ChevronRightIcon;
+  const classes = `${iconButton} max-sm:size-11`;
+  if (!card) {
+    return (
+      <span aria-hidden className={`${classes} pointer-events-none opacity-30`}>
+        <Icon className="size-5" />
+      </span>
+    );
+  }
+  return (
+    // No prefetch: it would make Vercel render and store each neighbour (ISR writes, see CardTile).
+    <Link
+      href={`/cards/${encodeURIComponent(card.id)}`}
+      prefetch={false}
+      aria-label={`${direction} card: ${card.nameEn}`}
+      className={classes}
+    >
+      <Icon className="size-5" />
+    </Link>
   );
 }
 

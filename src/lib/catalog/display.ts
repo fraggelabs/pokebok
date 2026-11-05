@@ -22,6 +22,17 @@ export function printedNumber(localId: string, officialCount: number | null): st
   return officialCount && /^\d+$/.test(localId) ? `${localId}/${officialCount}` : localId;
 }
 
+/** A card's place in its set, and the cards either side of it. Position 0: it isn't in the list. */
+export function setNeighbours<T extends { id: string }>(cards: T[], id: string) {
+  const index = cards.findIndex((card) => card.id === id);
+  return {
+    position: index + 1,
+    total: cards.length,
+    previous: index > 0 ? cards[index - 1] : null,
+    next: index >= 0 && index < cards.length - 1 ? cards[index + 1] : null,
+  };
+}
+
 export function formatReleaseDate(date: string | null, style: "long" | "year" = "long"): string | null {
   if (!date) return null;
   const parsed = new Date(`${date}T00:00:00Z`);

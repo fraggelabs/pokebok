@@ -32,7 +32,6 @@ import {
   type CollectionValue,
 } from "@/lib/collection/queries";
 import { AutoSubmitSelect } from "./auto-submit-select";
-import { CollectionStatus } from "./quick-collect";
 
 /**
  * The collection is one page: the heading stays put, a side menu picks what to show (owned,
@@ -103,7 +102,6 @@ export async function CollectionView({
         </aside>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:rounded-3xl lg:border lg:border-panel-edge lg:bg-panel lg:p-6 lg:shadow-panel">
-          <CollectionStatus key={`${location.mode}-${location.setId}-${location.tab}`} />
           {set ? (
             <SetCards
               cards={set.cards}
@@ -389,7 +387,6 @@ function ListCards({
                 card={card}
                 sizes={tileSizes}
                 priority={i < 6}
-                wishlisted={mode === "all" && wishlistIds.has(card.id)}
                 dimmed={mode === "all" && wishlistIds.has(card.id)}
               />
             </li>
@@ -497,7 +494,6 @@ function SetCards({
               <CardTile
                 card={card}
                 sizes={tileSizes}
-                wishlisted={tab === "all" && status === "wishlist"}
                 dimmed={tab === "all" && status !== "owned"}
               />
             </li>
