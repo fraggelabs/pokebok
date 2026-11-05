@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { findChangedSets, planBatch } from "./daily-sync";
 import {
   assignIllustratorSlugs,
+  fetchCardDetails,
   fetchSetList,
+  fetchSets,
   findMissingImages,
   TCGDEX_API,
   type FetchJson,
@@ -71,6 +73,39 @@ describe("fetchSetList", () => {
     };
     const get = (async (url: string) => responses[url] ?? null) as FetchJson;
     expect((await fetchSetList(get)).map((s) => s.id)).toEqual(["sv03.5", "me03"]);
+  });
+});
+
+describe("gallery images", () => {
+  const gallery = {
+    id: "swsh10tg",
+    name: "Astral Radiance Trainer Gallery",
+    serie: { id: "swsh", name: "Sword & Shield" },
+    cards: [
+      { id: "swsh10tg-TG01", localId: "TG01", name: "Abomasnow" },
+      { id: "swsh10tg-TG02", localId: "TG02", name: "Flapple", image: "https://listed/TG02" },
+    ],
+  };
+  const responses: Record<string, unknown> = {
+    [`${TCGDEX_API}/sets/swsh10tg`]: gallery,
+    [`${TCGDEX_API}/sets/swsh10`]: { ...gallery, id: "swsh10", cards: [gallery.cards[0]] },
+    [`${TCGDEX_API}/cards/swsh10tg-TG01`]: { id: "swsh10tg-TG01", localId: "TG01" },
+    [`${TCGDEX_API}/cards/swsh10tg-TG02`]: { id: "swsh10tg-TG02", localId: "TG02" },
+  };
+  const get = (async (url: string) => responses[url] ?? null) as FetchJson;
+  const expected = "https://assets.tcgdex.net/en/swsh/swsh10/TG01";
+
+  it("points cards without a listed image at the set they were printed in", async () => {
+    const [set] = await fetchSets(get, ["swsh10tg"]);
+    expect(set.cards.map((c) => c.image)).toEqual([expected, "https://listed/TG02"]);
+
+    const details = await fetchCardDetails(get, [set]);
+    expect(details.map((d) => d.card?.image)).toEqual([expected, "https://listed/TG02"]);
+  });
+
+  it("leaves other sets alone", async () => {
+    const [set] = await fetchSets(get, ["swsh10"]);
+    expect(set.cards[0].image).toBeUndefined();
   });
 });
 
