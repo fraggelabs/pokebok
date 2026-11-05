@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { connection, NextResponse, type NextRequest } from "next/server";
+import { logCacheRefresh } from "@/lib/admin/system";
 import { runDailySync } from "@/lib/import/daily-sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,7 +26,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const result = await runDailySync(createAdminClient());
-    if (result.importedSets.length) revalidateTag("catalog", "max");
+    if (result.importedSets.length) {
+      revalidateTag("catalog", "max");
+      await logCacheRefresh("import");
+    }
     return NextResponse.json(result);
   } catch (error) {
     console.error("Daily sync failed", error);

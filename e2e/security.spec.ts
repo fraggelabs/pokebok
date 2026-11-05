@@ -211,7 +211,7 @@ test.describe("protected endpoints", () => {
     await signIn(page, alice, "/collection");
     // The page streams, so the HTTP status is sent before the role check finishes (200); what
     // matters is that nothing of the admin area is shown.
-    for (const path of ["/admin", "/admin/review", "/admin/tags", `/admin/cards/${CARD}`]) {
+    for (const path of ["/admin", "/admin/review", "/admin/tags", "/admin/system", `/admin/cards/${CARD}`]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1, name: "Not found" }), path).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Admin" }), path).toHaveCount(0);

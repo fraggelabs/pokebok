@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/review", label: "Tag review" },
   { href: "/admin/tags", label: "Tags" },
   { href: "/admin/releases", label: "Upcoming releases" },
+  { href: "/admin/system", label: "System" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

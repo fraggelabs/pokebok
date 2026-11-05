@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
+import { logCacheRefresh } from "@/lib/admin/system";
 import { readString } from "@/lib/auth/validation";
 import { isEffectProfile } from "@/lib/catalog/effects";
 
@@ -231,6 +232,7 @@ export async function setCardEffect(formData: FormData) {
   }
   // Card pages and tiles are cached with the catalog.
   updateTag("catalog");
+  await logCacheRefresh("card effect");
   refresh();
 }
 
