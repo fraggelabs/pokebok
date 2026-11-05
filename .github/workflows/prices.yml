@@ -1,6 +1,6 @@
 # Nightly refresh of estimated card values (Cardmarket via TCGdex) and exchange rates (ECB).
 # Needs repository secrets: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY (the same as backup.yml).
-# Cardmarket updates its figures once a day; card pages pick the new values up within the hour.
+# Cardmarket updates its figures once a day; card pages read the new values in the browser.
 name: Refresh card values
 
 on:

@@ -14,11 +14,10 @@ import { FeatureCarousel, SectionHeader } from "@/components/discovery/sections"
 import { getCardTags } from "@/lib/discovery/queries";
 import { PageContainer } from "@/components/layout/page-intro";
 import { buttonClasses, iconButton } from "@/components/ui/button";
-import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
 import { formatReleaseDate, printedNumber, setNeighbours } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
-import { cardmarketUrl } from "@/lib/prices/cardmarket";
 import {
   getCard,
   getEvolutions,
@@ -73,7 +72,6 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const illustratorHref = card.illustrator
     ? `/illustrators/${encodeURIComponent(card.illustrator.slug)}`
     : null;
-  const values = cardValues(card);
 
   return (
     <PageContainer>
@@ -160,25 +158,12 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               <Suspense fallback={null}>
                 <Evolutions card={card} />
               </Suspense>
-              {values.length > 0 && (
-                <div>
-                  <CardValue values={values} updatedAt={card.value?.updatedAt ?? null} />
-                </div>
-              )}
-              {card.cardmarketId && (
-                <div className="mt-3">
-                  <a
-                    href={cardmarketUrl(card.cardmarketId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClasses("secondary", "sm")}
-                  >
-                    See offers on Cardmarket
-                    <ExternalLinkIcon className="size-3.5" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </div>
-              )}
+              <CardValue
+                key={card.id}
+                cardId={card.id}
+                standardLabel={EFFECT_LABELS[card.effectProfile]}
+                reverseLabel={hasReverseVariant(card.variants) ? EFFECT_LABELS["reverse-holo"] : null}
+              />
               <div className="mt-8">
                 <CollectionButtons key={card.id} cardId={card.id} />
               </div>
@@ -198,18 +183,6 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
         </Suspense>
       </div>
     </PageContainer>
-  );
-}
-
-/**
- * A price per finish, named like the finish switch beside the card. Cardmarket's reverse holo price
- * is published for every card, so it only counts for cards that have such a print.
- */
-function cardValues(card: CardDetail) {
-  const standard = { label: EFFECT_LABELS[card.effectProfile], eur: card.value?.eur ?? null };
-  const reverse = { label: EFFECT_LABELS["reverse-holo"], eur: card.value?.reverseEur ?? null };
-  return [standard, ...(hasReverseVariant(card.variants) ? [reverse] : [])].filter(
-    (value): value is { label: string; eur: number } => value.eur !== null,
   );
 }
 
