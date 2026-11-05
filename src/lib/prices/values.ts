@@ -41,6 +41,49 @@ export function estimatedValue(price: { trend: number | null; avg30: number | nu
   return null;
 }
 
+export type ValueRange = { low: number; high: number };
+
+/** The higher figure must be this many times the lower one, and at least this many euros. */
+const RANGE_FACTOR = 2;
+const RANGE_MIN_EUR = 1;
+
+/**
+ * A range to show instead of a single value, when the price trend and the 30-day average disagree
+ * too much for either to stand alone. Cheap cards are left out, as a few cents apart says little.
+ */
+export function valueRange(price: { trend: number | null; avg30: number | null }): ValueRange | null {
+  if (!price.trend || !price.avg30 || price.trend <= 0 || price.avg30 <= 0) return null;
+  const low = Math.min(price.trend, price.avg30);
+  const high = Math.max(price.trend, price.avg30);
+  return high >= RANGE_MIN_EUR && high / low >= RANGE_FACTOR ? { low, high } : null;
+}
+
+export type ShownValue = { label: string; eur: number; range: ValueRange | null };
+
+/**
+ * What a card's page shows, one value per finish it was printed in. Cardmarket's reverse holo price
+ * is published for every card, so it only counts when the card has such a print (reverseLabel set).
+ */
+export function shownValues(
+  price: {
+    trend: number | null;
+    avg30: number | null;
+    reverse_trend: number | null;
+    reverse_avg30: number | null;
+  },
+  labels: { standard: string; reverse: string | null },
+): ShownValue[] {
+  const reverse = { trend: price.reverse_trend, avg30: price.reverse_avg30 };
+  const finishes = [
+    { label: labels.standard, figures: { trend: price.trend, avg30: price.avg30 } },
+    ...(labels.reverse ? [{ label: labels.reverse, figures: reverse }] : []),
+  ];
+  return finishes.flatMap(({ label, figures }) => {
+    const eur = estimatedValue(figures);
+    return eur === null ? [] : [{ label, eur, range: valueRange(figures) }];
+  });
+}
+
 /**
  * Formats a euro amount in the chosen currency ("€329.05", "SEK 3,612", "¥57,808"). Falls back
  * to euros when the rate is missing, so a value is never shown in the wrong unit.

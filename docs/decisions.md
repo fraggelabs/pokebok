@@ -295,3 +295,22 @@ returns to the OS preference.
   cached for up to a week, so publishing needs the `catalog` cache refreshed once after the first nightly run. Without
   that, pages already cached keep the old value until they next refresh.
 - **Rollback:** revert the change; the next nightly run restores the prices.
+
+## 019 — A price range where the trend and 30-day average disagree (2026-11-05)
+
+- **Why:** compared with Cardmarket's price guide, the trend was more than twice the 30-day average on 9.7% of cards over
+  €100, against under 1.5% of cards under €10. The owner chose to keep values but show that uncertainty.
+- **What:** a card page shows a range ("€4.05–€9.44") when the higher figure is at least twice the lower and at least €1,
+  per finish. That was 413 of 19,848 priced cards on 2026-11-05. The €1 floor keeps a few cents apart on cheap cards from
+  looking meaningful.
+- **Unchanged:** collection totals still use the single estimate (`estimatedValue`).
+
+## 020 — Card pages read prices in the browser (2026-11-05)
+
+- **Why:** card pages are cached for a week or more to save Vercel's ISR quota (about 20,000 pages), and prices were part
+  of that cached data. So a card page could show a price over a week old although the job refreshes them daily.
+- **What:** `CardValue` reads the card's row in `card_prices` directly from Supabase in the browser, as it already did for
+  currency and exchange rates. Values, ranges and the Cardmarket link are as fresh as the job, without any ISR writes. The
+  catalog cache refresh mentioned in decision 018 is no longer needed for prices.
+- **Trade-offs:** one more small database read per card page view, the value appears just after the rest of the page, and
+  crawlers that don't run JavaScript see no price. The rest of the page stays cached.

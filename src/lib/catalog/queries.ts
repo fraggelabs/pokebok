@@ -3,7 +3,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/database.types";
 import { weekIndex } from "@/lib/discovery/rotation";
-import { estimatedValue } from "@/lib/prices/values";
 import { pickShowpieces } from "./effects";
 import { isCatalogId, isSlug } from "./keys";
 import type { IllustratorCardFacts } from "./illustrator-profile";
@@ -204,13 +203,6 @@ export type CardDetail = CardSummary & {
   };
   series: { id: string; nameEn: string };
   pokemon: { dexId: number; nameEn: string; slug: string; evolvesFromDex: number | null }[];
-  /**
-   * Estimated values in euros (Cardmarket via TCGdex), with the day Cardmarket last updated them:
-   * the card's standard print, and its reverse holo (shown only if the card has one).
-   */
-  value: { eur: number | null; reverseEur: number | null; updatedAt: string | null } | null;
-  /** The card's product on Cardmarket, for the link on its page. */
-  cardmarketId: number | null;
   hp: number | null;
   types: string[] | null;
   regulationMark: string | null;
@@ -228,8 +220,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
        rarities(code, name_en, effect_profile),
        illustrators(name, slug),
        sets(id, name_en, logo_url, release_date, card_count_official, series(id, name_en)),
-       card_pokemon(pokemon(dex_id, name_en, slug, evolves_from_dex)),
-       card_prices(trend, avg30, reverse_trend, reverse_avg30, source_updated_at, cardmarket_id)`,
+       card_pokemon(pokemon(dex_id, name_en, slug, evolves_from_dex))`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -269,25 +260,7 @@ export async function getCard(id: string): Promise<CardDetail | null> {
         slug: p.slug,
         evolvesFromDex: p.evolves_from_dex,
       })),
-    value: cardValue(data.card_prices),
-    cardmarketId: data.card_prices?.cardmarket_id ?? null,
   };
-}
-
-function cardValue(
-  price: {
-    trend: number | null;
-    avg30: number | null;
-    reverse_trend: number | null;
-    reverse_avg30: number | null;
-    source_updated_at: string | null;
-  } | null,
-): CardDetail["value"] {
-  if (!price) return null;
-  const eur = estimatedValue(price);
-  const reverseEur = estimatedValue({ trend: price.reverse_trend, avg30: price.reverse_avg30 });
-  if (eur === null && reverseEur === null) return null;
-  return { eur, reverseEur, updatedAt: price.source_updated_at };
 }
 
 export type PokemonLink = { nameEn: string; slug: string };
