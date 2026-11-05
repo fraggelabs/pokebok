@@ -59,6 +59,7 @@ export function CardFan({ cards, label }: { cards: CardSummary[]; label: string 
                 setId={card.setId}
                 stage={card.stage}
                 rarityCode={card.rarityCode}
+                category={card.category}
                 cardId={card.id}
                 mode="showcase"
               >

@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { foilZone, portraitCut } from "./frame";
+import { cardFrame, foilZone, portraitCut } from "./frame";
 
 const card = (rarity: string | null, profile: string, setId = "sv10", stage: string | null = "Stage1") => ({
   setId,
   stage,
   rarity,
   profile,
+});
+
+describe("artwork window", () => {
+  it("is lower on modern trainers than on Pokémon", () => {
+    expect(cardFrame("cel25", "trainer")).toBe("modern-trainer");
+    expect(cardFrame("swsh12.5", "trainer")).toBe("modern-trainer");
+    expect(cardFrame("sv01", "trainer")).toBe("modern-trainer");
+    expect(cardFrame("me03", "trainer")).toBe("modern-trainer");
+    expect(cardFrame("cel25", "pokemon")).toBe("modern");
+  });
+
+  it("leaves other eras and the Classic Collection reprints alone", () => {
+    expect(cardFrame("sm3", "trainer")).toBe("sm");
+    expect(cardFrame("base1", "trainer")).toBe("wotc");
+    expect(cardFrame("cel25cc", "trainer")).toBe("modern");
+  });
 });
 
 describe("foil zone", () => {

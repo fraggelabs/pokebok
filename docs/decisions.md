@@ -323,3 +323,14 @@ returns to the OS preference.
   as the card data can't tell them apart. It lives in the rules, not in an override, so staging and production agree and
   a test covers it.
 - **Not confirmed:** no source found says whether the foil is textured, so this uses plain whole-card holo.
+
+## 022 — Modern trainers have their own artwork window (2026-11-05)
+
+- **Why:** trainer cards print their artwork lower than Pokémon, but shared the Pokémon window. On `cel25-23` the foil
+  covered the name bar and missed the bottom of the artwork. Reverse holo was off the same way.
+- **What:** `cardFrame` gives trainers of Sword & Shield, Celebrations, Scarlet & Violet and Mega Evolution the frame
+  `modern-trainer` (7.7 / 14 / 84.3 / 38.5), so card summaries now carry `category`. Measured on all 28 holo trainers of
+  those sets, plus a sample of about 100 reverse holo trainers including Item, Tool, Stadium and Technical Machine.
+  TCG Live's foil mask of `sv01-189` puts the foil in the same box.
+- **Not done:** the same mask leaves the character out of the foil. Whether printed cards do too is unchecked, so the
+  whole box stays foil. Older eras keep their windows, unmeasured for trainers.
