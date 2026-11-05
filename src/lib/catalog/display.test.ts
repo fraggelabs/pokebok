@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { cardCount, cardNumber, formatReleaseDate, newestSeriesFirst, printedNumber } from "./display";
+import {
+  cardCount,
+  cardNumber,
+  formatReleaseDate,
+  newestSeriesFirst,
+  printedNumber,
+  setNeighbours,
+} from "./display";
 import { cardImageSrcSet, cardImageUrl } from "./images";
+
+describe("setNeighbours", () => {
+  const [a, b, c] = [{ id: "a" }, { id: "b" }, { id: "c" }];
+
+  it("finds the cards either side, with nothing beyond the ends", () => {
+    expect(setNeighbours([a, b, c], "b")).toEqual({ position: 2, total: 3, previous: a, next: c });
+    expect(setNeighbours([a, b, c], "a")).toEqual({ position: 1, total: 3, previous: null, next: b });
+    expect(setNeighbours([a, b, c], "c")).toEqual({ position: 3, total: 3, previous: b, next: null });
+  });
+
+  it("gives position 0 for a card that isn't in the list", () => {
+    expect(setNeighbours([a, b], "x")).toEqual({ position: 0, total: 2, previous: null, next: null });
+  });
+});
 
 describe("series order", () => {
   const series = (nameEn: string, ...dates: (string | null)[]) => ({

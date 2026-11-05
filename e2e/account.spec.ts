@@ -113,7 +113,9 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
   // "All" shows it too, marked as a wishlist card.
   await views.getByRole("link", { name: /^All/ }).click();
   await expect(page).toHaveURL(/\/collection\?view=all$/);
-  await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\).*Wishlist/ })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Charizard ex \(sv03\.5 006\).*On your wishlist/ }),
+  ).toBeVisible();
 
   await page.goto("/cards/sv03.5-006");
   await page.getByRole("button", { name: "Add to collection" }).click();
@@ -122,7 +124,7 @@ test("wishlist is separate and collecting removes the card from it", async ({ pa
   await expect(page.getByText("Your wishlist is empty.")).toBeVisible();
 });
 
-test("a set opens on owned cards, and All shows the rest darkened and ready to add", async ({ page }) => {
+test("a set opens on owned cards, and All shows the rest darkened", async ({ page }) => {
   await signIn(page, user, "/cards/sv03.5-199");
   await page.getByRole("button", { name: "Add to collection" }).click();
   await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
@@ -133,7 +135,6 @@ test("a set opens on owned cards, and All shows the rest darkened and ready to a
   const tabs = page.getByRole("navigation", { name: "Show cards" });
   await expect(tabs.getByRole("link", { name: "Owned" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: /Charizard ex \(sv03\.5 199\)/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add Bulbasaur to your collection" })).toHaveCount(0);
 
   await tabs.getByRole("link", { name: "All" }).click();
   await expect(page).toHaveURL(/set=sv03\.5&show=all/);
@@ -142,16 +143,19 @@ test("a set opens on owned cards, and All shows the rest darkened and ready to a
   await expect(bulbasaur.locator("[data-unowned]")).toHaveCount(1);
   await expect(tile("Charizard ex (sv03.5 199)").locator("[data-unowned]")).toHaveCount(0);
 
-  // Adding it brightens the card, and the numbers follow.
-  await bulbasaur.getByRole("button", { name: "Add Bulbasaur to your collection" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Bulbasaur added to your collection." }),
-  ).toBeVisible();
+  // Cards are added on their own page; coming back, the card is bright and the numbers follow.
+  await expect(bulbasaur.getByRole("button")).toHaveCount(0);
+  await bulbasaur.getByRole("link").click();
+  await page.getByRole("button", { name: "Add to collection" }).click();
+  await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+  await page.goBack();
   await expect(page.getByText("2 of 207 cards, 205 missing.")).toBeVisible();
   await expect(bulbasaur.locator("[data-unowned]")).toHaveCount(0);
 
-  await tile("Ivysaur (sv03.5 002)").getByRole("button", { name: "Add Ivysaur to your wishlist" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Ivysaur added to your wishlist." })).toBeVisible();
+  await tile("Ivysaur (sv03.5 002)").getByRole("link").click();
+  await page.getByRole("button", { name: "Add to wishlist" }).click();
+  await expect(page.getByRole("button", { name: /On your wishlist/ })).toBeVisible();
+  await page.goBack();
 
   await tabs.getByRole("link", { name: "Wishlist" }).click();
   await expect(page).toHaveURL(/set=sv03\.5&show=wishlist/);

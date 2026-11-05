@@ -231,6 +231,14 @@ returns to the OS preference.
   `/collection/album` and `/collection/wishlist` redirect here.
 - **Left out on purpose:** duplicates (the database stores only whether a card is owned, and the owner doesn't want
   them), the favorite illustrator, and "Add cards" and "Open set page" buttons (they led nowhere new).
-- **Removing a card:** only on its own page. An owned card's tile has no buttons anywhere on the site, so a slip can't
-  lose it.
 - **Phones:** nothing scrolls sideways. The sets fold away behind one button instead of a sideways row.
+
+## 015 — Card tiles have no buttons (2026-11-05)
+
+- **Why:** the owner doesn't want a site where you are afraid of clicking wrong. Cards are collected and wishlisted
+  only on their own page; clicking a tile can only open that page.
+- **What:** a tile shows a small heart beside the name when the card is on your wishlist, on every page. It is a mark,
+  not a button, and replaces the wishlist outline and tag in the collection. Arrows beside the back link on a card's
+  page go to the previous and next card in the set, so that going through a set stays quick.
+- **Trade-off:** registering many cards takes more clicks than the tile buttons did. Accepted; tile buttons can come
+  back if the arrows turn out not to be enough.
