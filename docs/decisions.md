@@ -314,3 +314,12 @@ returns to the OS preference.
   catalog cache refresh mentioned in decision 018 is no longer needed for prices.
 - **Trade-offs:** one more small database read per card page view, the value appears just after the rest of the page, and
   crawlers that don't run JavaScript see no price. The rest of the page stays cached.
+
+## 021 — Celebrations Pikachu 5/25 is foil across the whole card (2026-11-05)
+
+- **Why:** TCGdex calls `cel25-5` plain "Holo Rare", so it got classic holo: foil in an artwork window that this card
+  doesn't have. Its artwork covers the whole card, and shops and pop reports list it as "Full Art Holo".
+- **What:** `FULL_ART_HOLO_RARES` in `src/lib/catalog/effects.ts` lists such cards by hand and gives them `holo-full`,
+  as the card data can't tell them apart. It lives in the rules, not in an override, so staging and production agree and
+  a test covers it.
+- **Not confirmed:** no source found says whether the foil is textured, so this uses plain whole-card holo.

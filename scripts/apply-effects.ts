@@ -62,6 +62,7 @@ async function main() {
   const totals = new Map<string, number>();
   for (const row of rows) {
     const profile = resolveEffectProfile({
+      id: row.id,
       rarityCode: row.rarity_code,
       localId: row.local_id,
       officialCount: row.sets.card_count_official,

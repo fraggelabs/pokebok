@@ -105,7 +105,14 @@ export function goldSecretStart(cards: SetCard[]): number | null {
   return null;
 }
 
+/**
+ * Printed as full arts with the artwork across the whole card, though TCGdex calls them plain
+ * "Holo Rare". Nothing in the card data tells them apart, so they are listed by hand.
+ */
+const FULL_ART_HOLO_RARES = new Set(["cel25-5"]);
+
 export type EffectInput = {
+  id: string;
   /** Our rarity code (cards.rarity_code), not the raw TCGdex string. */
   rarityCode: string | null;
   localId: string;
@@ -116,6 +123,7 @@ export type EffectInput = {
 };
 
 export function resolveEffectProfile(card: EffectInput): EffectProfile {
+  if (FULL_ART_HOLO_RARES.has(card.id)) return "holo-full";
   const code = card.rarityCode;
   const number = sortNumber(card.localId);
   if (code === "secret-rare" && card.goldFrom !== null && number !== null && number >= card.goldFrom) {
