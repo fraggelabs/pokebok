@@ -392,6 +392,7 @@ export function transform(input: {
 
     const image = card.image && !missingImages.has(card.id) ? card.image : null;
     const effect = resolveEffectProfile({
+      id: card.id,
       rarityCode: rarity?.code ?? null,
       localId: card.localId,
       officialCount: set.cardCount?.official ?? null,

@@ -8,7 +8,7 @@ import {
   resolveEffectProfile,
 } from "./effects";
 
-const base = { localId: "001", officialCount: 165, variants: null, goldFrom: null };
+const base = { id: "test-001", localId: "001", officialCount: 165, variants: null, goldFrom: null };
 const holo = { holo: true, normal: false, reverse: false };
 const plain = { holo: false, normal: true, reverse: true };
 
@@ -36,6 +36,12 @@ describe("resolveEffectProfile", () => {
     expect(resolveEffectProfile({ ...base, rarityCode: "rare", variants: plain })).toBe("none");
     expect(resolveEffectProfile({ ...base, rarityCode: null, variants: holo })).toBe("holo-classic");
     expect(resolveEffectProfile({ ...base, rarityCode: null, variants: null })).toBe("none");
+  });
+
+  it("foils the whole card on full arts that TCGdex calls plain Holo Rare", () => {
+    const card = { ...base, localId: "5", officialCount: 25, rarityCode: "holo-rare", variants: holo };
+    expect(resolveEffectProfile({ ...card, id: "cel25-5" })).toBe("holo-full");
+    expect(resolveEffectProfile({ ...card, id: "cel25-11", localId: "11" })).toBe("holo-classic");
   });
 
   it("treats unrated holo cards numbered past the set size as textured full arts", () => {
