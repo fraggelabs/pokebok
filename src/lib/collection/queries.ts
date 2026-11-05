@@ -19,7 +19,7 @@ export type CollectionCard = CardSummary & {
 };
 
 const SELECT = `card_id, added_at,
-  cards!inner(id, set_id, local_id, name_en, effect_profile, stage, rarity_code,
+  cards!inner(id, set_id, local_id, name_en, effect_profile, stage, rarity_code, category,
     card_images(base_url),
     sets(name_en, release_date, card_count_listed, logo_url),
     rarities(code, name_en, sort_order),
@@ -56,6 +56,7 @@ export async function getCollection(view: CollectionView): Promise<CollectionCar
         imageBaseUrl: c.card_images?.[0]?.base_url ?? null,
         effectProfile: c.effect_profile,
         stage: c.stage,
+        category: c.category,
         rarityCode: c.rarity_code,
         addedAt: row.added_at,
         setNameEn: c.sets?.name_en ?? c.set_id,

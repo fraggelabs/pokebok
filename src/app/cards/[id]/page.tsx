@@ -106,6 +106,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                   setId={card.set.id}
                   stage={card.stage}
                   rarityCode={card.rarityCode}
+                  category={card.category}
                   cardId={card.id}
                   reverseAvailable={hasReverseVariant(card.variants)}
                 >

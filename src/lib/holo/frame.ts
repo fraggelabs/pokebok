@@ -3,7 +3,7 @@
  * (holo.css, data-frame). Derived from the TCGdex set id; anything newer or unknown uses the
  * Sword & Shield / Scarlet & Violet / Mega Evolution layout.
  */
-export type CardFrame = "wotc" | "ecard" | "ex" | "dp" | "hgss" | "bw" | "sm" | "modern";
+export type CardFrame = "wotc" | "ecard" | "ex" | "dp" | "hgss" | "bw" | "sm" | "modern" | "modern-trainer";
 
 const FRAMES: [RegExp, CardFrame][] = [
   [/^(base\d|basep|gym|neo|np|lc|si)/, "wotc"],
@@ -15,7 +15,11 @@ const FRAMES: [RegExp, CardFrame][] = [
   [/^sm/, "sm"],
 ];
 
-export function cardFrame(setId: string): CardFrame {
+/** Sword & Shield, Celebrations, Scarlet & Violet, Mega Evolution: trainers print their artwork lower. */
+const MODERN_TRAINER_SETS = /^(swsh|sv|me\d|cel25$)/;
+
+export function cardFrame(setId: string, category?: string | null): CardFrame {
+  if (category === "trainer" && MODERN_TRAINER_SETS.test(setId)) return "modern-trainer";
   return FRAMES.find(([pattern]) => pattern.test(setId))?.[1] ?? "modern";
 }
 

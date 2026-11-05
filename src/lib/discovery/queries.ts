@@ -12,7 +12,7 @@ import { pickForWeek } from "./rotation";
  */
 
 const CARD_SELECT =
-  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images!inner(base_url)";
+  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, category, card_images!inner(base_url)";
 
 type CardRow = {
   id: string;
@@ -22,6 +22,7 @@ type CardRow = {
   effect_profile: CardSummary["effectProfile"];
   stage: string | null;
   rarity_code: string | null;
+  category: string;
   card_images: { base_url: string }[];
 };
 
@@ -35,6 +36,7 @@ function toSummary(c: CardRow): CardSummary {
     effectProfile: c.effect_profile,
     stage: c.stage,
     rarityCode: c.rarity_code,
+    category: c.category,
   };
 }
 

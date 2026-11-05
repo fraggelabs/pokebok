@@ -42,6 +42,7 @@ export function CardTile({
               setId={card.setId}
               stage={card.stage}
               rarityCode={card.rarityCode}
+              category={card.category}
               cardId={card.id}
               mode="tile"
             >

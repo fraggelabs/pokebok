@@ -24,10 +24,12 @@ export type CardSummary = {
   stage: string | null;
   /** Decides how much of that portrait whole-card foil leaves out (holo/frame.ts). */
   rarityCode: string | null;
+  /** Trainers print their artwork elsewhere than Pokémon (holo/frame.ts). */
+  category: string;
 };
 
 const CARD_SUMMARY_SELECT =
-  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images(base_url)";
+  "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, category, card_images(base_url)";
 
 type CardSummaryRow = {
   id: string;
@@ -37,6 +39,7 @@ type CardSummaryRow = {
   effect_profile: EffectProfile;
   stage: string | null;
   rarity_code: string | null;
+  category: string;
   card_images: { base_url: string }[] | null;
 };
 
@@ -50,6 +53,7 @@ function toSummary(row: CardSummaryRow): CardSummary {
     effectProfile: row.effect_profile,
     stage: row.stage,
     rarityCode: row.rarity_code,
+    category: row.category,
   };
 }
 
@@ -405,6 +409,7 @@ export async function searchCards(normalizedQuery: string): Promise<CardSummary[
     effectProfile: c.effect_profile,
     stage: c.stage,
     rarityCode: c.rarity_code,
+    category: c.category,
   }));
 }
 

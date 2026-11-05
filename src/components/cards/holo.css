@@ -59,6 +59,12 @@
   perspective: 900px;
 }
 
+/* Trainers of the default's eras print their artwork lower (7.7 / 14 / 84.3 / 38.5). */
+.holo[data-frame="modern-trainer"] {
+  --art-size: 84.3% 38.5%;
+  --art-pos: 49% 22.8%;
+}
+
 /* Base Set to Neo, Legendary Collection (10 / 11.5 / 81.3 / 40). */
 .holo[data-frame="wotc"] {
   --art-size: 81.3% 40%;

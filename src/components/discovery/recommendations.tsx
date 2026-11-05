@@ -82,7 +82,9 @@ export function Recommendations() {
       const ids = picks.map((p) => p.card_id);
       const { data } = await supabase
         .from("cards")
-        .select("id, set_id, local_id, name_en, effect_profile, stage, rarity_code, card_images(base_url)")
+        .select(
+          "id, set_id, local_id, name_en, effect_profile, stage, rarity_code, category, card_images(base_url)",
+        )
         .in("id", ids);
       if (cancelled) return;
       if (!data) return setCards(earlier);
@@ -99,6 +101,7 @@ export function Recommendations() {
           effectProfile: c.effect_profile,
           stage: c.stage,
           rarityCode: c.rarity_code,
+          category: c.category,
         }));
       remember(key, fresh);
       setCards(fresh);
