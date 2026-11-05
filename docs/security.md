@@ -95,7 +95,8 @@ Supabase dashboard (pokebok-staging → Restore project) or ask Claude to use th
 2. Never copy production user data anywhere. Staging users are throwaway test accounts.
 3. Never put secrets in code, logs, reports or chat. `NEXT_PUBLIC_*` values are public by design.
 4. The secret-key client (`createAdminClient`) only after verifying the user, never with an id from
-   the request; Semgrep enforces where it may be used.
+   the request; Semgrep enforces where it may be used. Admin code gets it only from
+   `requireAdminClient()` (`src/lib/admin/privileged.ts`), allowed by the owner on 2026-11-06.
 5. Database changes: migration file → apply to **staging** → `npm run test:integration` → owner's
    approval → apply to production (after a manual run of the backup workflow). Keep a tested
    rollback SQL for each migration (Supabase Free has no point-in-time recovery).

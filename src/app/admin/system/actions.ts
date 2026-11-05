@@ -2,38 +2,39 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin/auth";
+import { requireAdminClient } from "@/lib/admin/privileged";
 import { logCacheRefresh, logEffectUpdate, type CacheRefreshReason } from "@/lib/admin/system";
 import { readString } from "@/lib/auth/validation";
 import { applyEffectChanges, planEffectChanges } from "@/lib/catalog/apply-effects";
 import { runDailySync, type SyncResult } from "@/lib/import/daily-sync";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * The System page's actions. Each checks the role first, as these write with the secret key and
- * the database's own admin rule doesn't apply to it.
+ * The System page's actions. These write with the secret key, which the database's own admin rule
+ * doesn't apply to, so each gets it through requireAdminClient(), which checks the role first.
  */
 
 const PAGE = "/admin/system";
 
-async function refreshCache(reason: CacheRefreshReason) {
+type Db = Awaited<ReturnType<typeof requireAdminClient>>;
+
+async function refreshCache(db: Db, reason: CacheRefreshReason) {
   updateTag("catalog");
   updateTag("discovery");
-  await logCacheRefresh(reason);
+  await logCacheRefresh(db, reason);
 }
 
 export async function refreshCacheNow() {
-  await requireAdmin();
-  await refreshCache("button");
+  const db = await requireAdminClient();
+  await refreshCache(db, "button");
   redirect(`${PAGE}?done=cache`);
 }
 
 export async function importNow() {
-  await requireAdmin();
+  const db = await requireAdminClient();
   let result: SyncResult;
   try {
-    result = await runDailySync(createAdminClient());
-    if (result.importedSets.length) await refreshCache("import");
+    result = await runDailySync(db);
+    if (result.importedSets.length) await refreshCache(db, "import");
   } catch (error) {
     console.error("Import from the System page failed", error);
     redirect(`${PAGE}?error=sync`);
@@ -45,17 +46,16 @@ export async function importNow() {
 
 /** Applies what the admin just reviewed; if the list has changed since, shows it again instead. */
 export async function applyEffects(formData: FormData) {
-  await requireAdmin();
+  const db = await requireAdminClient();
   const expected = Number(readString(formData, "expected"));
-  const db = createAdminClient();
   let applied: number | null = null;
   try {
     const { changes } = await planEffectChanges(db);
     if (changes.length === expected) {
       await applyEffectChanges(db, changes);
       applied = changes.length;
-      await logEffectUpdate(applied);
-      if (applied) await refreshCache("effect update");
+      await logEffectUpdate(db, applied);
+      if (applied) await refreshCache(db, "effect update");
     }
   } catch (error) {
     console.error("Effect update from the System page failed", error);
