@@ -34,6 +34,58 @@ export function withoutSharedProducts<T extends CardmarketFigures>(rows: T[]): T
   );
 }
 
+const IGNORED_WORDS = new Set(["the", "team", "dark", "light"]);
+
+const plainName = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\[.*?\]|\(.*?\)/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ");
+
+const nameWords = (name: string) =>
+  plainName(name)
+    .split(/\s+/)
+    .filter((word) => word.length > 2 && !IGNORED_WORDS.has(word));
+
+const joinedName = (name: string) => plainName(name).replace(/\s+/g, "");
+
+/**
+ * Whether a product on Cardmarket can be this card, going by their names. It allows for different
+ * spellings ("M Sceptile EX" and "MSceptile EX", "Impostor" and "Imposter Professor Oak"), so it
+ * catches a card pointing at another card ("Golbat" and "Fighting Energy"), not another print of
+ * the same card.
+ */
+export function productNameMatches(cardName: string, productName: string): boolean {
+  const card = joinedName(cardName);
+  const product = joinedName(productName);
+  if (!card || !product) return false;
+  if (card.includes(product) || product.includes(card)) return true;
+  const productWords = nameWords(productName);
+  return nameWords(cardName).some((word) =>
+    productWords.some((other) => other.startsWith(word) || word.startsWith(other)),
+  );
+}
+
+/**
+ * Clears the id and prices of cards whose id isn't a product of that name on Cardmarket, or isn't in
+ * its list at all: TCGdex has given Golbat the id and prices of Fighting Energy. No value is better
+ * than a wrong one.
+ */
+export function withoutMismatchedProducts<T extends CardmarketFigures & { name: string }>(
+  rows: T[],
+  products: ReadonlyMap<number, string>,
+): T[] {
+  return rows.map((row) => {
+    if (row.cardmarket_id === null) return row;
+    const product = products.get(row.cardmarket_id);
+    return product !== undefined && productNameMatches(row.name, product)
+      ? row
+      : { ...row, cardmarket_id: null, trend: null, avg30: null, reverse_trend: null, reverse_avg30: null };
+  });
+}
+
 /** Cardmarket redirects this address to the card's own page. */
 export function cardmarketUrl(productId: number): string {
   return `https://www.cardmarket.com/en/Pokemon/Products?idProduct=${productId}`;

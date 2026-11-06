@@ -8,7 +8,11 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { fetchJson, mapPool, TCGDEX_API } from "../src/lib/import/tcgdex";
-import { cardmarketProductId, withoutSharedProducts } from "../src/lib/prices/cardmarket";
+import {
+  cardmarketProductId,
+  withoutMismatchedProducts,
+  withoutSharedProducts,
+} from "../src/lib/prices/cardmarket";
 import { CURRENCIES } from "../src/lib/prices/values";
 
 // The "-holo" figures are Cardmarket's reverse holo prices. They are published for every card, also
@@ -21,7 +25,9 @@ type Cardmarket = {
   "trend-holo"?: number | null;
   "avg30-holo"?: number | null;
 };
-type PricedCard = { pricing?: { cardmarket?: Cardmarket | null } | null };
+type PricedCard = { name?: string; pricing?: { cardmarket?: Cardmarket | null } | null };
+
+const PRODUCT_LIST = "https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json";
 
 const PAGE = 1000;
 const WRITE_BATCH = 500;
@@ -29,6 +35,16 @@ const WRITE_BATCH = 500;
 /** Rounds to cents; anything that isn't a positive amount becomes null. */
 const amount = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+
+/**
+ * Cardmarket's list of Pokémon singles (the same daily data it offers for its price guide). Without
+ * it no id can be checked, so the job stops and yesterday's prices stay.
+ */
+async function loadCardmarketProducts(): Promise<Map<number, string>> {
+  const list = await fetchJson<{ products?: { idProduct: number; name: string }[] }>(PRODUCT_LIST);
+  if (!list?.products?.length) throw new Error("Cardmarket's product list is unavailable");
+  return new Map(list.products.map((p) => [p.idProduct, p.name]));
+}
 
 async function main() {
   const onlySets = process.argv
@@ -78,6 +94,7 @@ async function main() {
     const cm = card?.pricing?.cardmarket;
     if (!card) return null;
     return {
+      name: card.name ?? "",
       card_id: id,
       cardmarket_id: cardmarketProductId(cm?.idProduct),
       trend: amount(cm?.trend),
@@ -90,7 +107,13 @@ async function main() {
   });
 
   // With --sets, an id shared with a card outside those sets isn't noticed until the next full run.
-  const fresh = withoutSharedProducts(rows.filter((r): r is NonNullable<typeof r> => r !== null));
+  const unshared = withoutSharedProducts(rows.filter((r): r is NonNullable<typeof r> => r !== null));
+  const products = await loadCardmarketProducts();
+  const fresh = withoutMismatchedProducts(unshared, products).map(({ name: _name, ...row }) => row);
+  const mismatched = unshared.filter((r) => r.cardmarket_id !== null).length;
+  console.log(
+    `Cardmarket names: ${mismatched - fresh.filter((r) => r.cardmarket_id !== null).length} ids cleared`,
+  );
   for (let i = 0; i < fresh.length; i += WRITE_BATCH) {
     const { error } = await db.from("card_prices").upsert(fresh.slice(i, i + WRITE_BATCH));
     if (error) throw new Error(`card_prices: ${error.message}`);
