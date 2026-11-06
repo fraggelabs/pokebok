@@ -34,7 +34,7 @@ async function AdminHomeContent() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Homepage &amp; themes</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Homepage &amp; themes</h1>
       {!!pending && (
         <p className="text-sm text-text-muted">
           {pending} AI tag suggestions are waiting in{" "}

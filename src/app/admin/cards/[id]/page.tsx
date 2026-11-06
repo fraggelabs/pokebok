@@ -44,7 +44,7 @@ async function CardTagEditor({ params }: { params: PageProps<"/admin/cards/[id]"
         <CardImage baseUrl={card.card_images[0]?.base_url ?? null} alt={name} name={name} sizes="256px" />
       </Link>
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">{name}</h1>
         <p className="font-mono text-sm text-text-subtle">{card.id}</p>
         <form action={setCardTags} className="mt-8">
           <input type="hidden" name="card_id" value={card.id} />

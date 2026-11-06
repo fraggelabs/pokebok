@@ -59,7 +59,7 @@ export async function IllustratorView({ slug, page }: { slug: string; page: numb
           Illustrators
         </Link>
       </nav>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{illustrator.name}</h1>
+      <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{illustrator.name}</h1>
       {page === 1 && (profile?.bio || facts) && (
         <div className="mt-4 max-w-2xl space-y-3 leading-relaxed text-text-muted">
           {profile?.bio && <p className="text-text">{profile.bio}</p>}

@@ -22,7 +22,7 @@ async function TagsAdmin() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Tags</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Tags</h1>
       <p className="max-w-2xl text-sm text-text-muted">
         Tags describe what an illustration shows. To tag a specific card, open it on the site and choose “Edit
         tags”.

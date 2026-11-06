@@ -47,7 +47,7 @@ async function AdminSystemContent({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">System</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">System</h1>
       <p className="max-w-2xl text-sm text-text-muted">
         How the site&apos;s automatic jobs are doing, and buttons to run them now. All times are Swedish time.
       </p>

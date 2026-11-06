@@ -45,7 +45,7 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
           priority
           className="mb-6 aspect-[16/10] w-64 max-w-full border border-border sm:w-80"
         />
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{set.nameEn}</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{set.nameEn}</h1>
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <Fact label="Set code" value={<span className="font-mono">{set.id}</span>} />
           {released && <Fact label="Released" value={released} />}

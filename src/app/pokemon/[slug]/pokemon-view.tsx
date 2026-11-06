@@ -19,7 +19,7 @@ export async function PokemonView({ slug, page }: { slug: string; page: number }
   return (
     <PageContainer>
       <p className="font-mono text-sm text-text-subtle">#{String(pokemon.dexId).padStart(4, "0")}</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{pokemon.nameEn}</h1>
+      <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{pokemon.nameEn}</h1>
       <CardsWithPager
         data={data}
         basePath={`/pokemon/${slug}`}

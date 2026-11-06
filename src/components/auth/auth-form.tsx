@@ -114,7 +114,7 @@ export function AuthShell({
 }) {
   return (
     <div className="mx-auto max-w-sm px-4 pt-16 sm:pt-24">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
       <div className="mt-8">{children}</div>
       {footer && <div className="mt-8 space-y-2 text-sm text-text-muted">{footer}</div>}
     </div>

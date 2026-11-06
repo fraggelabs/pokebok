@@ -22,7 +22,7 @@ async function AdminReleasesContent() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Upcoming releases</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Upcoming releases</h1>
       <p className="max-w-2xl text-sm text-text-muted">
         Announced sets, shown as coming soon in the Latest sets panel on the homepage. A release disappears
         from the homepage by itself on its release day; by then TCGdex usually lists the set and it appears
