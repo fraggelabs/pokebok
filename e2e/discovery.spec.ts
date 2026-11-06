@@ -106,7 +106,7 @@ test("card page links its artwork tags", async ({ page }) => {
   const tag = await approvedTag();
   test.skip(!tag, "no approved artwork tags yet");
   await page.goto(`/cards/${encodeURIComponent(tag!.cardId)}`);
-  const tags = page.getByRole("list", { name: "Artwork tags" });
+  const tags = page.getByRole("list", { name: "In the artwork" });
   await expect(tags.getByRole("link", { name: tag!.name_en })).toHaveAttribute("href", `/tags/${tag!.slug}`);
 });
 

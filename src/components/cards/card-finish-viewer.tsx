@@ -57,13 +57,7 @@ export function CardFinishViewer({
                   onClick={() => setFinish(value)}
                   className={segmentOption}
                 >
-                  {/* A hidden copy in the chosen weight keeps the width, as the chosen label is bolder. */}
-                  <span className="grid justify-items-center">
-                    <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-medium">
-                      {label}
-                    </span>
-                    <span className="col-start-1 row-start-1">{label}</span>
-                  </span>
+                  {label}
                 </button>
               );
             })}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Baloo_2, Geist, Geist_Mono, Nunito } from "next/font/google";
 import { WishlistProvider } from "@/components/collection/wishlist-heart";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -19,9 +19,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Headings (font-display): a chunky, slightly condensed grotesque with some play in it.
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// The logo and headings (font-logo, font-display).
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+});
+
+// Buttons (font-control): thick and round, so the roundness shows even at small sizes.
+const baloo = Baloo_2({
+  variable: "--font-baloo",
   subsets: ["latin"],
 });
 
@@ -47,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${baloo.variable} h-full antialiased`}
     >
       <head>
         <InlineScript html={themeInitScript} />

@@ -21,7 +21,7 @@ export function SiteHeader() {
             className="size-9 transition-transform duration-300 group-hover:-rotate-6 group-active:scale-90"
           />
           <span className="flex items-baseline gap-2.5">
-            <span className="font-display text-2xl leading-none font-extrabold tracking-tight sm:text-[1.75rem]">
+            <span className="font-logo text-2xl leading-none font-extrabold tracking-tight sm:text-[1.75rem]">
               Poke<span className="text-brand-red">Bok</span>
             </span>
             <span className="hidden text-sm text-text-subtle lg:inline">Collect What You Love</span>

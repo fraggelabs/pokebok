@@ -12,14 +12,14 @@ type Size = "sm" | "md" | "lg";
  */
 export function buttonClasses(variant: Variant = "secondary", size: Size = "md", extra = "") {
   const base =
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-control font-bold whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
   const sizes: Record<Size, string> = {
     sm: "h-8 px-3.5 text-xs [--edge-height:2px]",
     md: "h-10 px-5 text-sm",
     lg: "h-12 px-6 text-base",
   };
   const variants: Record<Variant, string> = {
-    primary: "tactile bg-cta font-semibold text-cta-text [--edge:var(--cta-edge)] hover:bg-cta-hover",
+    primary: "tactile bg-cta text-cta-text [--edge:var(--cta-edge)] hover:bg-cta-hover",
     secondary:
       "tactile border border-border-strong bg-surface-raised text-text [--edge:var(--border-strong)] hover:bg-surface",
     ghost: "text-text-muted transition-colors hover:bg-surface-sunken hover:text-text active:scale-[0.98]",
@@ -40,7 +40,7 @@ export const segmentTrack =
 // Hovering an option tints it in the link colour, so it is clear which one the pointer is on;
 // the chosen option keeps its raised look.
 export const segmentOption =
-  "block rounded-full px-3.5 py-1.5 text-text-muted transition hover:bg-accent/12 hover:text-accent active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:shadow-card aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-accent aria-pressed:bg-surface-raised aria-pressed:font-medium aria-pressed:text-text aria-pressed:shadow-card aria-pressed:hover:bg-surface-raised";
+  "block rounded-full px-3.5 py-1.5 text-text-muted transition hover:bg-accent/12 hover:text-accent active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:shadow-card aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-accent aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-card aria-pressed:hover:bg-surface-raised";
 
 /** A round icon-only button or link (search, theme, account in the header), with the same hover tint. */
 export const iconButton =
