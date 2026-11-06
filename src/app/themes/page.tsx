@@ -34,7 +34,7 @@ export default async function ThemesPage() {
               <li key={tag.slug}>
                 <Link
                   href={`/tags/${tag.slug}`}
-                  className="inline-block rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-accent hover:text-accent"
+                  className="inline-block rounded-full border border-border px-3.5 py-1.5 font-control text-[0.9rem] font-semibold hover:border-accent hover:text-accent"
                 >
                   {tag.nameEn} <span className="text-text-subtle">{tag.count}</span>
                 </Link>

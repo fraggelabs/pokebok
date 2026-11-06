@@ -41,7 +41,7 @@ export const segmentTrack =
 // Hovering an option tints it in the link colour, so it is clear which one the pointer is on;
 // the chosen option keeps its raised look.
 export const segmentOption =
-  "block rounded-full px-3.5 py-1.5 text-text-muted transition hover:bg-accent/12 hover:text-accent active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text aria-[current=page]:shadow-card aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-accent aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-card aria-pressed:hover:bg-surface-raised";
+  "block rounded-full px-3.5 py-1.5 font-control font-semibold text-text-muted transition hover:bg-accent/12 hover:text-accent active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:text-text aria-[current=page]:shadow-card aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-accent aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-card aria-pressed:hover:bg-surface-raised";
 
 /** A round icon-only button or link (search, theme, account in the header), with the same hover tint. */
 export const iconButton =

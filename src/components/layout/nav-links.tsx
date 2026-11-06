@@ -19,7 +19,7 @@ export function HeaderNavLinks() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`${segmentOption} text-sm`}
+                className={`${segmentOption} text-[0.9rem]`}
               >
                 {item.label}
               </Link>
@@ -49,7 +49,7 @@ export function MobileNavBar() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className="group flex flex-col items-center gap-1 py-2 text-[0.6875rem] text-text-subtle transition-colors aria-[current=page]:font-medium aria-[current=page]:text-text"
+                  className="group flex flex-col items-center gap-1 py-2 font-control text-xs font-semibold text-text-subtle transition-colors aria-[current=page]:text-text"
                 >
                   <span className="grid h-7 w-12 place-items-center rounded-full transition group-active:scale-90 group-aria-[current=page]:bg-cta group-aria-[current=page]:text-cta-text">
                     <Icon className="size-[1.25rem]" />

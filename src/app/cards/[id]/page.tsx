@@ -138,7 +138,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
               >
                 {name}
               </h1>
-              <ul aria-label="Number and rarity" className="mt-5 flex flex-wrap gap-2 text-sm">
+              <ul aria-label="Number and rarity" className="mt-5 flex flex-wrap gap-2 text-[0.9rem]">
                 <Pill>
                   <span className="font-mono">{number}</span>
                 </Pill>
@@ -384,7 +384,7 @@ function CardMoreSkeleton() {
 
 function Pill({ children }: { children: ReactNode }) {
   return (
-    <li className="rounded-full border border-[var(--stage-edge)] bg-panel/60 px-3 py-1 font-medium">
+    <li className="rounded-full border border-[var(--stage-edge)] bg-panel/60 px-3 py-1 font-control font-semibold">
       {children}
     </li>
   );
@@ -408,8 +408,8 @@ function Chip({ href, strong = false, children }: { href: string; strong?: boole
   return (
     <Link
       href={href}
-      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 text-sm transition hover:border-accent hover:bg-accent/12 hover:text-accent ${
-        strong ? "bg-surface-raised/80 font-medium" : "bg-panel/40"
+      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-accent/12 hover:text-accent ${
+        strong ? "bg-surface-raised/80" : "bg-panel/40"
       }`}
     >
       {children}
