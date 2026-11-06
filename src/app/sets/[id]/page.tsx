@@ -5,7 +5,7 @@ import { CardGrid } from "@/components/cards/card-tile";
 import { SetCover } from "@/components/cards/set-tile";
 import { SetProgress } from "@/components/collection/collection-buttons";
 import { PageContainer } from "@/components/layout/page-intro";
-import { formatReleaseDate } from "@/lib/catalog/display";
+import { formatReleaseDate, setCardCount } from "@/lib/catalog/display";
 import { getSet, getSetIds } from "@/lib/catalog/queries";
 
 export async function generateStaticParams() {
@@ -49,10 +49,7 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
           <Fact label="Set code" value={<span className="font-mono">{set.id}</span>} />
           {released && <Fact label="Released" value={released} />}
-          <Fact
-            label="Cards"
-            value={set.officialCount ? `${set.cardCount} (${set.officialCount} + secret)` : set.cardCount}
-          />
+          <Fact label="Cards" value={setCardCount(set.cardCount, set.officialCount)} />
         </dl>
         <SetProgress setId={set.id} total={set.cardCount} />
         {missing > 0 && (

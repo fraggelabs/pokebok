@@ -12,6 +12,16 @@ export function cardCount(n: number, adjective = ""): string {
   return `${n.toLocaleString("en-US")} ${adjective ? `${adjective} ` : ""}${n === 1 ? "card" : "cards"}`;
 }
 
+/**
+ * A set's size: "207 (165 + 42 secret)" when it has cards numbered above its printed count, or
+ * just "102". The printed count can also be higher than the cards we know of; that says nothing
+ * about secret cards.
+ */
+export function setCardCount(listed: number, official: number | null): string {
+  const secret = official ? listed - official : 0;
+  return secret > 0 ? `${listed} (${official} + ${secret} secret)` : String(listed);
+}
+
 /** Card number with its set code: card "199" in set "sv03.5" → "sv03.5 199". */
 export function cardNumber(card: Pick<CardSummary, "setId" | "localId">): string {
   return `${card.setId} ${card.localId}`;
