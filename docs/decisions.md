@@ -210,10 +210,11 @@ returns to the OS preference.
   call to action (`--cta`); indigo links; panels and the stage have even, solid edges (`--panel-edge`,
   `--stage-edge`; a holo-spectrum rim and see-through edges were dropped, they changed colour around corners). Shadows are
   tinted indigo. Token names stay the same, so every page follows (`globals.css`).
-- **Type:** Nunito for the logo and headings (`font-logo`, `font-display`, all h1/h2), Baloo 2 Bold for buttons
-  (`font-control`), Geist for all other text, including menus and tags. Chosen on real pages in November 2026,
-  replacing Bricolage Grotesque in headings; thinner round fonts didn't look round at button size. No uppercase
-  tracked labels.
+- **Type:** Nunito for the logo and headings (`font-logo`, `font-display`, all h1/h2), Baloo 2 for whatever looks
+  like a button (`font-control`: bold on buttons, semibold on menus and tags), Geist for all other text, including
+  links in text and card names in lists. Chosen on real pages in November 2026, replacing Bricolage Grotesque in
+  headings; thinner round fonts didn't look round at button size. No uppercase tracked labels.
+- **Button size:** height 2.5 times the text size and side padding 1.25 times, set in one place (`buttonClasses`).
 - **Homepage:** one bold moment, the stage (headline, search with example searches, and a fanned hand of the
   weekly theme's showiest cards, dealt in once on load); then a highlights carousel (theme, newest set,
   illustrator; 7 s autoplay that stops on hover, focus, hidden tab, a pause button and reduced motion); then the

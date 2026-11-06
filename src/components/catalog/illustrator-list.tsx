@@ -108,7 +108,7 @@ export function IllustratorBrowser({
               <a
                 key={letter}
                 href={`#letter-${letter === "#" ? "0" : letter}`}
-                className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised text-sm font-medium transition hover:border-accent hover:bg-accent/12 hover:text-accent"
+                className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-accent/12 hover:text-accent"
               >
                 {letter}
               </a>
