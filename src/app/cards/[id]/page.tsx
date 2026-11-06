@@ -152,13 +152,26 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
                   </Link>
                 </p>
               )}
-              {/* The tags wait for their own query; until then, the Pokémon alone. */}
-              <Suspense fallback={<InTheArtwork card={card} tags={[]} />}>
-                <ArtworkTags card={card} />
-              </Suspense>
-              <Suspense fallback={null}>
-                <Evolutions card={card} />
-              </Suspense>
+              {/* One row per kind of link. Evolutions and tags wait for their own queries. */}
+              <div className="mt-5 space-y-3">
+                {card.pokemon.length > 0 && (
+                  <ChipRow label="Pokémon">
+                    {card.pokemon.map((p) => (
+                      <li key={p.dexId}>
+                        <Chip href={`/pokemon/${p.slug}`} strong>
+                          {p.nameEn}
+                        </Chip>
+                      </li>
+                    ))}
+                  </ChipRow>
+                )}
+                <Suspense fallback={null}>
+                  <Evolutions card={card} />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <ArtworkTags cardId={card.id} />
+                </Suspense>
+              </div>
               <CardValue
                 key={card.id}
                 cardId={card.id}
@@ -199,19 +212,28 @@ async function Evolutions({ card }: { card: CardDetail }) {
     { label: "Evolves into", pokemon: directions.into ? into : [] },
   ].filter((row) => row.pokemon.length > 0);
   return rows.map((row) => (
-    <div key={row.label} className="mt-3 flex flex-wrap items-center gap-2 first:mt-5">
-      <span className="mr-1 text-sm opacity-70">{row.label}</span>
-      <ul aria-label={row.label} className="flex flex-wrap gap-2">
-        {row.pokemon.map((p) => (
-          <li key={p.slug}>
-            <Chip href={`/pokemon/${p.slug}`} strong>
-              {p.nameEn}
-            </Chip>
-          </li>
-        ))}
+    <ChipRow key={row.label} label={row.label}>
+      {row.pokemon.map((p) => (
+        <li key={p.slug}>
+          <Chip href={`/pokemon/${p.slug}`} strong>
+            {p.nameEn}
+          </Chip>
+        </li>
+      ))}
+    </ChipRow>
+  ));
+}
+
+/** A kind of link on the stage: its label above the chips on a phone, beside them on a larger screen. */
+function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1.5 sm:grid-cols-[7rem_1fr] sm:gap-3">
+      <span className="text-sm font-medium text-text-muted sm:pt-1.5">{label}</span>
+      <ul aria-label={label} className="flex flex-wrap gap-2">
+        {children}
       </ul>
     </div>
-  ));
+  );
 }
 
 /**
@@ -263,37 +285,18 @@ function StepLink({
   );
 }
 
-async function ArtworkTags({ card }: { card: CardDetail }) {
-  return <InTheArtwork card={card} tags={await getCardTags(card.id)} />;
-}
-
-/** The Pokémon and artwork tags as link chips on the stage, each leading to more like it. */
-function InTheArtwork({ card, tags }: { card: CardDetail; tags: { slug: string; nameEn: string }[] }) {
-  if (card.pokemon.length === 0 && tags.length === 0) return null;
+/** What the artwork shows, as link chips leading to more like it. */
+async function ArtworkTags({ cardId }: { cardId: string }) {
+  const tags = await getCardTags(cardId);
+  if (tags.length === 0) return null;
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm opacity-70">In the artwork</span>
-      {card.pokemon.length > 0 && (
-        <ul aria-label="Pokémon" className="flex flex-wrap gap-2">
-          {card.pokemon.map((p) => (
-            <li key={p.dexId}>
-              <Chip href={`/pokemon/${p.slug}`} strong>
-                {p.nameEn}
-              </Chip>
-            </li>
-          ))}
-        </ul>
-      )}
-      {tags.length > 0 && (
-        <ul aria-label="Artwork tags" className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <li key={tag.slug}>
-              <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <ChipRow label="In the artwork">
+      {tags.map((tag) => (
+        <li key={tag.slug}>
+          <Chip href={`/tags/${tag.slug}`}>{tag.nameEn}</Chip>
+        </li>
+      ))}
+    </ChipRow>
   );
 }
 

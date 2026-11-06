@@ -156,7 +156,9 @@
   --shadow-card-hover: var(--card-shadow-hover);
   --shadow-panel: var(--shadow-panel);
   --shadow-stage: var(--shadow-stage);
-  --font-display: var(--font-bricolage), var(--font-geist-sans), system-ui, sans-serif;
+  --font-logo: var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-nunito), system-ui, sans-serif;
+  --font-control: var(--font-baloo), system-ui, sans-serif;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --aspect-card: 63 / 88;
@@ -178,6 +180,22 @@
      stay with each heading. */
   :where(h1, h2) {
     font-family: var(--font-display);
+  }
+
+  /* Buttons have their own face; button-like links get it from buttonClasses. */
+  button {
+    font-family: var(--font-control);
+    font-weight: 700;
+  }
+
+  /* Geist's alternate letters (body) are not meant for the other faces. */
+  button,
+  h1,
+  h2,
+  .font-logo,
+  .font-display,
+  .font-control {
+    font-feature-settings: normal;
   }
 
   :focus-visible {
