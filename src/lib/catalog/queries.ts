@@ -5,6 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { weekIndex } from "@/lib/discovery/rotation";
 import { pickShowpieces } from "./effects";
 import { isCatalogId, isSlug } from "./keys";
+import { retryOnTimeout } from "./retry";
 import type { IllustratorCardFacts } from "./illustrator-profile";
 import type { EffectProfile } from "./rarity";
 
@@ -420,11 +421,14 @@ export type IllustratorSummary = { name: string; slug: string; cardCount: number
 export async function getIllustrators(): Promise<IllustratorSummary[]> {
   "use cache";
   cached();
-  const { data, error } = await createPublicClient()
-    .from("illustrator_stats")
-    .select("name, slug, card_count, image_count")
-    .order("image_count", { ascending: false })
-    .order("card_count", { ascending: false });
+  const db = createPublicClient();
+  const { data, error } = await retryOnTimeout(() =>
+    db
+      .from("illustrator_stats")
+      .select("name, slug, card_count, image_count")
+      .order("image_count", { ascending: false })
+      .order("card_count", { ascending: false }),
+  );
   if (error) fail("illustrators", error);
   return data.map((i) => ({
     name: i.name!,
@@ -599,7 +603,7 @@ export async function getSitemapPaths(): Promise<{
   }
   const [sets, illustrators, pokemon] = await Promise.all([
     db.from("sets").select("id"),
-    db.from("illustrator_stats").select("slug").gt("image_count", 0).limit(5000),
+    retryOnTimeout(() => db.from("illustrator_stats").select("slug").gt("image_count", 0).limit(5000)),
     db
       .from("pokemon")
       .select("slug, card_pokemon!inner(cards!inner(has_image))")

@@ -6,6 +6,38 @@ import { describeIllustrator } from "@/lib/catalog/illustrator-profile";
 import { getIllustrator, getIllustratorProfile } from "@/lib/catalog/queries";
 
 /**
+ * Built ahead at deploy (with their second page); the rest render on first visit. A fixed list of
+ * the most prolific, as working it out means counting every card in each build process, which can
+ * pass the database's time limit and stop the build. All of them have more than one page of cards.
+ */
+export const POPULAR_ILLUSTRATORS = [
+  "5ban-graphics",
+  "ken-sugimori",
+  "mitsuhiro-arita",
+  "kagemaru-himeno",
+  "kouki-saitou",
+  "masakazu-fukuda",
+  "ryo-ueda",
+  "atsuko-nishida",
+  "midori-harada",
+  "toyste-beach",
+  "shin-nagasawa",
+  "naoki-saito",
+  "naoyo-kimura",
+  "tomokazu-komiya",
+  "akira-komayama",
+  "keiji-kinebuchi",
+  "kawayoo",
+  "yuka-morii",
+  "sumiyoshi-kizuki",
+  "hajime-kusajima",
+  "miki-tanaka",
+  "sui",
+  "kirisaki",
+  "aky-cg-works",
+];
+
+/**
  * An illustrator's page: their biography on the first page, then their cards a page at a time
  * (the most prolific have drawn several hundred; page 1 at /illustrators/[slug], later pages at
  * /illustrators/[slug]/page/[n]).

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { describeIllustrator } from "@/lib/catalog/illustrator-profile";
-import { getIllustrator, getIllustratorProfile, getIllustrators } from "@/lib/catalog/queries";
-import { IllustratorView } from "./illustrator-view";
+import { getIllustrator, getIllustratorProfile } from "@/lib/catalog/queries";
+import { IllustratorView, POPULAR_ILLUSTRATORS } from "./illustrator-view";
 
-export async function generateStaticParams() {
-  return (await getIllustrators()).slice(0, 24).map((i) => ({ slug: i.slug }));
+export function generateStaticParams() {
+  return POPULAR_ILLUSTRATORS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/illustrators/[slug]">): Promise<Metadata> {

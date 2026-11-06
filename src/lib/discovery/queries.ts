@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { CardSummary } from "@/lib/catalog/queries";
+import { retryOnTimeout } from "@/lib/catalog/retry";
 import { pickShowpieces } from "@/lib/catalog/effects";
 import { createPublicClient } from "@/lib/supabase/public";
 import { pickForWeek } from "./rotation";
@@ -227,11 +228,13 @@ export async function getFeaturedIllustrator(minCards = 8): Promise<FeaturedIllu
   "use cache";
   cached();
   const db = createPublicClient();
-  const { data: candidates, error } = await db
-    .from("illustrator_stats")
-    .select("id, name, slug, image_count")
-    .gte("image_count", minCards)
-    .order("slug");
+  const { data: candidates, error } = await retryOnTimeout(() =>
+    db
+      .from("illustrator_stats")
+      .select("id, name, slug, image_count")
+      .gte("image_count", minCards)
+      .order("slug"),
+  );
   if (error) throw new Error(`illustrators: ${error.message}`);
   const pick = pickForWeek(candidates, new Date(), 3);
   if (!pick) return null;
