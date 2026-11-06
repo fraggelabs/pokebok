@@ -5,9 +5,27 @@ import {
   formatReleaseDate,
   newestSeriesFirst,
   printedNumber,
+  setCardCount,
   setNeighbours,
 } from "./display";
 import { cardImageSrcSet, cardImageUrl } from "./images";
+
+describe("setCardCount", () => {
+  it("splits a set with secret cards", () => {
+    expect(setCardCount(207, 165)).toBe("207 (165 + 42 secret)");
+  });
+
+  it("gives just the number without secret cards", () => {
+    expect(setCardCount(70, 70)).toBe("70");
+    expect(setCardCount(102, 102)).toBe("102");
+  });
+
+  it("gives just the number when the printed count is higher or unknown", () => {
+    expect(setCardCount(34, 48)).toBe("34");
+    expect(setCardCount(0, 160)).toBe("0");
+    expect(setCardCount(12, null)).toBe("12");
+  });
+});
 
 describe("setNeighbours", () => {
   const [a, b, c] = [{ id: "a" }, { id: "b" }, { id: "c" }];

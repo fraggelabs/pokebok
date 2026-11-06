@@ -365,3 +365,17 @@ returns to the OS preference.
   site's users. "Last cache refresh" means a refresh of the whole cache; single pages also refresh by themselves.
 - **Left out:** starting the price job, which runs on GitHub and would need a GitHub key at Vercel; deleting data and
   backups, where a misclick would cost too much.
+
+## 025 — Covers for the sets without a TCGdex logo (2026-11-06)
+
+- **Why:** 11 sets with cards showed only their name. `findMissingLogos` checks for a WebP, so logos served only as PNG
+  counted as missing, and TCGdex lists no logo for the rest.
+- **What:** `src/lib/catalog/set-logos.ts` holds these by hand, and a logo in TCGdex's data still wins.
+  - PNG from TCGdex: `xy3`, `hgss3`, `basep`.
+  - The main set's logo from TCGdex, with the set's name: the five gallery sets, and Hidden Fates for `sma`.
+  - Own copies in `public/brand/sets`: `sv05` and `svp`.
+- **Source of the copies:** the Pokémon TCG API (pokemontcg.io), chosen by the owner. Its pages have no terms for its images,
+  and say nothing about copying them. It is deprecated and goes offline on 1 March 2027, so the site stores copies rather
+  than linking there. The logos themselves belong to the Pokémon rights holders, as the site's footer says, and the footer
+  names the source.
+- **Not automatic:** a new set with the same problem shows its name until it is added to the list.

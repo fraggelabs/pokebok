@@ -3,12 +3,7 @@ import Link from "next/link";
 import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
 import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
 import type { SetSummary } from "@/lib/catalog/queries";
-
-/**
- * Sets whose TCGdex "logo" is shared with other sets (the Black Star promo star, the POP series'
- * Organized Play badge). On their own they would look identical, so the set name is added.
- */
-const SHARED_LOGO = /^(basep|np|dpp|hgssp|bwp|xyp|smp|swshp|svp|mep|pop\d+)$/;
+import { setLogoIsShared, setLogoSrc } from "@/lib/catalog/set-logos";
 
 /** Full-bleed covers of our own (public/brand/sets), used only while TCGdex has no logo for the set. */
 const LOCAL_COVERS: Record<string, string> = {
@@ -29,7 +24,8 @@ export function SetCover({
   priority?: boolean;
   className?: string;
 }) {
-  const shared = SHARED_LOGO.test(set.id);
+  const shared = setLogoIsShared(set.id);
+  const logo = setLogoSrc(set);
   const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
   if (localCover) {
     return (
@@ -48,19 +44,19 @@ export function SetCover({
     <div
       className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-logo-panel p-4 text-logo-panel-text ${className}`}
     >
-      {set.logoUrl && (
+      {logo && (
         <img
-          src={`${set.logoUrl}.webp`}
+          src={logo}
           alt=""
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           className={`h-auto min-h-0 w-auto object-contain ${shared ? "max-h-[45%] max-w-[50%]" : "max-h-[72%] max-w-[85%]"}`}
         />
       )}
-      {(!set.logoUrl || shared) && (
+      {(!logo || shared) && (
         <span
           aria-hidden
-          className={`text-center leading-tight font-semibold tracking-tight text-balance ${set.logoUrl ? "text-sm" : "text-xl"}`}
+          className={`text-center leading-tight font-semibold tracking-tight text-balance ${logo ? "text-sm" : "text-xl"}`}
         >
           {set.nameEn}
         </span>
@@ -74,18 +70,19 @@ export function SetCover({
  * a logo, or with a shared one, show their name beside or instead of it.
  */
 export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "logoUrl"> }) {
-  const shared = SHARED_LOGO.test(set.id);
+  const shared = setLogoIsShared(set.id);
+  const logo = setLogoSrc(set);
   return (
     <span className="inline-flex h-16 items-center gap-3 rounded-xl bg-logo-panel px-4 py-2.5 font-semibold text-logo-panel-text shadow-card">
-      {set.logoUrl && (
+      {logo && (
         <img
-          src={`${set.logoUrl}.webp`}
+          src={logo}
           alt={shared ? "" : set.nameEn}
           decoding="async"
           className="h-full w-auto max-w-40 object-contain"
         />
       )}
-      {(!set.logoUrl || shared) && <span>{set.nameEn}</span>}
+      {(!logo || shared) && <span>{set.nameEn}</span>}
     </span>
   );
 }
