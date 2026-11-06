@@ -379,3 +379,14 @@ returns to the OS preference.
   than linking there. The logos themselves belong to the Pokémon rights holders, as the site's footer says, and the footer
   names the source.
 - **Not automatic:** a new set with the same problem shows its name until it is added to the list.
+
+## 026 — Illustrator pages don't count every card while building (2026-11-06)
+
+- **Why:** `illustrator_stats` counts all cards per illustrator. Run on its own it takes about 0.6 s, but during a build it
+  has passed the 3 s limit for anonymous reads, stopping Staging tests several times and one production build. The cause under
+  load is likely several processes querying a small free database at once, which isn't proven.
+- **What:** `POPULAR_ILLUSTRATORS` lists the 24 most prolific illustrators for pages built ahead, as `POPULAR_POKEMON` does. The
+  list can go out of date without harm, as other pages render on first visit. The three remaining reads of the view use
+  `retryOnTimeout`, which tries again twice after a timeout, and only then.
+- **Rejected:** raising the time limit, which guards the database against slow queries; and storing the counts on `illustrators`,
+  which needs a schema change and something to keep them correct.
