@@ -11,12 +11,13 @@ type Size = "sm" | "md" | "lg";
  * focus ring (globals.css) and a pressed state.
  */
 export function buttonClasses(variant: Variant = "secondary", size: Size = "md", extra = "") {
+  // Height and padding follow the text size, so the text fills every button in the same proportion.
   const base =
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-control font-bold whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex h-[2.5em] shrink-0 items-center justify-center gap-[0.5em] rounded-full px-[1.25em] font-control leading-none font-bold whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
   const sizes: Record<Size, string> = {
-    sm: "h-8 px-3.5 text-xs [--edge-height:2px]",
-    md: "h-10 px-5 text-sm",
-    lg: "h-12 px-6 text-base",
+    sm: "text-[0.9rem] [--edge-height:2px]",
+    md: "text-base",
+    lg: "text-[1.2rem]",
   };
   const variants: Record<Variant, string> = {
     primary: "tactile bg-cta text-cta-text [--edge:var(--cta-edge)] hover:bg-cta-hover",

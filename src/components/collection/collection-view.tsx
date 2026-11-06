@@ -347,7 +347,7 @@ function ListCards({
         </label>
         <details className="group open:w-full" open={active > 0}>
           <summary
-            className={`${buttonClasses("secondary", "md", "h-11 cursor-pointer list-none")} [&::-webkit-details-marker]:hidden`}
+            className={`${buttonClasses("secondary", "md", "h-11! cursor-pointer list-none")} [&::-webkit-details-marker]:hidden`}
           >
             {active > 0 ? `Filters (${active})` : "Filters"}
           </summary>

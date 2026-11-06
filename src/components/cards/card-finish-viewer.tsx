@@ -55,7 +55,7 @@ export function CardFinishViewer({
                   type="button"
                   aria-pressed={finish === value}
                   onClick={() => setFinish(value)}
-                  className={segmentOption}
+                  className={`${segmentOption} text-[0.9rem]`}
                 >
                   {label}
                 </button>
