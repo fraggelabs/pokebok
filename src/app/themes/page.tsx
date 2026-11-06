@@ -24,7 +24,7 @@ export default async function ThemesPage() {
       </div>
 
       <section aria-labelledby="all-tags" className="mt-20">
-        <h2 id="all-tags" className="text-xl font-semibold tracking-tight">
+        <h2 id="all-tags" className="text-xl font-extrabold tracking-tight">
           Artwork tags
         </h2>
         <ul className="mt-6 flex flex-wrap gap-2">

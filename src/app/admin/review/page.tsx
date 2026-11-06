@@ -41,7 +41,7 @@ async function ReviewQueue() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Tag review</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Tag review</h1>
       <p className="mt-2 max-w-2xl text-sm text-text-muted">
         AI-suggested tags are hidden until approved. Approve tags that clearly match the artwork; reject the
         rest so they are never suggested again.

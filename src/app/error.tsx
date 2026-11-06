@@ -12,7 +12,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">Something went wrong</h1>
       <p className="mt-3 text-sm text-text-muted">
         This page could not be loaded. It may be a temporary problem; please try again.
       </p>

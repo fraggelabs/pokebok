@@ -62,7 +62,7 @@ export function ThemeView({ theme }: { theme: Theme & CardPage }) {
           Themes
         </Link>
       </nav>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{theme.title}</h1>
+      <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{theme.title}</h1>
       {theme.description && <p className="mt-3 max-w-2xl text-lg text-text-muted">{theme.description}</p>}
       <CardsWithPager
         data={theme}
@@ -82,7 +82,7 @@ export function TagView({ tag }: { tag: TagSummary & CardPage }) {
         </Link>{" "}
         / Tags
       </nav>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">{tag.nameEn}</h1>
+      <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{tag.nameEn}</h1>
       {tag.description && <p className="mt-3 text-lg text-text-muted">{tag.description}</p>}
       <CardsWithPager data={tag} basePath={`/tags/${tag.slug}`} empty="No cards have this tag yet." />
     </PageContainer>
