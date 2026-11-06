@@ -390,3 +390,13 @@ returns to the OS preference.
   `retryOnTimeout`, which tries again twice after a timeout, and only then.
 - **Rejected:** raising the time limit, which guards the database against slow queries; and storing the counts on `illustrators`,
   which needs a schema change and something to keep them correct.
+
+## 027 — The price job checks ids against Cardmarket's product list (2026-11-06)
+
+- **Why:** the site must not link to the wrong card or show its price. TCGdex gave `tk-sm-r-6`, `-17` and `-26` ids of Fighting
+  Energy. They were the only unshared ids of 18,279 whose names had nothing in common with Cardmarket's product.
+- **What:** each night `scripts/refresh-prices.ts` reads Cardmarket's list of Pokémon singles and clears the id and prices of a
+  card whose name doesn't match its product, or whose id isn't in the list. Without the list the job stops, so unchecked ids
+  are never written and yesterday's prices stay.
+- **Limit:** names can't tell prints of the same card apart, as the list has no card numbers. Another print of the same
+  Pokémon with a wrong id isn't caught, unless the id is shared (decision 018).
