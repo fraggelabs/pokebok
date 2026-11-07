@@ -14,3 +14,7 @@ paths = [
   '''^public/''',
   '''^src/lib/holo/mask-sets\.json$''',
 ]
+# The IndexNow key is public by design: search engines fetch it from /<key>.txt to check that
+# submissions come from the site (src/lib/indexnow.ts, decision 028). Only this exact value is
+# allowed; approved by the owner 2026-11-08.
+regexes = ['''494ade2d5ee6c991b99b87c3789007c0''']
