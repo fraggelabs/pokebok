@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/pokemon/[slug]/pa
     )
   )
     return {};
-  return { title: pageTitle(pokemon.nameEn, page) };
+  return { title: pageTitle(`${pokemon.nameEn} cards`, page) };
 }
 
 export default async function PokemonPageN({ params }: PageProps<"/pokemon/[slug]/page/[n]">) {

@@ -403,3 +403,17 @@ returns to the OS preference.
   are never written and yesterday's prices stay.
 - **Limit:** names can't tell prints of the same card apart, as the list has no card numbers. Another print of the same
   Pokémon with a wrong id isn't caught, unless the id is shared (decision 018).
+
+## 028 — Visible to search engines and AI answers (2026-11-07)
+
+- **Why:** the owner wants the site to be found in search engines and cited in AI answers, without lending it to AI
+  training.
+- **What:** AI search bots are let in and training crawlers are denied by name (firewall change in `docs/security.md`).
+  Card, set and Pokémon pages get descriptions built from the fields the page shows (`src/lib/seo.ts`): number, set,
+  year, rarity and illustrator; a missing field is left out, never guessed. Pokémon page titles read "Pikachu cards".
+  Pages carry JSON-LD: a card as a `VisualArtwork` with artist, set and Pokémon, breadcrumbs on card and set pages,
+  and `WebSite` on the homepage.
+- **Rejected:** `Product` for cards, which Google expects with offers or reviews; finishes in the description, as the
+  holo effect is our rendering rule, not a printed fact.
+- **Security:** JSON-LD needs `dangerouslySetInnerHTML`; `src/components/seo/json-ld.tsx` is the one new exception in
+  `.semgrep.yml`. It only writes `JSON.stringify` output with every `<` escaped, and a test feeds it `</script>`.

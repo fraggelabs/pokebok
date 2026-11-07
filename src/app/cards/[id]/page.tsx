@@ -16,6 +16,9 @@ import { PageContainer } from "@/components/layout/page-intro";
 import { buttonClasses, iconButton } from "@/components/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/panel";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, cardDescription, cardJsonLd } from "@/lib/seo";
+import { siteUrl } from "@/lib/supabase/env";
 import { formatReleaseDate, printedNumber, setNeighbours } from "@/lib/catalog/display";
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageUrl } from "@/lib/catalog/images";
 import {
@@ -35,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/cards/[id]">): Pr
   const card = await getCard(decodeURIComponent((await params).id));
   if (!card) return {};
   const name = card.nameEn;
-  const description = `${name} from ${card.set.nameEn}.`;
+  const description = cardDescription(card);
   return {
     title: `${name} · ${card.set.nameEn}`,
     description,
@@ -73,8 +76,17 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
     ? `/illustrators/${encodeURIComponent(card.illustrator.slug)}`
     : null;
 
+  const base = siteUrl();
   return (
     <PageContainer>
+      <JsonLd data={cardJsonLd(base, card)} />
+      <JsonLd
+        data={breadcrumbJsonLd(base, [
+          { name: "Sets", path: "/sets" },
+          { name: card.set.nameEn, path: setHref },
+          { name, path: `/cards/${encodeURIComponent(card.id)}` },
+        ])}
+      />
       <div className="grid grid-cols-1 gap-6">
         <div className="flex min-w-0 items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="-ml-2 min-w-0">

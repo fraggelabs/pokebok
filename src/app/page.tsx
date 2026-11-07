@@ -12,6 +12,9 @@ import { PageContainer } from "@/components/layout/page-intro";
 import { Panel } from "@/components/ui/panel";
 import { SearchForm, SearchFormWithQuery, SearchResults } from "@/components/search/card-search";
 import { formatReleaseDate } from "@/lib/catalog/display";
+import { JsonLd } from "@/components/seo/json-ld";
+import { websiteJsonLd } from "@/lib/seo";
+import { siteUrl } from "@/lib/supabase/env";
 import { getLatestCards, getLatestSets, getWeeklyHand } from "@/lib/catalog/queries";
 import {
   getFeaturedIllustrator,
@@ -34,6 +37,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <PageContainer top="pt-4 sm:pt-6">
+      <JsonLd data={websiteJsonLd(siteUrl())} />
       <HeroStage
         cards={handCards}
         cardsLabel="This week's hand of cards"

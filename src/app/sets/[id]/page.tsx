@@ -7,6 +7,9 @@ import { SetProgress } from "@/components/collection/collection-buttons";
 import { PageContainer } from "@/components/layout/page-intro";
 import { formatReleaseDate, setCardCount } from "@/lib/catalog/display";
 import { getSet, getSetIds } from "@/lib/catalog/queries";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, setDescription } from "@/lib/seo";
+import { siteUrl } from "@/lib/supabase/env";
 
 export async function generateStaticParams() {
   return (await getSetIds()).map((id) => ({ id }));
@@ -17,7 +20,12 @@ export async function generateMetadata({ params }: PageProps<"/sets/[id]">): Pro
   return set
     ? {
         title: set.nameEn,
-        description: `All cards from ${set.nameEn}, a ${set.series.nameEn} Pokémon card set.`,
+        description: setDescription({
+          nameEn: set.nameEn,
+          seriesName: set.series.nameEn,
+          releaseDate: set.releaseDate,
+          cardCount: set.cardCount,
+        }),
       }
     : {};
 }
@@ -33,6 +41,12 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
 
   return (
     <PageContainer>
+      <JsonLd
+        data={breadcrumbJsonLd(siteUrl(), [
+          { name: "Sets", path: "/sets" },
+          { name: set.nameEn, path: `/sets/${encodeURIComponent(set.id)}` },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="text-sm text-text-subtle">
         <Link href="/sets" className="link">
           Sets
