@@ -410,7 +410,7 @@ returns to the OS preference.
   training.
 - **What:** AI search bots are let in and training crawlers are denied by name (firewall change in `docs/security.md`).
   Card, set and Pokémon pages get descriptions built from the fields the page shows (`src/lib/seo.ts`): number, set,
-  year, rarity and illustrator; a missing field is left out, never guessed. Pokémon page titles read "Pikachu cards".
+  year, rarity and illustrator; a missing field is left out, never guessed. Pokémon page titles read "Pikachu cards". The homepage is titled "PokeBok — Pokémon Card Catalog & Collection Tracker" and its description starts "For Pokémon card collectors" (chosen by the owner); tag pages give their card count and text, themes their own text or count.
   Pages carry JSON-LD: a card as a `VisualArtwork` with artist, set and Pokémon, breadcrumbs on card and set pages,
   and `WebSite` on the homepage.
 - **Rejected:** `Product` for cards, which Google expects with offers or reviews; finishes in the description, as the

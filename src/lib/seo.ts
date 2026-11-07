@@ -10,6 +10,11 @@ import type { CardDetail } from "@/lib/catalog/queries";
 
 export const SITE_NAME = "PokeBok";
 
+/** The homepage in search results: say first that it is for Pokémon card collectors (decision 028). */
+export const SITE_TITLE = "PokeBok — Pokémon Card Catalog & Collection Tracker";
+export const SITE_DESCRIPTION =
+  "For Pokémon card collectors: browse every English set, discover the illustrators and keep track of the cards you own and want. Free, no ads.";
+
 /** Search results cut descriptions at about 155–160 characters. */
 const MAX_DESCRIPTION = 160;
 
@@ -59,6 +64,31 @@ export function pokemonDescription(name: string, cards: { setId: string }[]): st
   const count = cards.length === 1 ? `1 ${name} Pokémon card` : `${cards.length} ${name} Pokémon cards`;
   const from = sets === 1 ? "from 1 set" : `from ${sets} sets`;
   return fit([`${count} ${from}, with artwork, illustrators and details.`, "Browse them all on PokeBok."]);
+}
+
+/** "1,719 Pokémon cards with Ocean artwork. The open sea, waves or the coast. Browse them all on PokeBok." */
+export function tagDescription(name: string, description: string | null, total: number): string {
+  const cards = total === 1 ? "1 Pokémon card" : `${total.toLocaleString("en-US")} Pokémon cards`;
+  return fit([
+    `${cards} with ${name} artwork.`,
+    ...(description ? [sentence(description)] : []),
+    "Browse them all on PokeBok.",
+  ]);
+}
+
+/** A theme's own text when it has one, otherwise its title and card count. */
+export function themeDescription(title: string, description: string | null, total: number): string {
+  const cards = total === 1 ? "1 Pokémon card" : `${total.toLocaleString("en-US")} Pokémon cards`;
+  return fit([
+    ...(description ? [sentence(description)] : [`${title}: ${cards} picked by their artwork.`]),
+    "Browse them all on PokeBok.",
+  ]);
+}
+
+/** Text from the database as a sentence: trimmed, ending in a full stop. */
+function sentence(text: string): string {
+  const t = text.trim();
+  return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 
 type Crumb = { name: string; path: string };
@@ -129,7 +159,7 @@ export function websiteJsonLd(base: string) {
     name: SITE_NAME,
     alternateName: "pokebok.com",
     url: `${base}/`,
-    description: "Explore every Pokémon card set, discover illustrators and track your collection.",
+    description: SITE_DESCRIPTION,
     inLanguage: "en",
   };
 }

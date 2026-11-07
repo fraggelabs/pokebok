@@ -7,6 +7,10 @@ import {
   cardJsonLd,
   pokemonDescription,
   setDescription,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  tagDescription,
+  themeDescription,
   websiteJsonLd,
 } from "./seo";
 
@@ -137,5 +141,42 @@ describe("JSON-LD", () => {
     const text = jsonLdText({ name: "</script><script>alert(1)</script>" });
     expect(text).not.toContain("<");
     expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("homepage", () => {
+  it("says it is for Pokémon card collectors within what search results show", () => {
+    expect(SITE_TITLE).toContain("Pokémon Card");
+    expect(SITE_TITLE.length).toBeLessThanOrEqual(60);
+    expect(SITE_DESCRIPTION).toMatch(/^For Pokémon card collectors/);
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  });
+});
+
+describe("tagDescription", () => {
+  it("gives the count, the tag and its own text", () => {
+    expect(tagDescription("Ocean", "The open sea, waves or the coast", 1719)).toBe(
+      "1,719 Pokémon cards with Ocean artwork. The open sea, waves or the coast. Browse them all on PokeBok.",
+    );
+  });
+
+  it("works without a text and for one card", () => {
+    expect(tagDescription("Moon", null, 1)).toBe(
+      "1 Pokémon card with Moon artwork. Browse them all on PokeBok.",
+    );
+  });
+});
+
+describe("themeDescription", () => {
+  it("uses the theme's own text when it has one", () => {
+    expect(themeDescription("By the sea", "Cards with water and beaches.", 40)).toBe(
+      "Cards with water and beaches. Browse them all on PokeBok.",
+    );
+  });
+
+  it("falls back to the title and count", () => {
+    expect(themeDescription("Night sky", null, 1234)).toBe(
+      "Night sky: 1,234 Pokémon cards picked by their artwork. Browse them all on PokeBok.",
+    );
   });
 });
