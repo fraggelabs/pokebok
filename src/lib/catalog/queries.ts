@@ -579,30 +579,33 @@ export async function getPokemon(slug: string): Promise<{
 
 // ---------- Sitemap ----------
 
+/** A page and when its catalog data last changed (the import writes updated_at). */
+export type SitemapEntry = { id: string; updatedAt: string };
+
 /** Paths worth indexing: sets, cards with an image, illustrators and Pokémon with images. */
 export async function getSitemapPaths(): Promise<{
-  sets: string[];
-  cards: string[];
+  sets: SitemapEntry[];
+  cards: SitemapEntry[];
   illustrators: string[];
   pokemon: string[];
 }> {
   "use cache";
   cached();
   const db = createPublicClient();
-  const cards: string[] = [];
+  const cards: SitemapEntry[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
       .from("cards")
-      .select("id")
+      .select("id, updated_at")
       .eq("has_image", true)
       .order("id")
       .range(from, from + 999);
     if (error) fail("sitemap cards", error);
-    cards.push(...data.map((c) => c.id));
+    cards.push(...data.map((c) => ({ id: c.id, updatedAt: c.updated_at })));
     if (data.length < 1000) break;
   }
   const [sets, illustrators, pokemon] = await Promise.all([
-    db.from("sets").select("id"),
+    db.from("sets").select("id, updated_at"),
     retryOnTimeout(() => db.from("illustrator_stats").select("slug").gt("image_count", 0).limit(5000)),
     db
       .from("pokemon")
@@ -614,7 +617,7 @@ export async function getSitemapPaths(): Promise<{
   if (illustrators.error) fail("sitemap illustrators", illustrators.error);
   if (pokemon.error) fail("sitemap pokemon", pokemon.error);
   return {
-    sets: sets.data.map((s) => s.id),
+    sets: sets.data.map((s) => ({ id: s.id, updatedAt: s.updated_at })),
     cards,
     illustrators: illustrators.data.map((i) => i.slug!).filter(Boolean),
     pokemon: [...new Set(pokemon.data.map((p) => p.slug))],
