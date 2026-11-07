@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileNavBar } from "@/components/layout/nav-links";
 import { InlineScript } from "@/components/theme/inline-script";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import { siteUrl } from "@/lib/supabase/env";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -34,10 +35,10 @@ const baloo = Baloo_2({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "PokeBok — Collect What You Love",
+    default: SITE_TITLE,
     template: "%s · PokeBok",
   },
-  description: "Explore every Pokémon card set, discover illustrators and track your collection.",
+  description: SITE_DESCRIPTION,
   openGraph: { siteName: "PokeBok", type: "website" },
 };
 
