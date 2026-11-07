@@ -79,7 +79,8 @@ rules:
     languages: [typescript]
     paths:
       include: ["src/"]
-      exclude: ["src/components/theme/inline-script.tsx"]
+      # json-ld.tsx: JSON for search engines with every "<" escaped (added 2026-11-07, see docs/security.md).
+      exclude: ["src/components/theme/inline-script.tsx", "src/components/seo/json-ld.tsx"]
     pattern: <$EL dangerouslySetInnerHTML={...} />
 
   - id: unsafe-redirect-target
