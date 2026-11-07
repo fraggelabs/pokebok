@@ -417,3 +417,8 @@ returns to the OS preference.
   holo effect is our rendering rule, not a printed fact.
 - **Security:** JSON-LD needs `dangerouslySetInnerHTML`; `src/components/seo/json-ld.tsx` is the one new exception in
   `.semgrep.yml`. It only writes `JSON.stringify` output with every `<` escaped, and a test feeds it `</script>`.
+- **Freshness:** the sitemap gives sets and cards the `updated_at` their import wrote, and no date for pages without a
+  reliable one. After an import, the daily sync (and the System page's import) announces the imported sets and their
+  cards with images through IndexNow (`src/lib/indexnow.ts`), for Bing, which ChatGPT search builds on, and others.
+  Only production announces. The key is public by design and served from `public/<key>.txt`; a failed announcement is
+  logged and never fails the sync. Google doesn't use IndexNow and reads the sitemap's dates instead.

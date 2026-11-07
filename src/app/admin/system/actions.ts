@@ -7,6 +7,7 @@ import { logCacheRefresh, logEffectUpdate, type CacheRefreshReason } from "@/lib
 import { readString } from "@/lib/auth/validation";
 import { applyEffectChanges, planEffectChanges } from "@/lib/catalog/apply-effects";
 import { runDailySync, type SyncResult } from "@/lib/import/daily-sync";
+import { announceImport } from "@/lib/indexnow";
 
 /**
  * The System page's actions. These write with the secret key, which the database's own admin rule
@@ -34,7 +35,11 @@ export async function importNow() {
   let result: SyncResult;
   try {
     result = await runDailySync(db);
-    if (result.importedSets.length) await refreshCache(db, "import");
+    if (result.importedSets.length) {
+      await refreshCache(db, "import");
+      const indexNow = await announceImport(db, result.importedSets);
+      if (indexNow.failed) console.error("IndexNow failed", indexNow.failed);
+    }
   } catch (error) {
     console.error("Import from the System page failed", error);
     redirect(`${PAGE}?error=sync`);

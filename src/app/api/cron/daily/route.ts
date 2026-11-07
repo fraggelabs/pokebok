@@ -3,6 +3,7 @@ import { revalidateTag } from "next/cache";
 import { connection, NextResponse, type NextRequest } from "next/server";
 import { logCacheRefresh } from "@/lib/admin/system";
 import { runDailySync } from "@/lib/import/daily-sync";
+import { announceImport } from "@/lib/indexnow";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Vercel Hobby allows up to 300 s per invocation; the sync's card budget keeps well under that.
@@ -18,7 +19,8 @@ function authorized(request: NextRequest): boolean {
 
 /**
  * Daily job (vercel.json → crons). Vercel calls it with "Authorization: Bearer $CRON_SECRET".
- * Imports new or changed sets and refreshes the catalog cache when something changed.
+ * Imports new or changed sets, refreshes the catalog cache when something changed and announces
+ * the changed pages through IndexNow.
  */
 export async function GET(request: NextRequest) {
   await connection();
@@ -30,6 +32,10 @@ export async function GET(request: NextRequest) {
     if (result.importedSets.length) {
       revalidateTag("catalog", "max");
       await logCacheRefresh(db, "import");
+      // Tell Bing and others about the new pages; the sitemap's dates cover Google.
+      const indexNow = await announceImport(db, result.importedSets);
+      if (indexNow.failed) console.error("IndexNow failed", indexNow.failed);
+      return NextResponse.json({ ...result, indexNow });
     }
     return NextResponse.json(result);
   } catch (error) {
