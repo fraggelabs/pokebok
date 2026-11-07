@@ -37,7 +37,7 @@ recommended before wider marketing (section 7).
   import; scripts and two scheduled GitHub workflows (backup, prices).
 - **Security headers:** CSP (no nonces, documented trade-off for prerendering), HSTS 2 years,
   X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; `x-powered-by` off.
-- **Vercel firewall:** on; bot protection = challenge; AI crawlers denied; OWASP core rules in
+- **Vercel firewall:** on; bot protection = challenge; AI crawlers denied (since 2026-11-07: training crawlers denied by name, AI search allowed; see the change log in security.md); OWASP core rules in
   log-only mode; no custom rules; Vercel Authentication on all deployments except custom domains.
 - **GitHub:** private repository `fragge1337/pokebok` (GitHub Free). CI on push/PR.
 
