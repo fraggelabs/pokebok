@@ -4,13 +4,20 @@ import { CardHolo } from "@/components/cards/card-holo";
 import { CardImage } from "@/components/cards/card-image";
 import { ButtonLink } from "@/components/ui/button";
 import { cardNumber } from "@/lib/catalog/display";
+import { cardImageUrl } from "@/lib/catalog/images";
 import { pickShowpieces } from "@/lib/catalog/effects";
 import type { CardSummary } from "@/lib/catalog/queries";
+
+/** How background art fades out: from the top on phones, from the left on wider screens. */
+const ART_FADE =
+  "[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] sm:[mask-image:linear-gradient(to_right,transparent_10%,rgb(0_0_0/0.1)_28%,rgb(0_0_0/0.3)_45%,rgb(0_0_0/0.65)_62%,black_80%)]";
 
 /**
  * A wide banner: a title, a few lines and a button on the left, three of the showiest cards on
  * the right, over the shared feature wash and, when there is some, background art (faded on the text side). Used for each
- * theme on the Themes page and for the weekly theme and featured illustrator on the homepage.
+ * theme on the Themes page and for the weekly theme and featured illustrator on the homepage. With
+ * `cardBackdrop` and no art, the background is a fourth card's own artwork, enlarged and softly
+ * blurred (card images are too small to stay sharp at banner size).
  */
 export function FeatureBanner({
   id,
@@ -23,6 +30,7 @@ export function FeatureBanner({
   cards,
   cardsLabel,
   background,
+  cardBackdrop = false,
 }: {
   id: string;
   /** A short label above the title, only where it says something the title doesn't. */
@@ -35,11 +43,15 @@ export function FeatureBanner({
   cards: CardSummary[];
   cardsLabel: string;
   background?: string | null;
+  /** Without art, use one of the cards (not one of the three shown) as a blurred backdrop. */
+  cardBackdrop?: boolean;
 }) {
-  const hand = pickShowpieces(
+  const showpieces = pickShowpieces(
     cards.filter((c) => c.imageBaseUrl),
-    3,
+    4,
   );
+  const hand = showpieces.slice(0, 3);
+  const backdrop = !background && cardBackdrop ? (showpieces[3] ?? showpieces[0]) : undefined;
 
   return (
     <section
@@ -57,8 +69,21 @@ export function FeatureBanner({
           // wide screens it is invisible behind the text column and fades in beside it. A
           // covering layer instead would leave a hairline of the art along the rounded corner,
           // where the two layers' curved edges don't quite match.
-          className="absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_10%,rgb(0_0_0/0.1)_28%,rgb(0_0_0/0.3)_45%,rgb(0_0_0/0.65)_62%,black_80%)]"
+          className={`absolute inset-0 -z-10 h-full w-full object-cover ${ART_FADE}`}
         />
+      )}
+      {backdrop?.imageBaseUrl && (
+        // The same fade as art, on a wrapper: the blurred, slightly enlarged card fills it without
+        // soft edges. Centred a little above the middle, where a card's artwork is.
+        <div aria-hidden className={`absolute inset-0 -z-10 overflow-hidden ${ART_FADE}`}>
+          <img
+            src={cardImageUrl(backdrop.imageBaseUrl, "high")}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full scale-110 object-cover object-[50%_30%] blur-md saturate-150"
+          />
+        </div>
       )}
 
       <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center sm:p-8 lg:px-12">
