@@ -9,26 +9,38 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const firstValue = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
+/** The search box; `centered` puts it in the middle of the page (the search page). */
+export function SearchForm({
+  defaultValue = "",
+  centered = false,
+}: {
+  defaultValue?: string;
+  centered?: boolean;
+}) {
   return (
-    <SearchBar id="search" inputId="q" defaultValue={defaultValue} className="mt-8 max-w-xl scroll-mt-24" />
+    <SearchBar
+      id="search"
+      inputId="q"
+      defaultValue={defaultValue}
+      className={`mt-8 max-w-xl scroll-mt-24 ${centered ? "mx-auto" : ""}`}
+    />
   );
 }
 
-export async function SearchFormWithQuery({ searchParams }: { searchParams: SearchParams }) {
-  return <SearchForm defaultValue={firstValue((await searchParams).q)} />;
+export async function SearchFormWithQuery({
+  searchParams,
+  centered = false,
+}: {
+  searchParams: SearchParams;
+  centered?: boolean;
+}) {
+  return <SearchForm defaultValue={firstValue((await searchParams).q)} centered={centered} />;
 }
 
-/** Search results for ?q=…; without a query, a hint on what can be searched for. */
+/** Search results for ?q=…; nothing without a query (the box's placeholder says what to search). */
 export async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const query = prepareQuery((await searchParams).q);
-  if (!query) {
-    return (
-      <p className="mt-6 text-sm text-text-muted">
-        Search by Pokémon, illustrator, set name, card number or what&apos;s in the picture.
-      </p>
-    );
-  }
+  if (!query) return null;
 
   const results = await searchCards(query);
   return (
@@ -36,7 +48,7 @@ export async function SearchResults({ searchParams }: { searchParams: SearchPara
       <h2 id="search-results" className="sr-only">
         Search results
       </h2>
-      <p aria-live="polite" className="mb-8 text-sm text-text-muted">
+      <p aria-live="polite" className="mb-8 text-center text-sm text-text-muted">
         {results.length === 0
           ? "No cards found. Try another spelling, a set name or the card number."
           : `${results.length}${results.length === 120 ? "+" : ""} cards`}
