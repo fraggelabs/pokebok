@@ -62,8 +62,15 @@ async function latestRun(db: Db, source: string): Promise<Run | null> {
   };
 }
 
+/** A set the last import brought in: its name, cards, and how many of them TCGdex has images for. */
+export type ImportedSet = { id: string; name: string; cards: number; withImage: number };
+
 export type SystemStatus = {
   sync: Run | null;
+  /** The sets of the last import, in the order it took them (newest release first). */
+  importedSets: ImportedSet[];
+  /** Sets left for the next run, past the import's card budget. */
+  deferredSets: number;
   cache: Run | null;
   effects: Run | null;
   cards: { listed: number; withImage: number };
@@ -75,7 +82,7 @@ export async function getSystemStatus(db: Db): Promise<SystemStatus> {
     latestRun(db, SOURCE.sync),
     latestRun(db, SOURCE.cache),
     latestRun(db, SOURCE.effects),
-    db.from("sets").select("card_count_listed, card_count_with_image"),
+    db.from("sets").select("id, name_en, card_count_listed, card_count_with_image"),
     db
       .from("card_prices")
       .select("updated_at")
@@ -88,8 +95,23 @@ export async function getSystemStatus(db: Db): Promise<SystemStatus> {
   for (const { error } of [sets, latestPrice, withValue, withLink]) {
     if (error) throw new Error(`system status: ${error.message}`);
   }
+  const ids = (key: string) => {
+    const value = sync?.stats?.[key];
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
+  };
+  const setById = new Map((sets.data ?? []).map((s) => [s.id, s]));
   return {
     sync,
+    importedSets: ids("importedSets").map((id) => {
+      const set = setById.get(id);
+      return {
+        id,
+        name: set?.name_en ?? id,
+        cards: set?.card_count_listed ?? 0,
+        withImage: set?.card_count_with_image ?? 0,
+      };
+    }),
+    deferredSets: ids("deferredSets").length,
     cache,
     effects,
     cards: {
