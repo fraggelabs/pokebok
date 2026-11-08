@@ -72,6 +72,15 @@ export function SetCover({
 export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "logoUrl"> }) {
   const shared = setLogoIsShared(set.id);
   const logo = setLogoSrc(set);
+  // A set with a cover of our own (and no logo) shows that cover, as its tile on the Sets page does.
+  const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
+  if (!logo && localCover) {
+    return (
+      <span className="inline-block aspect-[16/10] h-16 overflow-hidden rounded-xl bg-logo-panel shadow-card">
+        <img src={localCover} alt={set.nameEn} decoding="async" className="h-full w-full object-cover" />
+      </span>
+    );
+  }
   return (
     <span className="inline-flex h-16 items-center gap-3 rounded-xl bg-logo-panel px-4 py-2.5 font-semibold text-logo-panel-text shadow-card">
       {logo && (

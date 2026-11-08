@@ -127,9 +127,11 @@ export function Recommendations() {
           className="absolute inset-0 -z-10 h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.6))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.12)_20%,rgb(0_0_0/0.4)_34%,rgb(0_0_0/0.8)_47%,black_58%)] sm:object-left"
         />
       )}
-      <SectionHeader id="recommendations" title="Cards you might like">
-        Picked from the illustrators, Pokémon and themes you collect.
-      </SectionHeader>
+      <div className="text-on-art">
+        <SectionHeader id="recommendations" title="Cards you might like">
+          Picked from the illustrators, Pokémon and themes you collect.
+        </SectionHeader>
+      </div>
       {Array.isArray(view) ? (
         <FeatureCarousel cards={view} label="Recommended cards" bleed="panel" />
       ) : (

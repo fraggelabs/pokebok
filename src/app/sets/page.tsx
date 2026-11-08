@@ -11,9 +11,11 @@ export const metadata: Metadata = { title: "Sets" };
  * Each series gets a faint wash of its own from the panel's corner, taking turns through these
  * hues so neighbouring series never match. The same strength reads in light and dark.
  */
-const SERIES_TONES = ["#8b7cff", "#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8"].map(
-  (hue) => `color-mix(in srgb, ${hue} 22%, transparent)`,
-);
+const SERIES_TONES = [
+  // The site's one violet glow, then other hues at about the same strength (docs/decisions.md).
+  "var(--stage-glow-2)",
+  ...["#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8"].map((hue) => `color-mix(in srgb, ${hue} 38%, transparent)`),
+];
 
 export default async function SetsPage() {
   const series = await getSeriesWithSets();

@@ -31,10 +31,10 @@ export function ProlificTile({
         href={href(artist.slug)}
         style={
           {
-            "--tile-tone": `color-mix(in srgb, ${TONES[index % TONES.length]} 22%, transparent)`,
+            "--tone": `color-mix(in srgb, ${TONES[index % TONES.length]} 22%, transparent)`,
           } as React.CSSProperties
         }
-        className="group noise block h-full overflow-hidden rounded-3xl border border-panel-edge bg-panel bg-[radial-gradient(90%_70%_at_50%_0%,var(--tile-tone),transparent_70%),linear-gradient(var(--panel),var(--panel))] p-5 shadow-panel transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:p-6"
+        className="group noise block h-full overflow-hidden rounded-3xl border border-panel-edge bg-panel tile-wash p-5 shadow-panel transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:p-6"
       >
         <div aria-hidden className="relative mx-auto h-44 sm:h-52">
           {placed.map((card, i) => {

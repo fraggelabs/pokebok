@@ -56,11 +56,7 @@ export function IllustratorBrowser({
     <div className="grid grid-cols-1 gap-6">
       <section
         aria-labelledby="illustrators-title"
-        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
-        style={{
-          background:
-            "radial-gradient(50% 90% at 85% 15%, var(--stage-glow-2), transparent 70%), radial-gradient(40% 80% at 10% 120%, var(--stage-glow), transparent 72%), var(--stage-base)",
-        }}
+        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-glow"
       >
         <div className="px-6 py-8 sm:px-10 sm:py-10">
           <h1
@@ -108,7 +104,7 @@ export function IllustratorBrowser({
               <a
                 key={letter}
                 href={`#letter-${letter === "#" ? "0" : letter}`}
-                className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-accent/12 hover:text-accent"
+                className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-hover-bg hover:text-hover-text"
               >
                 {letter}
               </a>

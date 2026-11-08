@@ -17,8 +17,13 @@ describe("artwork window", () => {
     expect(cardFrame("cel25", "pokemon")).toBe("modern");
   });
 
+  it("is taller and lower on Sun & Moon trainers", () => {
+    expect(cardFrame("sm3", "trainer")).toBe("sm-trainer");
+    expect(cardFrame("sm115", "trainer")).toBe("sm-trainer");
+    expect(cardFrame("sm3", "pokemon")).toBe("sm");
+  });
+
   it("leaves other eras and the Classic Collection reprints alone", () => {
-    expect(cardFrame("sm3", "trainer")).toBe("sm");
     expect(cardFrame("base1", "trainer")).toBe("wotc");
     expect(cardFrame("cel25cc", "trainer")).toBe("modern");
   });

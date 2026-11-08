@@ -66,7 +66,7 @@ export function FeatureBanner({
       )}
 
       <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center sm:p-8 lg:px-12">
-        <div>
+        <div className="text-on-art">
           {eyebrow && <p className="mb-1 text-sm font-medium text-accent">{eyebrow}</p>}
           <h2 id={id} className="font-display text-3xl font-extrabold tracking-tight text-balance">
             <Link href={href} className="hover:text-accent">

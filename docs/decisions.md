@@ -215,11 +215,20 @@ returns to the OS preference.
   links in text and card names in lists. Chosen on real pages in November 2026, replacing Bricolage Grotesque in
   headings; thinner round fonts didn't look round at button size. No uppercase tracked labels.
 - **Button size:** height 2.5 times the text size and side padding 1.25 times, set in one place (`buttonClasses`).
-- **Colour washes (November 2026):** (1) the top of a page, the stage, has the strong glow; (2) featured sections,
+- **Colour washes (November 2026):** every glow starts from a corner, an edge or the thing it shines behind, at a
+  fixed size (never a share of the panel: percent positions put a large blot mid-panel on phones), and fades out
+  softly to nothing with one shared curve, so it looks the same on phones and wide screens and never shows where it
+  stops. There is **one violet glow**, the same wherever violet appears unless stated otherwise: from the top-left
+  corner, 44 × 30 rem. The second colour is the logo red (`--brand-red`), only on page tops. (1) Page tops
+  (stages): Illustrators and account have the violet glow plus red from the opposite corner (`stage-glow`); the
+  homepage stage has the violet glow and a low, wide red glow behind its hand of cards (`stage-violet`, `glow-behind`
+  on the fan); the glow behind the hand fades in once the cards are dealt; the card page has only a violet glow behind the card (`glow-behind`), and the card pops with a deeper shadow that tilts with it (`--card-lift`). Less glow is better than too much; (2) featured sections,
   what the site puts forward (weekly theme, featured illustrator, recommendations, theme banners), always have
   the one shared violet wash from the top corner (`feature-wash`, `<Panel feature>`), with their art over it when
   there is some (art alone left the text side plain, so a theme banner looked unlike the others); (3) rows of like
-  panels whose neighbours take turns in faint colours (series on Sets, the most prolific illustrators) use `tone`;
+  panels whose neighbours take turns in faint colours (series on Sets, the most prolific illustrators) use `tone`
+  with the same curve (`tone-wash` from the corner, with the violet series using the one violet glow;
+  `tile-wash` from the middle of a tile's top edge);
   (4) everything else is plain: lists, card rows, search results, related cards and forms. Chosen by the owner
   after panels had picked colours one by one.
 - **Homepage:** one bold moment, the stage (headline, search with example searches, and a fanned hand of the

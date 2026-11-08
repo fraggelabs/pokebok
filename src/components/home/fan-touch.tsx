@@ -28,7 +28,8 @@ export function FanList({ label, children }: { label: string; children: ReactNod
     <ul
       ref={list}
       aria-label={label}
-      className="fan"
+      // A large red glow behind the hand (globals.css, docs/decisions.md).
+      className="fan glow-behind [--glow-reach:-1.5rem_-6rem_-4.5rem] [--glow:color-mix(in_srgb,var(--brand-red)_32%,transparent)]"
       onPointerDown={(e) => {
         touch.current = e.pointerType === "touch" || e.pointerType === "pen";
       }}

@@ -103,14 +103,11 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
 
         <section
           aria-labelledby="card-title"
-          className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
-          style={{
-            background:
-              "radial-gradient(45% 70% at 22% 45%, var(--stage-glow-2), transparent 70%), radial-gradient(45% 80% at 85% 115%, var(--stage-glow), transparent 72%), var(--stage-base)",
-          }}
+          className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] bg-[var(--stage-base)] text-[var(--stage-text)] shadow-stage"
         >
           <div className="grid gap-8 px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,22rem)_1fr] md:items-center md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
-            <div className="mx-auto w-full max-w-xs sm:max-w-sm md:max-w-none">
+            {/* The card page's only glow: violet behind the card, wherever the layout puts it. */}
+            <div className="glow-behind mx-auto w-full max-w-xs [--glow-hold:42%] [--glow-reach:-4rem_-11rem_-2.5rem_-8rem] [--glow:var(--card-glow)] sm:max-w-sm md:max-w-none">
               {card.imageBaseUrl ? (
                 <CardFinishViewer
                   key={card.id}
@@ -415,7 +412,7 @@ function Chip({ href, strong = false, children }: { href: string; strong?: boole
   return (
     <Link
       href={href}
-      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-accent/12 hover:text-accent ${
+      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-hover-bg hover:text-hover-text ${
         strong ? "bg-surface-raised/80" : "bg-panel/40"
       }`}
     >
