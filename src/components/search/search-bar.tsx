@@ -4,7 +4,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
 
 /**
- * The card search box: a GET form to "/" whose ?q= the homepage turns into results, navigating
+ * The card search box: a GET form to "/search", whose ?q= that page turns into results, navigating
  * client-side. The same box sits on the homepage and drops down from the header's search button.
  */
 export function SearchBar({
@@ -23,7 +23,7 @@ export function SearchBar({
   onSubmit?: () => void;
 }) {
   return (
-    <Form id={id} action="/" role="search" className={className} onSubmit={onSubmit}>
+    <Form id={id} action="/search" role="search" className={className} onSubmit={onSubmit}>
       <label htmlFor={inputId} className="sr-only">
         Search cards
       </label>

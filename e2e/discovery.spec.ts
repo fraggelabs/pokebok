@@ -91,7 +91,7 @@ test("search finds cards by artwork tag", async ({ page }) => {
   test.skip(!tag, "no approved artwork tags yet");
   // A popular tag matches more cards than one results page shows, so check that the results
   // include tagged cards rather than one particular card.
-  await page.goto(`/?q=${encodeURIComponent(tag!.name_en)}`);
+  await page.goto(`/search?q=${encodeURIComponent(tag!.name_en)}`);
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.locator('a[href^="/cards/"]').first()).toBeVisible();
   const hrefs = await results

@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CardRow } from "@/components/cards/card-tile";
 import { SetRow } from "@/components/cards/set-tile";
 import { Recommendations } from "@/components/discovery/recommendations";
@@ -10,7 +10,7 @@ import {
 import { HeroStage } from "@/components/home/hero-stage";
 import { PageContainer } from "@/components/layout/page-intro";
 import { Panel } from "@/components/ui/panel";
-import { SearchForm, SearchFormWithQuery, SearchResults } from "@/components/search/card-search";
+import { SearchForm } from "@/components/search/card-search";
 import { formatReleaseDate } from "@/lib/catalog/display";
 import { JsonLd } from "@/components/seo/json-ld";
 import { websiteJsonLd } from "@/lib/seo";
@@ -30,7 +30,7 @@ import {
  * week, then a list of sections managed in the database (homepage_sections): admins can add,
  * remove, reorder and configure them without code changes.
  */
-export default async function HomePage({ searchParams }: PageProps<"/">) {
+export default async function HomePage() {
   const [sections, hand] = await Promise.all([getHomepageSections(), getWeeklyHand()]);
   const handCards = hand.length >= 3 ? hand : await getLatestCards(5);
   const rendered = await Promise.all(sections.map(renderSection));
@@ -38,19 +38,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <PageContainer top="pt-4 sm:pt-6">
       <JsonLd data={websiteJsonLd(siteUrl())} />
-      <HeroStage
-        cards={handCards}
-        cardsLabel="This week's hand of cards"
-        search={
-          // Only the search depends on the URL; everything else stays in the prerendered page.
-          <Suspense fallback={<SearchForm />}>
-            <SearchFormWithQuery searchParams={searchParams} />
-          </Suspense>
-        }
-      />
-      <Suspense fallback={null}>
-        <SearchResults searchParams={searchParams} />
-      </Suspense>
+      <HeroStage cards={handCards} cardsLabel="This week's hand of cards" search={<SearchForm />} />
 
       <div className="mt-10 space-y-8 sm:mt-14 sm:space-y-10">
         {pairFeatures(sections, rendered).map((group) =>

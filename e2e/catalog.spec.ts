@@ -46,7 +46,7 @@ test("cards without an image are left out of a set, with a note", async ({ page 
 
 test("search works with names, set numbers and typos", async ({ page }) => {
   for (const query of ["Charizard ex", "151 199", "charzard"]) {
-    await page.goto(`/?q=${encodeURIComponent(query)}`);
+    await page.goto(`/search?q=${encodeURIComponent(query)}`);
     const results = page.getByRole("region", { name: "Search results" });
     await expect(results.getByRole("link", { name: /Charizard ex/ }).first()).toBeVisible();
   }
@@ -57,7 +57,7 @@ test("the homepage search form submits a query", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Search results" })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search cards" }).fill("Iono");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page).toHaveURL(/\/\?q=Iono/);
+  await expect(page).toHaveURL(/\/search\?q=Iono/);
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
 });
@@ -75,18 +75,22 @@ test("the header's search button searches from any page", async ({ page }) => {
   await toggle.click();
   await box.fill("Iono");
   await box.press("Enter");
-  await expect(page).toHaveURL(/\/\?q=Iono/);
+  await expect(page).toHaveURL(/\/search\?q=Iono/);
   await expect(box).toHaveCount(0);
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.getByRole("link", { name: /Iono/ }).first()).toBeVisible();
 });
 
-test("old Explore links land on the homepage search", async ({ page }) => {
+test("old Explore and homepage search links land on the search page", async ({ page }) => {
   await page.goto("/explore?q=pikachu");
-  await expect(page).toHaveURL(/\/\?q=pikachu$/);
+  await expect(page).toHaveURL(/\/search\?q=pikachu$/);
   await expect(page.getByRole("searchbox", { name: "Search cards" })).toHaveValue("pikachu");
   const results = page.getByRole("region", { name: "Search results" });
   await expect(results.getByRole("link", { name: /Pikachu/ }).first()).toBeVisible();
+
+  await page.goto("/?q=eevee");
+  await expect(page).toHaveURL(/\/search\?q=eevee$/);
+  await expect(page.getByRole("searchbox", { name: "Search cards" })).toHaveValue("eevee");
 });
 
 test("narrow phones never scroll sideways", async ({ page }) => {
@@ -155,7 +159,7 @@ test("unknown set and card show the not-found page and are not indexed", async (
 
 test("catalog pages do not scroll sideways on phones", async ({ page, isMobile }) => {
   test.skip(!isMobile, "mobile only");
-  for (const path of ["/", "/sets", "/sets/sv03.5", "/cards/sv03.5-199", "/?q=pikachu"]) {
+  for (const path of ["/", "/sets", "/sets/sv03.5", "/cards/sv03.5-199", "/search?q=pikachu"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, path).toBe(false);

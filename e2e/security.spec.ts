@@ -145,7 +145,7 @@ test.describe("cross-site scripting", () => {
   test("search terms are shown as text, not run", async ({ page }) => {
     forbidDialogs(page);
     const payload = `"><img src=x onerror=alert(1)><script>alert(2)</script>`;
-    const response = await page.goto(`/?q=${encodeURIComponent(payload)}`);
+    const response = await page.goto(`/search?q=${encodeURIComponent(payload)}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("img[src='x']")).toHaveCount(0);
   });
