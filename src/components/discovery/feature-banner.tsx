@@ -9,7 +9,7 @@ import type { CardSummary } from "@/lib/catalog/queries";
 
 /**
  * A wide banner: a title, a few lines and a button on the left, three of the showiest cards on
- * the right, over background art (faded on the text side) or the shared feature wash. Used for each
+ * the right, over the shared feature wash and, when there is some, background art (faded on the text side). Used for each
  * theme on the Themes page and for the weekly theme and featured illustrator on the homepage.
  */
 export function FeatureBanner({
@@ -44,25 +44,21 @@ export function FeatureBanner({
   return (
     <section
       aria-labelledby={id}
-      className="noise relative overflow-hidden rounded-3xl border border-panel-edge bg-panel shadow-panel"
+      // The wash every featured section shares (docs/decisions.md), under the art when there is some.
+      className="noise relative overflow-hidden rounded-3xl border border-panel-edge bg-panel feature-wash shadow-panel"
     >
-      {background ? (
-        <>
-          <img
-            src={background}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            // The art itself fades out (a mask), keeping the text side readable in both themes: on
-            // wide screens it is invisible behind the text column and fades in beside it. A
-            // covering layer instead would leave a hairline of the art along the rounded corner,
-            // where the two layers' curved edges don't quite match.
-            className="absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_40%,rgb(0_0_0/0.3)_60%,black)]"
-          />
-        </>
-      ) : (
-        // Without art, the wash every featured section shares (docs/decisions.md).
-        <div aria-hidden className="absolute inset-0 -z-10 feature-wash" />
+      {background && (
+        <img
+          src={background}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          // The art itself fades out (a mask), keeping the text side readable in both themes: on
+          // wide screens it is invisible behind the text column and fades in beside it. A
+          // covering layer instead would leave a hairline of the art along the rounded corner,
+          // where the two layers' curved edges don't quite match.
+          className="absolute inset-0 -z-10 h-full w-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_10%,rgb(0_0_0/0.1)_28%,rgb(0_0_0/0.3)_45%,rgb(0_0_0/0.65)_62%,black_80%)]"
+        />
       )}
 
       <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center sm:p-8 lg:px-12">
