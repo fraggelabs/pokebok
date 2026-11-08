@@ -34,16 +34,25 @@ export function CardFinishViewer({
 
   return (
     <div>
-      <CardHolo
-        profile={shown}
-        setId={setId}
-        stage={stage}
-        rarityCode={rarityCode}
-        category={category}
-        cardId={cardId}
+      {/* The card page's card floats a little higher than cards in lists (docs/decisions.md). */}
+      <div
+        style={
+          {
+            "--card-lift": "var(--card-shadow-hover)",
+          } as React.CSSProperties
+        }
       >
-        {children}
-      </CardHolo>
+        <CardHolo
+          profile={shown}
+          setId={setId}
+          stage={stage}
+          rarityCode={rarityCode}
+          category={category}
+          cardId={cardId}
+        >
+          {children}
+        </CardHolo>
+      </div>
       <div className="mt-5 flex flex-col items-center gap-3 text-xs text-text-subtle">
         {reverseAvailable ? (
           <div role="group" aria-label="Finish" className={`${segmentTrack} w-fit`}>

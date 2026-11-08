@@ -19,11 +19,9 @@ export function HeroStage({
   return (
     <section
       aria-labelledby="hero-title"
-      className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
-      style={{
-        background:
-          "radial-gradient(55% 75% at 82% 38%, var(--stage-glow-2), transparent 70%), radial-gradient(45% 55% at 70% 100%, var(--stage-glow), transparent 72%), var(--stage-base)",
-      }}
+      // Violet from the top-left corner like every page top; the red glows behind the hand of
+      // cards (fan-touch.tsx), so it follows them on every screen.
+      className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-violet"
     >
       <div className="grid items-center gap-4 px-6 pt-10 pb-6 sm:px-10 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:py-14 lg:pr-6">
         <div className="relative z-10">

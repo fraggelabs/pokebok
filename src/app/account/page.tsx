@@ -76,11 +76,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
     <div className="grid grid-cols-1 gap-6">
       <section
         aria-labelledby="account-title"
-        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage"
-        style={{
-          background:
-            "radial-gradient(50% 100% at 90% 10%, var(--stage-glow-2), transparent 70%), radial-gradient(40% 80% at 70% 120%, var(--stage-glow), transparent 72%), var(--stage-base)",
-        }}
+        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-glow"
       >
         <div className="flex flex-wrap items-end justify-between gap-6 px-6 py-8 sm:px-10 sm:py-10">
           <div className="min-w-0">

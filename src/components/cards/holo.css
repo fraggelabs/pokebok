@@ -101,6 +101,13 @@
   --art-pos: 50% 16.9%;
 }
 
+/* Sun & Moon trainers (5.8 / 13.1 / 88.2 / 38.8), measured on Plumeria sm3-120, Professor Kukui
+   sm1-128 and Choice Band sm2-121. */
+.holo[data-frame="sm-trainer"] {
+  --art-size: 88.2% 38.8%;
+  --art-pos: 50% 21.4%;
+}
+
 /* Portraits of the earlier stage (lib/holo/frame.ts), measured on several sets each. Given as
    left / top / width / height of the shape's box in % of the card. Rings fade out over their
    outer tenth, stars from the dips between their points out to the tips; boxes and octagons
@@ -172,6 +179,8 @@
   border-radius: 4.8% / 3.4%; /* same as the rounded-card utility */
   transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(calc(1 + var(--o) * 0.025));
   transform-style: preserve-3d;
+  /* An optional deeper shadow that lifts the card off the page (the card page sets it). */
+  box-shadow: var(--card-lift, none);
 }
 
 .holo[data-active="true"] .holo__card,

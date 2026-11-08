@@ -23,15 +23,11 @@ export function Panel<T extends ElementType = "section">({
   children: ReactNode;
 } & Omit<ComponentPropsWithoutRef<T>, "as" | "className" | "children">) {
   const Tag = (as ?? "section") as ElementType;
-  const wash = tone
-    ? "bg-[radial-gradient(120%_80%_at_0%_0%,var(--panel-tone),transparent_60%)]"
-    : feature
-      ? "feature-wash"
-      : "";
+  const wash = tone ? "tone-wash" : feature ? "feature-wash" : "";
   return (
     <Tag
       {...props}
-      style={tone ? ({ "--panel-tone": tone } as React.CSSProperties) : undefined}
+      style={tone ? ({ "--tone": tone } as React.CSSProperties) : undefined}
       className={`noise rounded-3xl border border-panel-edge bg-panel p-5 shadow-panel sm:p-8 ${wash} ${className}`}
     >
       {children}

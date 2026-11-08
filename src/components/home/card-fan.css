@@ -13,6 +13,17 @@
   height: clamp(12.5rem, 30vw, 22rem);
 }
 
+/* The glow behind the hand (glow-behind) fades in once the last card has landed (~1.2 s). */
+.fan::before {
+  animation: fan-glow 900ms ease-out 1000ms backwards;
+}
+
+@keyframes fan-glow {
+  from {
+    opacity: 0;
+  }
+}
+
 .fan:has(a:focus-visible),
 .fan:has(.fan__card[data-lifted]) {
   --spread: 1.25;

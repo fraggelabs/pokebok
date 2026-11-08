@@ -49,8 +49,14 @@
   --shadow-panel: 0 1px 2px rgb(27 24 56 / 0.06), 0 18px 40px -24px rgb(43 35 110 / 0.35);
   /* The homepage stage: dusk lavender with a warm glow. */
   --stage-base: #e7e3ff;
-  --stage-glow: rgb(255 203 69 / 0.45);
+  /* The second glow of page tops: the logo red (--brand-red). */
+  --stage-glow: rgb(200 16 46 / 0.32);
   --stage-glow-2: rgb(139 124 255 / 0.4);
+  /* The violet behind a card on its page: stronger, as the card covers its brightest part. */
+  --card-glow: rgb(139 124 255 / 0.45);
+  /* Hover on menus, switches and icon buttons: a tint of the link colour. */
+  --hover-bg: rgb(75 68 184 / 0.12);
+  --hover-text: var(--accent);
   --stage-text: #1b1838;
   --stage-edge: #d4cdf5;
   --shadow-stage: 0 30px 60px -30px rgb(43 35 110 / 0.5);
@@ -64,10 +70,10 @@
   --surface-raised: #26234a;
   --surface-sunken: #0e0d1e;
   --text: #eeecf8;
-  --text-muted: #aaa6c6;
-  --text-subtle: #9894b8;
-  --border: #34305a;
-  --border-strong: #46416f;
+  --text-muted: #bdb9d8;
+  --text-subtle: #aaa6c8;
+  --border: #45406f;
+  --border-strong: #5d578f;
   --accent: #b3acff;
   --accent-contrast: #15132b;
   --focus-ring: #b3acff;
@@ -82,13 +88,17 @@
   --cta-text: #1b1838;
   --cta-edge: #a87808;
   --panel: #1c1a35;
-  --panel-edge: #2e2b4f;
+  --panel-edge: #3b3762;
   --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
   --stage-base: #1a1640;
-  --stage-glow: rgb(255 203 69 / 0.16);
-  --stage-glow-2: rgb(108 92 255 / 0.45);
+  --stage-glow: rgb(255 90 80 / 0.24);
+  --stage-glow-2: rgb(108 92 255 / 0.35);
+  --card-glow: rgb(124 108 255 / 0.62);
+  /* A light tint, not violet on violet, so a hovered option stands out from the stage. */
+  --hover-bg: rgb(255 255 255 / 0.12);
+  --hover-text: #ffffff;
   --stage-text: #f4f2ff;
-  --stage-edge: #352f6b;
+  --stage-edge: #4a4390;
   --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
   --noise-opacity: 0.07;
 }
@@ -100,10 +110,10 @@
     --surface-raised: #26234a;
     --surface-sunken: #0e0d1e;
     --text: #eeecf8;
-    --text-muted: #aaa6c6;
-    --text-subtle: #9894b8;
-    --border: #34305a;
-    --border-strong: #46416f;
+    --text-muted: #bdb9d8;
+    --text-subtle: #aaa6c8;
+    --border: #45406f;
+    --border-strong: #5d578f;
     --accent: #b3acff;
     --accent-contrast: #15132b;
     --focus-ring: #b3acff;
@@ -118,13 +128,17 @@
     --cta-text: #1b1838;
     --cta-edge: #a87808;
     --panel: #1c1a35;
-    --panel-edge: #2e2b4f;
+    --panel-edge: #3b3762;
     --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
     --stage-base: #1a1640;
-    --stage-glow: rgb(255 203 69 / 0.16);
-    --stage-glow-2: rgb(108 92 255 / 0.45);
+    --stage-glow: rgb(255 90 80 / 0.24);
+    --stage-glow-2: rgb(108 92 255 / 0.35);
+    --card-glow: rgb(124 108 255 / 0.62);
+    /* A light tint, not violet on violet, so a hovered option stands out from the stage. */
+    --hover-bg: rgb(255 255 255 / 0.12);
+    --hover-text: #ffffff;
     --stage-text: #f4f2ff;
-    --stage-edge: #352f6b;
+    --stage-edge: #4a4390;
     --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
     --noise-opacity: 0.07;
     color-scheme: dark;
@@ -132,6 +146,8 @@
 }
 
 @theme inline {
+  --color-hover-bg: var(--hover-bg);
+  --color-hover-text: var(--hover-text);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -234,11 +250,128 @@
 }
 
 /*
- * The one wash for featured sections (recommendations, a featured illustrator, a theme banner
- * without art): violet from the top corner, the same in every place. See docs/decisions.md.
+ * Glows (docs/decisions.md). Every glow starts from a corner, an edge or the thing it shines
+ * behind, at a fixed size (never a share of the panel), and fades out softly to nothing, so it looks
+ * the same on a phone as on a wide screen and never shows where it stops. The violet glow is one
+ * and the same everywhere it appears.
+ *
+ * stage-glow: a page top (Illustrators, account): violet, plus red from the opposite corner.
+ * stage-violet: the homepage top, whose red glows behind the hand of cards instead.
+ * feature-wash: featured sections (recommendations, featured illustrator, theme banners).
+ * tone-wash: rows of like panels in turns of colour (--tone; the series on Sets).
+ * tile-wash: a tile's colour from the middle of its top edge (--tone; prolific illustrators).
+ * glow-behind: a glow behind one thing (--glow), reaching --glow-reach past it.
  */
+@utility stage-glow {
+  background:
+    radial-gradient(
+      44rem 30rem at 0% 0%,
+      var(--stage-glow-2),
+      color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
+      color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
+      color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
+      color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
+      transparent
+    ),
+    radial-gradient(
+      44rem 30rem at 100% 100%,
+      var(--stage-glow),
+      color-mix(in srgb, var(--stage-glow) 70%, transparent) 20%,
+      color-mix(in srgb, var(--stage-glow) 40%, transparent) 42%,
+      color-mix(in srgb, var(--stage-glow) 15%, transparent) 65%,
+      color-mix(in srgb, var(--stage-glow) 4%, transparent) 82%,
+      transparent
+    ),
+    var(--stage-base);
+}
+
+@utility stage-violet {
+  background:
+    radial-gradient(
+      44rem 30rem at 0% 0%,
+      var(--stage-glow-2),
+      color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
+      color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
+      color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
+      color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
+      transparent
+    ),
+    var(--stage-base);
+}
+
 @utility feature-wash {
-  background-image: radial-gradient(120% 80% at 0% 0%, var(--stage-glow-2), transparent 60%);
+  background-image: radial-gradient(
+    44rem 30rem at 0% 0%,
+    var(--stage-glow-2),
+    color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
+    color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
+    color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
+    color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
+    transparent
+  );
+}
+
+@utility tone-wash {
+  background-image: radial-gradient(
+    44rem 30rem at 0% 0%,
+    var(--tone),
+    color-mix(in srgb, var(--tone) 70%, transparent) 20%,
+    color-mix(in srgb, var(--tone) 40%, transparent) 42%,
+    color-mix(in srgb, var(--tone) 15%, transparent) 65%,
+    color-mix(in srgb, var(--tone) 4%, transparent) 82%,
+    transparent
+  );
+}
+
+@utility tile-wash {
+  background-image: radial-gradient(
+    26rem 18rem at 50% 0%,
+    var(--tone),
+    color-mix(in srgb, var(--tone) 70%, transparent) 20%,
+    color-mix(in srgb, var(--tone) 40%, transparent) 42%,
+    color-mix(in srgb, var(--tone) 15%, transparent) 65%,
+    color-mix(in srgb, var(--tone) 4%, transparent) 82%,
+    transparent
+  );
+}
+
+@utility glow-behind {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: var(--glow-reach, -4rem);
+    z-index: -1;
+    pointer-events: none;
+    /* Full strength to --glow-hold (default 45%), then a soft fade to nothing. */
+    background: radial-gradient(
+      closest-side,
+      var(--glow) var(--glow-hold, 45%),
+      color-mix(in srgb, var(--glow) 72%, transparent)
+        calc(var(--glow-hold, 45%) + (100% - var(--glow-hold, 45%)) * 0.2),
+      color-mix(in srgb, var(--glow) 45%, transparent)
+        calc(var(--glow-hold, 45%) + (100% - var(--glow-hold, 45%)) * 0.4),
+      color-mix(in srgb, var(--glow) 22%, transparent)
+        calc(var(--glow-hold, 45%) + (100% - var(--glow-hold, 45%)) * 0.6),
+      color-mix(in srgb, var(--glow) 8%, transparent)
+        calc(var(--glow-hold, 45%) + (100% - var(--glow-hold, 45%)) * 0.8),
+      transparent
+    );
+  }
+}
+
+/*
+ * Text that sits over background art (featured banners, recommendations): a soft halo in the
+ * panel colour keeps it readable wherever the art shows through, in both themes.
+ */
+@utility text-on-art {
+  text-shadow:
+    0 0 0.25rem var(--panel),
+    0 0 1rem var(--panel);
+  /* Buttons have their own surface. */
+  & .tactile {
+    text-shadow: none;
+  }
 }
 
 /*

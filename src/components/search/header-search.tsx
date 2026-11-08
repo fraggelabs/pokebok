@@ -50,7 +50,7 @@ export function HeaderSearch() {
         aria-expanded={open}
         aria-controls="header-search"
         onClick={() => (open ? setOpen(false) : show())}
-        className={`${iconButton} ${open ? "bg-accent/12 text-accent" : ""}`}
+        className={`${iconButton} ${open ? "bg-hover-bg text-hover-text" : ""}`}
       >
         {open ? <CloseIcon className="size-5" /> : <SearchIcon className="size-5" />}
       </button>
