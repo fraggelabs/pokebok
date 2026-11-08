@@ -372,12 +372,7 @@ async function CardMore({
         </RelatedPanel>
       )}
       {related.sameIllustrator.length > 0 && card.illustrator && illustratorHref && (
-        <RelatedPanel
-          id="more-illustrator"
-          title={`More by ${card.illustrator.name}`}
-          href={illustratorHref}
-          tone="var(--stage-glow-2)"
-        >
+        <RelatedPanel id="more-illustrator" title={`More by ${card.illustrator.name}`} href={illustratorHref}>
           <FeatureCarousel
             cards={related.sameIllustrator}
             label={`More cards by ${card.illustrator.name}`}
@@ -433,17 +428,15 @@ function RelatedPanel({
   id,
   title,
   href,
-  tone,
   children,
 }: {
   id: string;
   title: string;
   href: string;
-  tone?: string;
   children: ReactNode;
 }) {
   return (
-    <Panel aria-labelledby={id} tone={tone}>
+    <Panel aria-labelledby={id}>
       <SectionHeader id={id} title={title} href={href} />
       {children}
     </Panel>

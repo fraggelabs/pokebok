@@ -215,6 +215,12 @@ returns to the OS preference.
   links in text and card names in lists. Chosen on real pages in November 2026, replacing Bricolage Grotesque in
   headings; thinner round fonts didn't look round at button size. No uppercase tracked labels.
 - **Button size:** height 2.5 times the text size and side padding 1.25 times, set in one place (`buttonClasses`).
+- **Colour washes (November 2026):** (1) the top of a page, the stage, has the strong glow; (2) featured sections,
+  what the site puts forward (weekly theme, featured illustrator, recommendations, theme banners), show their art,
+  or else the one shared violet wash from the top corner (`feature-wash`, `<Panel feature>`); (3) rows of like
+  panels whose neighbours take turns in faint colours (series on Sets, the most prolific illustrators) use `tone`;
+  (4) everything else is plain: lists, card rows, search results, related cards and forms. Chosen by the owner
+  after panels had picked colours one by one.
 - **Homepage:** one bold moment, the stage (headline, search with example searches, and a fanned hand of the
   weekly theme's showiest cards, dealt in once on load); then a highlights carousel (theme, newest set,
   illustrator; 7 s autoplay that stops on hover, focus, hidden tab, a pause button and reduced motion); then the

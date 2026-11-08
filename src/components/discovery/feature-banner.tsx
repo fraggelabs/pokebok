@@ -9,7 +9,7 @@ import type { CardSummary } from "@/lib/catalog/queries";
 
 /**
  * A wide banner: a title, a few lines and a button on the left, three of the showiest cards on
- * the right, over background art (faded on the text side) or a soft wash of colour. Used for each
+ * the right, over background art (faded on the text side) or the shared feature wash. Used for each
  * theme on the Themes page and for the weekly theme and featured illustrator on the homepage.
  */
 export function FeatureBanner({
@@ -23,7 +23,6 @@ export function FeatureBanner({
   cards,
   cardsLabel,
   background,
-  tone = "var(--stage-glow-2)",
 }: {
   id: string;
   /** A short label above the title, only where it says something the title doesn't. */
@@ -36,8 +35,6 @@ export function FeatureBanner({
   cards: CardSummary[];
   cardsLabel: string;
   background?: string | null;
-  /** The colour of the wash when there is no background art. */
-  tone?: string;
 }) {
   const hand = pickShowpieces(
     cards.filter((c) => c.imageBaseUrl),
@@ -64,11 +61,8 @@ export function FeatureBanner({
           />
         </>
       ) : (
-        <div
-          aria-hidden
-          style={{ "--banner-tone": tone } as React.CSSProperties}
-          className="absolute inset-0 -z-10 bg-[radial-gradient(70%_120%_at_100%_50%,var(--banner-tone),transparent_70%)]"
-        />
+        // Without art, the wash every featured section shares (docs/decisions.md).
+        <div aria-hidden className="absolute inset-0 -z-10 feature-wash" />
       )}
 
       <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center sm:p-8 lg:px-12">
