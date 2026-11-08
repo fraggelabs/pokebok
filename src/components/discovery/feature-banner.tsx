@@ -4,7 +4,6 @@ import { CardHolo } from "@/components/cards/card-holo";
 import { CardImage } from "@/components/cards/card-image";
 import { ButtonLink } from "@/components/ui/button";
 import { cardNumber } from "@/lib/catalog/display";
-import { cardImageUrl } from "@/lib/catalog/images";
 import { pickShowpieces } from "@/lib/catalog/effects";
 import type { CardSummary } from "@/lib/catalog/queries";
 
@@ -15,9 +14,7 @@ const ART_FADE =
 /**
  * A wide banner: a title, a few lines and a button on the left, three of the showiest cards on
  * the right, over the shared feature wash and, when there is some, background art (faded on the text side). Used for each
- * theme on the Themes page and for the weekly theme and featured illustrator on the homepage. With
- * `cardBackdrop` and no art, the background is a fourth card's own artwork, enlarged and softly
- * blurred (card images are too small to stay sharp at banner size).
+ * theme on the Themes page and for the weekly theme and featured illustrator on the homepage.
  */
 export function FeatureBanner({
   id,
@@ -30,7 +27,6 @@ export function FeatureBanner({
   cards,
   cardsLabel,
   background,
-  cardBackdrop = false,
 }: {
   id: string;
   /** A short label above the title, only where it says something the title doesn't. */
@@ -43,15 +39,11 @@ export function FeatureBanner({
   cards: CardSummary[];
   cardsLabel: string;
   background?: string | null;
-  /** Without art, use one of the cards (not one of the three shown) as a blurred backdrop. */
-  cardBackdrop?: boolean;
 }) {
-  const showpieces = pickShowpieces(
+  const hand = pickShowpieces(
     cards.filter((c) => c.imageBaseUrl),
-    4,
+    3,
   );
-  const hand = showpieces.slice(0, 3);
-  const backdrop = !background && cardBackdrop ? (showpieces[3] ?? showpieces[0]) : undefined;
 
   return (
     <section
@@ -71,19 +63,6 @@ export function FeatureBanner({
           // where the two layers' curved edges don't quite match.
           className={`absolute inset-0 -z-10 h-full w-full object-cover ${ART_FADE}`}
         />
-      )}
-      {backdrop?.imageBaseUrl && (
-        // The same fade as art, on a wrapper: the blurred, slightly enlarged card fills it without
-        // soft edges. Centred a little above the middle, where a card's artwork is.
-        <div aria-hidden className={`absolute inset-0 -z-10 overflow-hidden ${ART_FADE}`}>
-          <img
-            src={cardImageUrl(backdrop.imageBaseUrl, "high")}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full scale-110 object-cover object-[50%_30%] blur-md saturate-150"
-          />
-        </div>
       )}
 
       <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:items-center sm:p-8 lg:px-12">
