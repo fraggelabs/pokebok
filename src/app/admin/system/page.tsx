@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { requireAdminClient } from "@/lib/admin/privileged";
+import { cardCount } from "@/lib/catalog/display";
 import { getSystemStatus, type Run } from "@/lib/admin/system";
 import { systemResult } from "@/lib/admin/system-result";
 import { groupEffectChanges, planEffectChanges } from "@/lib/catalog/apply-effects";
@@ -65,6 +66,26 @@ async function AdminSystemContent({
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
           <Row label="Last import">
             <RunSummary run={status.sync} />
+            {status.sync?.status === "succeeded" && status.importedSets.length > 0 && (
+              <ul className="mt-1 space-y-0.5 text-text-muted">
+                {status.importedSets.map((set) => (
+                  <li key={set.id}>
+                    {set.name} <span className="font-mono text-xs">{set.id}</span>: {cardCount(set.cards)},{" "}
+                    {set.withImage === 0
+                      ? "no images at TCGdex yet (hidden until they come)"
+                      : set.withImage < set.cards
+                        ? `${set.withImage.toLocaleString("en")} with an image`
+                        : "all with an image"}
+                  </li>
+                ))}
+                {status.deferredSets > 0 && (
+                  <li>
+                    {status.deferredSets === 1 ? "1 more set" : `${status.deferredSets} more sets`} left for
+                    the next run
+                  </li>
+                )}
+              </ul>
+            )}
           </Row>
           <Row label="Last cache refresh">
             {when(status.cache?.startedAt)}
