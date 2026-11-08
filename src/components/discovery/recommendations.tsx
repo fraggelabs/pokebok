@@ -124,7 +124,7 @@ export function Recommendations() {
           decoding="async"
           // Faded with a mask (not a covering layer, see FeatureBanner), so the heading and the
           // invitation stay readable: from the top on phones, from the left on wider screens.
-          className="absolute inset-0 -z-10 h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.6))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_25%,rgb(0_0_0/0.5)_42%,black_58%)] sm:object-left"
+          className="absolute inset-0 -z-10 h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.6))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.12)_20%,rgb(0_0_0/0.4)_34%,rgb(0_0_0/0.8)_47%,black_58%)] sm:object-left"
         />
       )}
       <SectionHeader id="recommendations" title="Cards you might like">
