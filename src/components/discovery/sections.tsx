@@ -107,7 +107,7 @@ export function FeaturedIllustratorSection({ illustrator }: { illustrator: Featu
       action={`See all ${cardCount(illustrator.cardCount)}`}
       cards={illustrator.cards}
       cardsLabel={`Cards by ${illustrator.name}`}
-      cardBackdrop
+      background="/brand/featured-illustrator.webp"
     />
   );
 }
