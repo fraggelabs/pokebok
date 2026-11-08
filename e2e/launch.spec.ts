@@ -21,7 +21,7 @@ test("the content security policy blocks nothing on the main pages", async ({ pa
   page.on("console", (message) => {
     if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
   });
-  for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/?q=eevee"]) {
+  for (const path of ["/", "/cards/sv03.5-199", "/sets/sv03.5", "/auth/sign-in", "/search?q=eevee"]) {
     await page.goto(path);
     await settled(page);
   }

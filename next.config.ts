@@ -4,10 +4,14 @@ import { securityHeaders } from "./src/lib/security/headers";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
-  // Explore and the homepage were merged; old links (and their ?q= searches) land on the homepage.
-  // The collection's separate list pages became one page. Search queries carry over in both cases.
+  // Search has its own page; old ?q= searches on the homepage (or the former Explore page) go
+  // there. Explore and the homepage were merged. The collection's separate list pages became one
+  // page. Query strings carry over in every case.
   async redirects() {
+    const hasQuery = [{ type: "query" as const, key: "q" }];
     return [
+      { source: "/", has: hasQuery, destination: "/search", permanent: true },
+      { source: "/explore", has: hasQuery, destination: "/search", permanent: true },
       { source: "/explore", destination: "/", permanent: true },
       { source: "/collection/album", destination: "/collection", permanent: true },
       { source: "/collection/wishlist", destination: "/collection?view=wishlist", permanent: true },
