@@ -130,7 +130,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
       <div className="grid grid-cols-1 gap-6">
         <Section
           title="Profile"
-          tone="var(--stage-glow-2)"
           intro="The name we greet you with. It's optional, and only you can see it for now."
         >
           <SettingForm action={updateDisplayName} submitLabel="Save">
@@ -146,7 +145,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
 
         <Section
           title="Currency"
-          tone="color-mix(in srgb, #ffcb45 18%, transparent)"
           intro="Estimated card values are shown in this currency, converted from Cardmarket's euro prices with the European Central Bank's daily rates."
         >
           <SettingForm action={updateCurrency} submitLabel="Save">
@@ -156,7 +154,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
 
         <Section
           title="Two-step verification"
-          tone="color-mix(in srgb, #2dd4bf 20%, transparent)"
           intro={
             mfaOn
               ? "On. Signing in asks for a code from your authenticator app as well as your password."
@@ -223,7 +220,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
 
         <Section
           title="Your data"
-          tone="var(--stage-glow)"
           intro="Download everything we store about you: your account details, profile, collection and wishlist."
         >
           <div className="flex flex-wrap items-center gap-4">
@@ -238,7 +234,6 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
 
         <Section
           title="Delete account"
-          tone="color-mix(in srgb, #fb7185 18%, transparent)"
           intro="Permanently deletes your account, profile, collection and wishlist. This cannot be undone. Consider exporting your data first."
         >
           <SettingForm action={deleteAccount} submitLabel="Delete my account" danger captcha={captcha}>
@@ -251,22 +246,11 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
   );
 }
 
-function Section({
-  title,
-  intro,
-  tone,
-  children,
-}: {
-  title: string;
-  intro?: string;
-  tone?: string;
-  children: ReactNode;
-}) {
+function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   const id = `account-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
     <Panel
       aria-labelledby={id}
-      tone={tone}
       className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
     >
       <div>

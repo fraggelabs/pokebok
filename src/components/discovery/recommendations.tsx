@@ -115,7 +115,7 @@ export function Recommendations() {
   const art = view === "signed-out";
 
   return (
-    <Panel aria-labelledby="recommendations" tone="var(--stage-glow-2)">
+    <Panel aria-labelledby="recommendations" feature>
       {art && (
         // eslint-disable-next-line @next/next/no-img-element -- our own static image
         <img

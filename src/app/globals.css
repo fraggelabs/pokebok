@@ -234,6 +234,14 @@
 }
 
 /*
+ * The one wash for featured sections (recommendations, a featured illustrator, a theme banner
+ * without art): violet from the top corner, the same in every place. See docs/decisions.md.
+ */
+@utility feature-wash {
+  background-image: radial-gradient(120% 80% at 0% 0%, var(--stage-glow-2), transparent 60%);
+}
+
+/*
  * Text links inside running text and facts (an illustrator, a set, a breadcrumb): always in the
  * link colour and underlined, so they read as tappable on touch screens where nothing hovers.
  */
