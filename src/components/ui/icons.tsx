@@ -36,10 +36,14 @@ export function MoonIcon(props: IconProps) {
   );
 }
 
+/** A house with a capture ball for a door. */
 export function HomeIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+      <circle cx="12" cy="15" r="3.6" />
+      <path d="M8.4 15h2.4M13.2 15h2.4" />
+      <circle cx="12" cy="15" r="1.2" />
     </Icon>
   );
 }
@@ -53,11 +57,23 @@ export function CardsIcon(props: IconProps) {
   );
 }
 
+/** A card whose art is a rain cloud: cards grouped by what their artwork shows. */
+export function ThemeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="5" y="2.5" width="14" height="19" rx="1.5" />
+      <path d="M8.5 12h6.5a2 2 0 0 0 .3-4 3 3 0 0 0-5.7-.6A2.3 2.3 0 0 0 8.5 12z" />
+      <path d="M10 14.5l-.5 1.2M12.5 14.5l-.5 1.2M15 14.5l-.5 1.2" />
+    </Icon>
+  );
+}
+
+/** A booster pack: crimped top and bottom, with a sparkle. */
 export function StackIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="m12 3 9 5-9 5-9-5z" />
-      <path d="m3 13 9 5 9-5" />
+      <path d="M5.5 4l1.6 1 1.6-1 1.6 1 1.7-1 1.6 1 1.6-1 1.6 1 1.7-1V20l-1.7-1-1.6 1-1.6-1-1.6 1-1.7-1-1.6 1-1.6-1-1.6 1z" />
+      <path d="M12 9l.9 2.1 2.1.9-2.1.9L12 15l-.9-2.1L9 12l2.1-.9z" />
     </Icon>
   );
 }

@@ -8,6 +8,10 @@ import type { ReactNode } from "react";
  * a phone and a wide screen alike. The panel is a little taller than the theme tiles (about 40 px at
  * every width), so it reads as the page top rather than one more panel.
  *
+ * On a phone the art would fill most of the first screen under a few words, so there the page top is
+ * a small panel with only the glow and the text; the art starts at the sm breakpoint (and a hidden
+ * lazy image is never fetched).
+ *
  * Pale art fading out over the near-black panel of the dark theme leaves a milky haze, so a page top
  * can have its own night version of the art (`image.dark`). Without one, the dark theme darkens the
  * day version a little instead.
@@ -47,7 +51,7 @@ export function PageTop({
             height={image.height}
             loading="lazy"
             decoding="async"
-            className={`${ART} dark:hidden`}
+            className={`${ART} hidden sm:block sm:dark:hidden`}
           />
           <img
             src={image.dark}
@@ -56,7 +60,7 @@ export function PageTop({
             height={image.height}
             loading="lazy"
             decoding="async"
-            className={`${ART} hidden dark:block`}
+            className={`${ART} hidden sm:dark:block`}
           />
         </>
       ) : (
@@ -65,22 +69,22 @@ export function PageTop({
           alt=""
           width={image.width}
           height={image.height}
-          fetchPriority="high"
+          loading="lazy"
           decoding="async"
-          className={`${ART} dark:brightness-[.62] dark:contrast-[1.15] dark:saturate-[1.1]`}
+          className={`${ART} hidden sm:block dark:brightness-[.62] dark:contrast-[1.15] dark:saturate-[1.1]`}
         />
       )}
       {/* eslint-enable @next/next/no-img-element */}
-      <div className="flex min-h-[27.5rem] flex-col px-6 py-8 sm:min-h-[19rem] sm:px-10 sm:py-10 xl:min-h-[21rem]">
+      <div className="flex flex-col px-5 py-6 sm:min-h-[19rem] sm:px-10 sm:py-10 xl:min-h-[21rem]">
         {/* Only the text gets the halo and full-strength colours; a search box keeps its own. */}
         <div className="max-w-md text-on-art">
           <h1
             id={id}
-            className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] sm:text-5xl"
+            className="font-display text-3xl leading-none font-extrabold tracking-[-0.03em] sm:text-5xl"
           >
             {title}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-pretty">{children}</p>
+          <p className="mt-3 leading-relaxed text-pretty sm:mt-4 sm:text-lg">{children}</p>
         </div>
         {after}
       </div>
