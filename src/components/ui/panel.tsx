@@ -28,7 +28,7 @@ export function Panel<T extends ElementType = "section">({
     <Tag
       {...props}
       style={tone ? ({ "--tone": tone } as React.CSSProperties) : undefined}
-      className={`noise rounded-3xl border border-panel-edge bg-panel p-5 shadow-panel sm:p-8 ${wash} ${className}`}
+      className={`noise rounded-corner border border-panel-edge bg-panel p-5 shadow-panel sm:p-8 ${wash} ${className}`}
     >
       {children}
     </Tag>

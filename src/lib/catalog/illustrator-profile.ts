@@ -10,17 +10,17 @@ export type IllustratorCardFacts = {
   pokemon: string[];
 };
 
-const HIGHLIGHT_RARITIES: [code: string, singular: string, plural: string][] = [
+export const HIGHLIGHT_RARITIES: [code: string, singular: string, plural: string][] = [
   ["special-illustration-rare", "Special Illustration Rare", "Special Illustration Rares"],
   ["illustration-rare", "Illustration Rare", "Illustration Rares"],
 ];
 
-function list(items: string[]): string {
+export function list(items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function top(values: string[], n: number, minCount = 2): string[] {
+export function top(values: string[], n: number, minCount = 2): string[] {
   const counts = new Map<string, number>();
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts]

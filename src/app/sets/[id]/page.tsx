@@ -67,7 +67,7 @@ export default async function SetPage({ params }: PageProps<"/sets/[id]">) {
         </dl>
         <SetProgress setId={set.id} total={set.cardCount} />
         {missing > 0 && (
-          <p className="mt-6 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text-muted">
+          <p className="mt-6 rounded-corner border border-border bg-surface px-4 py-3 text-sm text-text-muted">
             {missing === 1 ? "1 card is" : `${missing} cards are`} not shown because our data source has no
             image for {missing === 1 ? "it" : "them"} yet.
           </p>

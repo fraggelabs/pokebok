@@ -9,7 +9,7 @@ import type { CardSummary } from "@/lib/catalog/queries";
 
 /** How background art fades out: from the top on phones, from the left on wider screens. */
 const ART_FADE =
-  "[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.4)_50%,rgb(0_0_0/0.9))] sm:[mask-image:linear-gradient(to_right,transparent_10%,rgb(0_0_0/0.1)_28%,rgb(0_0_0/0.3)_45%,rgb(0_0_0/0.65)_62%,black_80%)]";
+  "[mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.05),rgb(0_0_0/0.2)_40%,rgb(0_0_0/0.55)_60%,rgb(0_0_0/0.9))] sm:[mask-image:linear-gradient(to_right,transparent_10%,rgb(0_0_0/0.1)_28%,rgb(0_0_0/0.3)_45%,rgb(0_0_0/0.65)_62%,black_80%)]";
 
 /**
  * A wide banner: a title, a few lines and a button on the left, three of the showiest cards on
@@ -49,7 +49,7 @@ export function FeatureBanner({
     <section
       aria-labelledby={id}
       // The wash every featured section shares (docs/decisions.md), under the art when there is some.
-      className="noise relative overflow-hidden rounded-3xl border border-panel-edge bg-panel feature-wash shadow-panel"
+      className="noise relative overflow-hidden rounded-corner border border-panel-edge bg-panel feature-wash shadow-panel"
     >
       {background && (
         <img

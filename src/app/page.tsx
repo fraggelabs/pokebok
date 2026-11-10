@@ -112,7 +112,7 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
                 {upcoming.map((r) => (
                   <li
                     key={r.id}
-                    className="rounded-2xl border border-dashed border-border-strong bg-surface-sunken/40 px-4 py-3"
+                    className="rounded-corner border border-dashed border-border-strong bg-surface-sunken/40 px-4 py-3"
                   >
                     <p className="font-medium">{r.nameEn}</p>
                     <p className="text-sm text-text-muted">
@@ -131,7 +131,7 @@ async function renderSection(section: HomepageSection): Promise<ReactNode> {
       const limit = typeof section.config.limit === "number" ? section.config.limit : 24;
       return (
         <Panel aria-labelledby="latest-cards" className="h-full">
-          <SectionHeader id="latest-cards" title="Latest cards" />
+          <SectionHeader id="latest-cards" title="Latest cards" href="/new" linkLabel="View all" />
           <CardRow cards={await getLatestCards(limit)} label="Latest cards" bleed="panel" />
         </Panel>
       );

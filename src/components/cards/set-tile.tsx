@@ -29,7 +29,7 @@ export function SetCover({
   const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
   if (localCover) {
     return (
-      <div className={`overflow-hidden rounded-xl bg-logo-panel ${className}`}>
+      <div className={`overflow-hidden rounded-corner bg-logo-panel ${className}`}>
         <img
           src={localCover}
           alt=""
@@ -42,7 +42,7 @@ export function SetCover({
   }
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-2 rounded-xl bg-logo-panel p-4 text-logo-panel-text ${className}`}
+      className={`flex flex-col items-center justify-center gap-2 rounded-corner bg-logo-panel p-4 text-logo-panel-text ${className}`}
     >
       {logo && (
         <img
@@ -76,13 +76,13 @@ export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "log
   const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
   if (!logo && localCover) {
     return (
-      <span className="inline-block aspect-[16/10] h-16 overflow-hidden rounded-xl bg-logo-panel shadow-card">
+      <span className="inline-block aspect-[16/10] h-16 overflow-hidden rounded-corner bg-logo-panel shadow-card">
         <img src={localCover} alt={set.nameEn} decoding="async" className="h-full w-full object-cover" />
       </span>
     );
   }
   return (
-    <span className="inline-flex h-16 items-center gap-3 rounded-xl bg-logo-panel px-4 py-2.5 font-semibold text-logo-panel-text shadow-card">
+    <span className="inline-flex h-16 items-center gap-3 rounded-corner bg-logo-panel px-4 py-2.5 font-semibold text-logo-panel-text shadow-card">
       {logo && (
         <img
           src={logo}
@@ -103,7 +103,7 @@ export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "log
 export function SetTile({ set }: { set: SetSummary }) {
   return (
     <Link href={`/sets/${encodeURIComponent(set.id)}`} className="group block active:scale-[0.98]">
-      <div className="relative overflow-hidden rounded-2xl border border-border shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card-hover">
+      <div className="relative overflow-hidden rounded-corner border border-border shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-card-hover">
         <SetCover set={set} className="aspect-[16/10]" />
         <span
           aria-hidden

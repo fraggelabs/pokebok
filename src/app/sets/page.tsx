@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SetTile } from "@/components/cards/set-tile";
-import { PageContainer, PageIntro } from "@/components/layout/page-intro";
+import { PageContainer } from "@/components/layout/page-intro";
+import { PageTop } from "@/components/layout/page-top";
 import { Panel } from "@/components/ui/panel";
 import { cardCount, newestSeriesFirst } from "@/lib/catalog/display";
 import { getSeriesWithSets, type SetSummary } from "@/lib/catalog/queries";
@@ -12,9 +13,10 @@ export const metadata: Metadata = { title: "Sets" };
  * hues so neighbouring series never match. The same strength reads in light and dark.
  */
 const SERIES_TONES = [
-  // The site's one violet glow, then other hues at about the same strength (docs/decisions.md).
+  // The one bronze glow, then the other site colours and a calm sage at about the same strength
+  // (docs/decisions.md).
   "var(--stage-glow-2)",
-  ...["#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8"].map((hue) => `color-mix(in srgb, ${hue} 38%, transparent)`),
+  ...["#a592f0", "#f07a62", "#7fb39f", "#e0b45a"].map((hue) => `color-mix(in srgb, ${hue} 38%, transparent)`),
 ];
 
 export default async function SetsPage() {
@@ -28,7 +30,13 @@ export default async function SetsPage() {
 
   return (
     <PageContainer>
-      <PageIntro title="Sets">Every English Pokémon card set, by series, newest first.</PageIntro>
+      <PageTop
+        id="sets-title"
+        title="Sets"
+        image={{ src: "/brand/sets-top.webp", dark: "/brand/sets-top-dark-2.webp", width: 2172, height: 724 }}
+      >
+        Every English Pokémon card set, by series, newest first.
+      </PageTop>
 
       <div className="mt-12 grid grid-cols-1 gap-6 sm:gap-8">
         {withImages.map((s, i) => (

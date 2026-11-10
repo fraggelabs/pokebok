@@ -82,7 +82,7 @@ async function AdminHomeContent() {
         </p>
         <div className="space-y-3">
           {[...(themes ?? []), null].map((theme) => (
-            <details key={theme?.id ?? "new"} className="rounded-lg border border-border p-4">
+            <details key={theme?.id ?? "new"} className="rounded-corner border border-border p-4">
               <summary className="cursor-pointer text-sm font-medium">
                 {theme ? `${theme.title}${theme.active ? "" : " (inactive)"}` : "+ New theme"}
               </summary>

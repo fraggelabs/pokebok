@@ -5,6 +5,7 @@ import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { ChevronRightIcon, SearchIcon } from "@/components/ui/icons";
 import { cardCount } from "@/lib/catalog/display";
 import { normalizeSearchText } from "@/lib/catalog/search";
+import { PageTop } from "@/components/layout/page-top";
 
 type Illustrator = { name: string; slug: string; imageCount: number };
 
@@ -54,26 +55,21 @@ export function IllustratorBrowser({
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      <section
-        aria-labelledby="illustrators-title"
-        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-glow"
-      >
-        <div className="px-6 py-8 sm:px-10 sm:py-10">
-          <h1
-            id="illustrators-title"
-            className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] sm:text-5xl"
-          >
-            Illustrators
-          </h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-pretty opacity-80">
-            The {illustrators.length} artists behind {totalCards.toLocaleString("en-US")} cards, from the
-            first Base Set paintings to today&apos;s illustration rares.
-          </p>
+      <PageTop
+        id="illustrators-title"
+        title="Illustrators"
+        image={{
+          src: "/brand/illustrators-top.webp",
+          dark: "/brand/illustrators-top-dark.webp",
+          width: 2172,
+          height: 724,
+        }}
+        after={
           <div className="mt-7 max-w-md">
             <label htmlFor="illustrator-filter" className="sr-only">
               Find an illustrator
             </label>
-            <div className="flex items-center gap-3 rounded-full border border-border-strong bg-surface-raised px-5 py-2.5 text-text shadow-card transition focus-within:border-accent focus-within:shadow-card-hover">
+            <div className="flex items-center gap-3 rounded-corner border border-border-strong bg-surface-raised px-5 py-2.5 text-text shadow-card transition focus-within:border-focus focus-within:shadow-card-hover">
               <SearchIcon className="size-5 shrink-0 text-text-subtle" />
               <input
                 id="illustrator-filter"
@@ -89,8 +85,11 @@ export function IllustratorBrowser({
               {searching ? `${shown.length} of ${illustrators.length} illustrators` : ""}
             </p>
           </div>
-        </div>
-      </section>
+        }
+      >
+        The {illustrators.length} artists behind {totalCards.toLocaleString("en-US")} cards, from the first
+        Base Set paintings to today&apos;s illustration rares.
+      </PageTop>
 
       {!searching && children}
 

@@ -27,14 +27,15 @@ for (const scheme of ["light", "dark"] as const) {
     test.skip(isMobile, "phones fade the art top to bottom and show a little of it everywhere");
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto("/themes");
-    const banners = page.locator("section:has(> img)");
+    // The theme tiles (not the page top, whose art fades in from its corner and shows below the text).
+    const banners = page.locator("main .grid section:has(> img)");
     const count = await banners.count();
     expect(count).toBeGreaterThan(0);
 
     for (let i = 0; i < count; i++) {
       const banner = banners.nth(i);
       await banner.scrollIntoViewIfNeeded();
-      await banner.locator(":scope > img").evaluate((img: HTMLImageElement) => img.decode());
+      await banner.locator(":scope > img:visible").evaluate((img: HTMLImageElement) => img.decode());
       const withArt = await leftEdge(page, banner);
       await banner
         .locator(":scope > img")

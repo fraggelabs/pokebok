@@ -8,7 +8,7 @@ type Artist = { name: string; slug: string; imageCount: number };
 const href = (slug: string) => `/illustrators/${encodeURIComponent(slug)}`;
 
 // Each of the most prolific gets a colour of its own, faintly, like the series on the Sets page.
-const TONES = ["#8b7cff", "#2dd4bf", "#ffcb45", "#fb7185", "#38bdf8", "#a3e635"];
+const TONES = ["#d29a5c", "#a592f0", "#f07a62", "#7fb39f", "#e0b45a", "#8fb0e0"];
 
 /**
  * One of the most prolific illustrators: a large tile with three of their showiest cards fanned
@@ -34,7 +34,7 @@ export function ProlificTile({
             "--tone": `color-mix(in srgb, ${TONES[index % TONES.length]} 22%, transparent)`,
           } as React.CSSProperties
         }
-        className="group noise block h-full overflow-hidden rounded-3xl border border-panel-edge bg-panel tile-wash p-5 shadow-panel transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:p-6"
+        className="group noise block h-full overflow-hidden rounded-corner border border-panel-edge bg-panel tile-wash p-5 shadow-panel transition duration-300 hover:-translate-y-1 hover:shadow-card-hover sm:p-6"
       >
         <div aria-hidden className="relative mx-auto h-44 sm:h-52">
           {placed.map((card, i) => {
@@ -67,7 +67,7 @@ export function ArtistTile({ artist, card }: { artist: Artist; card: CardSummary
     <li className="min-w-0">
       <Link
         href={href(artist.slug)}
-        className="group flex h-full items-center gap-4 rounded-2xl border border-panel-edge bg-panel p-3 pr-4 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card-hover"
+        className="group flex h-full items-center gap-4 rounded-corner border border-panel-edge bg-panel p-3 pr-4 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-card-hover"
       >
         <div aria-hidden className="w-14 shrink-0 transition-transform duration-300 group-hover:-rotate-3">
           {card && <CardImage baseUrl={card.imageBaseUrl} alt="" name={card.nameEn} sizes="56px" />}

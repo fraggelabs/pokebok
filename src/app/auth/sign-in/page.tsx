@@ -34,7 +34,7 @@ async function SignInForm({ searchParams }: { searchParams: PageProps<"/auth/sig
   return (
     <>
       {error === "link" && (
-        <p role="alert" className="mb-6 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
+        <p role="alert" className="mb-6 rounded-corner border border-border bg-surface px-4 py-3 text-sm">
           That link is invalid or has expired. Please sign in or request a new link.
         </p>
       )}

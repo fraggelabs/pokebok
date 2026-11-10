@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Account", robots: { index: false } }
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <PageContainer>
-      <Suspense fallback={<div className="h-56 animate-pulse rounded-[2rem] bg-surface-sunken" />}>
+      <Suspense fallback={<div className="h-56 animate-pulse rounded-corner bg-surface-sunken" />}>
         <AccountSettings searchParams={searchParams} />
       </Suspense>
     </PageContainer>
@@ -76,7 +76,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
     <div className="grid grid-cols-1 gap-6">
       <section
         aria-labelledby="account-title"
-        className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-glow"
+        className="noise relative overflow-hidden rounded-corner border border-[var(--stage-edge)] text-[var(--stage-text)] shadow-stage stage-violet"
       >
         <div className="flex flex-wrap items-end justify-between gap-6 px-6 py-8 sm:px-10 sm:py-10">
           <div className="min-w-0">
@@ -91,7 +91,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
             </p>
             <p className="mt-3">
               <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium ${
+                className={`inline-flex items-center gap-2 rounded-corner border px-3 py-1 text-sm font-medium ${
                   mfaOn
                     ? "border-emerald-600/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
                     : "border-panel-edge bg-panel/60"
@@ -117,7 +117,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
       {notice && (
         <p
           role="status"
-          className="rounded-2xl border border-panel-edge bg-panel px-5 py-3 text-sm shadow-panel"
+          className="rounded-corner border border-panel-edge bg-panel px-5 py-3 text-sm shadow-panel"
         >
           {notice}
         </p>
@@ -159,7 +159,7 @@ async function AccountSettings({ searchParams }: { searchParams: PageProps<"/acc
           {params.mfa === "admin" && (
             <p
               role="status"
-              className="rounded-xl border border-border-strong bg-surface-raised px-4 py-3 text-sm"
+              className="rounded-corner border border-border-strong bg-surface-raised px-4 py-3 text-sm"
             >
               The admin pages need two-step verification. Turn it on below to open them.
             </p>

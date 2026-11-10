@@ -17,6 +17,23 @@ test("homepage shows the latest sets and cards", async ({ page }) => {
   await expect(cards.locator('a[href^="/cards/"]').first()).toBeVisible();
 });
 
+test("latest cards link to every new card, in pages", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("region", { name: "Latest cards" }).getByRole("link", { name: "View all" }).click();
+  await expect(page).toHaveURL("/new");
+  await expect(page.getByRole("heading", { level: 1, name: "New cards" })).toBeVisible();
+  // Only visible links: after a client-side visit the previous page stays in the DOM, hidden.
+  const cards = page.locator('main a[href^="/cards/"]:visible');
+  await expect(cards.first()).toBeVisible();
+  const pager = page.getByRole("navigation", { name: "Pages" });
+  if (await pager.isVisible()) {
+    await expect(cards).toHaveCount(48);
+    await pager.getByRole("link", { name: "Next" }).click();
+    await expect(page).toHaveURL("/new/page/2");
+    await expect(cards.first()).toBeVisible();
+  }
+});
+
 test("homepage shows a featured illustrator", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Featured illustrator")).toBeVisible();

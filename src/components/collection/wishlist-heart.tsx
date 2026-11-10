@@ -88,7 +88,7 @@ export function WishlistHeart({ cardId }: { cardId: string }) {
   if (!store?.wished.has(cardId)) return null;
   return (
     <span role="img" aria-label="On your wishlist" title="On your wishlist" className="shrink-0">
-      <HeartIcon className="size-4 fill-current text-rose-600 dark:text-rose-300" aria-hidden />
+      <HeartIcon className="size-4 fill-current text-mark" aria-hidden />
     </span>
   );
 }

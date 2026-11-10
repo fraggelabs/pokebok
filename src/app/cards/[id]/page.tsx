@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fact } from "@/components/ui/fact";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -103,10 +104,10 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
 
         <section
           aria-labelledby="card-title"
-          className="noise relative overflow-hidden rounded-[2rem] border border-[var(--stage-edge)] bg-[var(--stage-base)] text-[var(--stage-text)] shadow-stage"
+          className="noise relative overflow-hidden rounded-corner border border-[var(--stage-edge)] bg-[var(--stage-base)] text-[var(--stage-text)] shadow-stage"
         >
           <div className="grid gap-8 px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,22rem)_1fr] md:items-center md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
-            {/* The card page's only glow: violet behind the card, wherever the layout puts it. */}
+            {/* The card page's only glow: lavender behind the card, wherever the layout puts it. */}
             <div className="glow-behind mx-auto w-full max-w-xs [--glow-hold:42%] [--glow-reach:-4rem_-11rem_-2.5rem_-8rem] [--glow:var(--card-glow)] sm:max-w-sm md:max-w-none">
               {card.imageBaseUrl ? (
                 <CardFinishViewer
@@ -137,7 +138,7 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
             <div className="min-w-0">
               <Link
                 href={setHref}
-                className="inline-block rounded-xl transition duration-300 hover:-translate-y-0.5"
+                className="inline-block rounded-corner transition duration-300 hover:-translate-y-0.5"
               >
                 <SetBadge set={card.set} />
               </Link>
@@ -383,23 +384,14 @@ async function CardMore({
 
 /** Holds the space of the details panel while CardMore loads. */
 function CardMoreSkeleton() {
-  return <div className="h-64 animate-pulse rounded-3xl border border-panel-edge bg-panel shadow-panel" />;
+  return <div className="h-64 animate-pulse rounded-corner border border-panel-edge bg-panel shadow-panel" />;
 }
 
 function Pill({ children }: { children: ReactNode }) {
   return (
-    <li className="rounded-full border border-[var(--stage-edge)] bg-panel/60 px-3 py-1 font-control font-semibold">
+    <li className="rounded-corner border border-[var(--stage-edge)] bg-panel/60 px-3 py-1 font-control font-semibold">
       {children}
     </li>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0 rounded-2xl bg-surface-sunken/70 px-4 py-3">
-      <dt className="text-xs text-text-subtle">{label}</dt>
-      <dd className="mt-1 font-medium break-words">{children}</dd>
-    </div>
   );
 }
 
@@ -412,7 +404,7 @@ function Chip({ href, strong = false, children }: { href: string; strong?: boole
   return (
     <Link
       href={href}
-      className={`inline-block rounded-full border border-[var(--stage-edge)] px-3 py-1 font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-hover-bg hover:text-hover-text ${
+      className={`inline-block rounded-corner border border-[var(--stage-edge)] px-3 py-1 font-control text-[0.9rem] font-semibold transition hover:border-accent hover:bg-hover-bg hover:text-hover-text ${
         strong ? "bg-surface-raised/80" : "bg-panel/40"
       }`}
     >

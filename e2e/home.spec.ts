@@ -80,3 +80,26 @@ test("cards you might like: picks replace the placeholders without moving the pa
     await deleteTestUser(user);
   }
 });
+
+test("cards you might like: show all opens a grid of every pick and folds back", async ({ page }) => {
+  const user = await createTestUser();
+  try {
+    await signIn(page, user, "/cards/sv03.5-199");
+    await page.getByRole("button", { name: "Add to collection" }).click();
+    await expect(page.getByRole("button", { name: /In your collection/ })).toBeVisible();
+    await page.goto("/");
+    const panel = page.locator("section[aria-labelledby='recommendations']");
+    await expect(panel.getByRole("list", { name: "Recommended cards" })).toBeVisible({ timeout: 15_000 });
+    const showAll = panel.getByRole("button", { name: /^Show all \d+$/ });
+    test.skip(!(await showAll.isVisible()), "too few picks to expand");
+    const total = Number((await showAll.textContent())!.replace(/\D/g, ""));
+    await showAll.click();
+    await expect(panel.getByRole("list", { name: "Recommended cards" })).toBeHidden();
+    await expect(panel.locator('#recommended-cards a[href^="/cards/"]')).toHaveCount(total);
+    await panel.getByRole("button", { name: "Show fewer" }).last().click();
+    await expect(panel.getByRole("list", { name: "Recommended cards" })).toBeVisible();
+    await expect(panel.getByRole("button", { name: /^Show all/ })).toBeInViewport();
+  } finally {
+    await deleteTestUser(user);
+  }
+});

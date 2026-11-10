@@ -27,7 +27,7 @@ export function CardTile({
       prefetch={false}
       className="group block focus-visible:outline-none"
     >
-      <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
+      <div className="rounded-card shadow-card transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-card-hover group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
         <div
           data-unowned={dimmed ? "" : undefined}
           className={
@@ -61,7 +61,10 @@ export function CardTile({
       </div>
       <div className="mt-2.5 px-0.5">
         <div className="flex items-center justify-between gap-1.5">
-          <p className="min-w-0 truncate text-sm font-medium" title={name}>
+          <p
+            className="min-w-0 truncate text-sm font-medium transition-colors group-hover:text-accent"
+            title={name}
+          >
             {name}
           </p>
           <WishlistHeart cardId={card.id} />

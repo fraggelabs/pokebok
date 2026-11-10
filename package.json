@@ -22,6 +22,7 @@
     "tags:ai": "node --env-file-if-exists=.env.local --import tsx scripts/tagging/ai-tag.ts",
     "tags:import": "node --env-file-if-exists=.env.local --import tsx scripts/tagging/import-tags.ts",
     "set-admin": "node --env-file-if-exists=.env.local --import tsx scripts/set-admin.ts",
+    "pokemon:facts": "node --import tsx scripts/pokemon-facts.ts",
     "bios:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-illustrator-bios.ts",
     "prices:refresh": "node --env-file-if-exists=.env.local --import tsx scripts/refresh-prices.ts",
     "effects:apply": "node --env-file-if-exists=.env.local --import tsx scripts/apply-effects.ts",

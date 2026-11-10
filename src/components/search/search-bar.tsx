@@ -27,7 +27,7 @@ export function SearchBar({
       <label htmlFor={inputId} className="sr-only">
         Search cards
       </label>
-      <div className="flex items-center gap-3 rounded-full border border-border-strong bg-surface-raised py-1.5 pr-1.5 pl-5 text-text shadow-card transition focus-within:border-accent focus-within:shadow-card-hover">
+      <div className="flex items-center gap-3 rounded-corner border border-border-strong bg-surface-raised py-1 pr-1 pl-5 text-text shadow-card transition focus-within:border-focus focus-within:shadow-card-hover">
         <SearchIcon className="size-5 shrink-0 text-text-subtle" />
         <input
           ref={inputRef}
@@ -40,7 +40,7 @@ export function SearchBar({
           autoComplete="off"
           className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-text-subtle"
         />
-        <button type="submit" className={buttonClasses("primary", "md")}>
+        <button type="submit" className={buttonClasses("primary", "md", "rounded-corner-inner")}>
           Search
         </button>
       </div>

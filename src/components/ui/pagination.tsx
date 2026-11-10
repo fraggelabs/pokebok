@@ -34,7 +34,7 @@ export function Pagination({
 }) {
   if (pageCount <= 1) return null;
   const step = buttonClasses("secondary");
-  const number = "inline-grid size-10 place-items-center rounded-full text-sm";
+  const number = "inline-grid size-10 place-items-center rounded-corner text-sm";
 
   return (
     <nav aria-label="Pages" className="mt-14 flex flex-wrap items-center justify-center gap-2">
@@ -53,7 +53,12 @@ export function Pagination({
                 …
               </span>
             ) : n === page ? (
-              <span aria-current="page" className={`${number} bg-surface-sunken font-medium text-text`}>
+              // Raised like the chosen option of the main menu, so the current page stands out in
+              // both themes (a sunken square vanished into the dark page).
+              <span
+                aria-current="page"
+                className={`${number} border border-border-strong bg-surface-raised font-control font-bold text-text shadow-raised`}
+              >
                 {n}
               </span>
             ) : (

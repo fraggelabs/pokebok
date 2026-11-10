@@ -36,7 +36,7 @@ export function MobileNavBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-header pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-header pb-[env(safe-area-inset-bottom)] shadow-bar-up backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {mainNav
@@ -51,7 +51,7 @@ export function MobileNavBar() {
                   aria-current={active ? "page" : undefined}
                   className="group flex flex-col items-center gap-1 py-2 font-control text-xs font-semibold text-text-subtle transition-colors aria-[current=page]:text-text"
                 >
-                  <span className="grid h-7 w-12 place-items-center rounded-full transition group-active:scale-90 group-aria-[current=page]:bg-cta group-aria-[current=page]:text-cta-text">
+                  <span className="grid h-7 w-12 place-items-center rounded-corner transition group-active:scale-90 group-aria-[current=page]:bg-cta group-aria-[current=page]:text-cta-text group-aria-[current=page]:shadow-raised">
                     <Icon className="size-[1.25rem]" />
                   </span>
                   {item.label}

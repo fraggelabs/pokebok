@@ -7,14 +7,14 @@ import { HeaderNavLinks } from "./nav-links";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-header backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-header shadow-bar backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-8">
         {/* The visible text is the accessible name ("PokeBok Collect What You Love"), as voice control
             expects; the mark is decorative. */}
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG; nothing to optimize */}
           <img
-            src="/brand/pokebok-mark.svg"
+            src="/brand/pokebok-mark-v2.svg"
             alt=""
             width={36}
             height={36}
@@ -22,7 +22,7 @@ export function SiteHeader() {
           />
           <span className="flex items-baseline gap-2.5">
             <span className="font-logo text-2xl leading-none font-extrabold tracking-tight sm:text-[1.75rem]">
-              Poke<span className="text-brand-red">Bok</span>
+              Poke<span className="text-brand">Bok</span>
             </span>
             <span className="hidden text-sm text-text-subtle lg:inline">Collect What You Love</span>
           </span>
