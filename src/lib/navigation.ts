@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
-import { AlbumIcon, BrushIcon, CardsIcon, HomeIcon, StackIcon } from "@/components/ui/icons";
+import { AlbumIcon, BrushIcon, HomeIcon, StackIcon, ThemeIcon } from "@/components/ui/icons";
 
 export type NavItem = {
   href: string;
@@ -14,7 +14,7 @@ export type NavItem = {
 export const mainNav: NavItem[] = [
   { href: "/", label: "Home", icon: HomeIcon, inHeader: true, inMobileBar: true },
   { href: "/sets", label: "Sets", icon: StackIcon, inHeader: true, inMobileBar: true },
-  { href: "/themes", label: "Themes", icon: CardsIcon, inHeader: true, inMobileBar: true },
+  { href: "/themes", label: "Themes", icon: ThemeIcon, inHeader: true, inMobileBar: true },
   { href: "/illustrators", label: "Illustrators", icon: BrushIcon, inHeader: true, inMobileBar: true },
   { href: "/collection", label: "Collection", icon: AlbumIcon, inHeader: true, inMobileBar: true },
 ];
