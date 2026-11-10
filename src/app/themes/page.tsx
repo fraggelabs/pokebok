@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ThemeTile } from "@/components/discovery/theme-tile";
-import { PageContainer, PageIntro } from "@/components/layout/page-intro";
+import { PageContainer } from "@/components/layout/page-intro";
+import { PageTop } from "@/components/layout/page-top";
 import { getTags, getThemeShowcases, getThemes } from "@/lib/discovery/queries";
 
 export const metadata: Metadata = { title: "Themes" };
@@ -13,9 +14,18 @@ export default async function ThemesPage() {
 
   return (
     <PageContainer>
-      <PageIntro title="Themes">
+      <PageTop
+        id="themes-title"
+        title="Themes"
+        image={{
+          src: "/brand/themes-top.webp",
+          dark: "/brand/themes-top-dark.webp",
+          width: 2172,
+          height: 724,
+        }}
+      >
         Cards grouped by what their artwork shows — rain, starry nights, cozy corners.
-      </PageIntro>
+      </PageTop>
 
       <div className="mt-12 grid gap-6">
         {withCards.map((theme) => (
@@ -34,7 +44,7 @@ export default async function ThemesPage() {
               <li key={tag.slug}>
                 <Link
                   href={`/tags/${tag.slug}`}
-                  className="inline-block rounded-full border border-border px-3.5 py-1.5 font-control text-[0.9rem] font-semibold hover:border-accent hover:text-accent"
+                  className="inline-block rounded-corner border border-border px-3.5 py-1.5 font-control text-[0.9rem] font-semibold hover:border-accent hover:text-accent"
                 >
                   {tag.nameEn} <span className="text-text-subtle">{tag.count}</span>
                 </Link>

@@ -7,6 +7,7 @@ import { pickShowpieces } from "./effects";
 import { isCatalogId, isSlug } from "./keys";
 import { retryOnTimeout } from "./retry";
 import type { IllustratorCardFacts } from "./illustrator-profile";
+import type { PokemonCardFacts } from "./pokemon-profile";
 import type { EffectProfile } from "./rarity";
 
 /**
@@ -314,6 +315,9 @@ export async function getFeaturedCardIds(limit = 24): Promise<string[]> {
   return cards.map((c) => c.id);
 }
 
+/** Enough for every card of the three newest sets (the /new page); the API returns at most 1000. */
+export const NEW_CARDS_LIMIT = 1000;
+
 export async function getLatestCards(limit = 48): Promise<CardSummary[]> {
   "use cache";
   cached();
@@ -575,6 +579,36 @@ export async function getPokemon(slug: string): Promise<{
     nameEn: pokemon.name_en,
     cards: (cards as unknown as CardSummaryRow[]).map(toSummary),
   };
+}
+
+/** What a Pokémon's summary is built from (describePokemon): its cards with images. */
+export async function getPokemonProfile(dexId: number): Promise<PokemonCardFacts[]> {
+  "use cache";
+  cached();
+  const db = createPublicClient();
+  type Row = {
+    rarity_code: string | null;
+    sets: { release_date: string | null };
+    illustrators: { name: string } | null;
+  };
+  const rows: Row[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("cards")
+      .select("rarity_code, sets!inner(release_date), illustrators(name), card_pokemon!inner(dex_id)")
+      .eq("card_pokemon.dex_id", dexId)
+      .eq("has_image", true)
+      .order("id")
+      .range(from, from + 999);
+    if (error) fail(`pokemon facts ${dexId}`, error);
+    rows.push(...(data as unknown as Row[]));
+    if (data.length < 1000) break;
+  }
+  return rows.map((r) => ({
+    year: r.sets.release_date ? Number(r.sets.release_date.slice(0, 4)) : null,
+    rarityCode: r.rarity_code,
+    illustrator: r.illustrators?.name ?? null,
+  }));
 }
 
 // ---------- Sitemap ----------

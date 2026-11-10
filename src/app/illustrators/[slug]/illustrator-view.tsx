@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DetailTop } from "@/components/layout/detail-top";
 import { notFound } from "next/navigation";
 import { PageContainer } from "@/components/layout/page-intro";
 import { CardsWithPager, pageOf } from "@/components/discovery/tagged-pages";
@@ -59,22 +60,23 @@ export async function IllustratorView({ slug, page }: { slug: string; page: numb
           Illustrators
         </Link>
       </nav>
-      <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{illustrator.name}</h1>
-      {page === 1 && (profile?.bio || facts) && (
-        <div className="mt-4 max-w-2xl space-y-3 leading-relaxed text-text-muted">
-          {profile?.bio && <p className="text-text">{profile.bio}</p>}
-          {facts && <p>{facts}</p>}
-          {profile?.bio && (
-            <p className="text-xs text-text-subtle">
-              Biography based on{" "}
-              <a href="https://bulbapedia.bulbagarden.net/" className="link">
-                Bulbapedia
-              </a>{" "}
-              (CC BY-NC-SA 2.5).
-            </p>
-          )}
-        </div>
-      )}
+      <DetailTop id="illustrator-title" title={illustrator.name}>
+        {page === 1 && (profile?.bio || facts) && (
+          <>
+            {profile?.bio && <p>{profile.bio}</p>}
+            {facts && <p className="text-text-muted">{facts}</p>}
+            {profile?.bio && (
+              <p className="text-xs text-text-subtle">
+                Biography based on{" "}
+                <a href="https://bulbapedia.bulbagarden.net/" className="link">
+                  Bulbapedia
+                </a>{" "}
+                (CC BY-NC-SA 2.5).
+              </p>
+            )}
+          </>
+        )}
+      </DetailTop>
       <CardsWithPager
         data={data}
         basePath={`/illustrators/${encodeURIComponent(illustrator.slug)}`}

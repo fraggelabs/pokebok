@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => `${base}${path}`;
   const enc = encodeURIComponent;
   return [
-    ...["/", "/sets", "/illustrators", "/themes"].map((p) => ({ url: url(p) })),
+    ...["/", "/new", "/sets", "/illustrators", "/themes"].map((p) => ({ url: url(p) })),
     ...paths.sets.map((s) => ({ url: url(`/sets/${enc(s.id)}`), lastModified: s.updatedAt })),
     ...themes.map((t) => ({ url: url(`/themes/${t.slug}`) })),
     ...tags.filter((t) => t.count > 0).map((t) => ({ url: url(`/tags/${t.slug}`) })),

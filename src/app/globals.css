@@ -9,137 +9,173 @@
  * Card images are never filtered or recolored by any theme.
  */
 /*
- * "Night foil" (docs/decisions.md 013): an ink-indigo night in dark mode and lavender paper in
- * light mode, a tactile Pikachu-yellow call to action, and the holo spectrum as a rare rim light.
- * Shadows are tinted indigo, never neutral grey.
+ * Three colours, each with its own job (docs/decisions.md 013, 029 and 031), on a near-neutral base so
+ * surfaces are told apart by lightness rather than by hue:
+ *   bronze   (--cta, --focus-ring, --stage-glow-2) what you press (buttons, the chosen option,
+ *            focus), and the one glow;
+ *   lavender (--accent)                what you read and follow: links, small headings;
+ *   salmon   (--mark, --brand)          what marks: the wishlist heart, "Bok" in the logo.
+ * One element never carries more than one of them. Shadows are neutral.
  */
 :root,
 [data-theme="light"] {
-  --bg: #f3f1fa;
+  --bg: #f7f5f2;
   --surface: #ffffff;
-  --surface-raised: #fbfaff;
-  --surface-sunken: #e9e6f5;
-  --text: #1b1838;
-  --text-muted: #55517a;
-  --text-subtle: #625e86;
-  --border: #dcd8ee;
-  --border-strong: #c4bfdd;
-  --accent: #4b44b8;
+  --surface-raised: #fbfaf8;
+  --surface-sunken: #ece8e3;
+  --text: #1c1a1f;
+  --text-muted: #55505a;
+  --text-subtle: #67626b;
+  --border: #e2ddd7;
+  --border-strong: #cbc4bc;
+  /* Lavender, deepened to keep 4.5:1 on the light background. */
+  --accent: #5a48b0;
   --accent-contrast: #ffffff;
-  --focus-ring: #4b44b8;
-  /* The "Bok" of the logo: a Pokémon red, deepened to keep 4.5:1 contrast on the light background. */
-  --brand-red: #c8102e;
+  /* Focus needs 3:1 against the page, which the button bronze does not reach on a light page. */
+  --focus-ring: #a86a2e;
+  /* "Bok" in the logo: true salmon (a logo needs no contrast minimum). */
+  --brand: #f07a62;
+  /* Salmon for small marks and text, deepened to keep 4.5:1. */
+  --mark: #b8472f;
   /* Set logos are made for light backgrounds, so their panel stays light in both themes. */
-  --logo-panel: #fbfaff;
-  --logo-panel-text: #1b1838;
-  --card-shadow: 0 1px 2px rgb(27 24 56 / 0.1), 0 10px 24px -10px rgb(43 35 110 / 0.3);
-  --card-shadow-hover: 0 2px 4px rgb(27 24 56 / 0.12), 0 22px 40px -14px rgb(43 35 110 / 0.42);
-  --header-bg: rgb(243 241 250 / 0.8);
+  --logo-panel: #fbfaf8;
+  --logo-panel-text: #1c1a1f;
+  --card-shadow: 0 1px 2px rgb(28 26 31 / 0.1), 0 10px 24px -10px rgb(28 26 31 / 0.28);
+  --card-shadow-hover: 0 2px 4px rgb(28 26 31 / 0.12), 0 22px 40px -14px rgb(28 26 31 / 0.38);
+  --header-bg: rgb(247 245 242 / 0.82);
 
-  /* The yellow call to action and the darker edge it sits on (the pressed-down depth). */
-  --cta: #f5b81c;
-  --cta-hover: #ffc63d;
-  --cta-text: #1b1838;
-  --cta-edge: #b98608;
+  /* The bronze call to action (the same as in the dark theme) and the darker edge it sits on. */
+  --cta: #d29a5c;
+  --cta-hover: #ddaa70;
+  --cta-text: #17120d;
+  --cta-edge: #9c6a37;
   /* Panels: the rounded sections of a page. */
   --panel: #ffffff;
   /* Edges are solid colours: a see-through edge picks up whatever wash lies under it and changes
      colour around the corner. */
-  --panel-edge: #e6e4f5;
-  --shadow-panel: 0 1px 2px rgb(27 24 56 / 0.06), 0 18px 40px -24px rgb(43 35 110 / 0.35);
-  /* The homepage stage: dusk lavender with a warm glow. */
-  --stage-base: #e7e3ff;
-  /* The second glow of page tops: the logo red (--brand-red). */
-  --stage-glow: rgb(200 16 46 / 0.32);
-  --stage-glow-2: rgb(139 124 255 / 0.4);
-  /* The violet behind a card on its page: stronger, as the card covers its brightest part. */
-  --card-glow: rgb(139 124 255 / 0.45);
-  /* Hover on menus, switches and icon buttons: a tint of the link colour. */
-  --hover-bg: rgb(75 68 184 / 0.12);
+  --panel-edge: #e5e1dc;
+  --shadow-panel: 0 1px 2px rgb(28 26 31 / 0.06), 0 18px 40px -24px rgb(28 26 31 / 0.3);
+  /* Page tops (stages): a faint lavender base. */
+  --stage-base: #eeebf4;
+  /* The one glow: bronze, so lavender text never sits on a lavender wash. */
+  --stage-glow-2: rgb(210 154 92 / 0.34);
+  /* The glow behind a card on its page: stronger, as the card covers its brightest part. */
+  --card-glow: rgb(210 154 92 / 0.45);
+  /* Hovering anything you can click that isn't a button turns it lavender (docs/decisions.md 032):
+     links, titles, tags, menus, switches, icon buttons and arrows. Buttons keep their own look. */
+  --hover-bg: rgb(90 72 176 / 0.1);
   --hover-text: var(--accent);
-  --stage-text: #1b1838;
-  --stage-edge: #d4cdf5;
-  --shadow-stage: 0 30px 60px -30px rgb(43 35 110 / 0.5);
+  --stage-text: #1c1a1f;
+  --stage-edge: #ddd7e8;
+  --shadow-stage: 0 30px 60px -30px rgb(28 26 31 / 0.4);
+  /* Depth for navigation and switches: a raised option, the sunken track it sits in, and the edge
+     of the header and the phone's bottom bar. */
+  --shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(28 26 31 / 0.16), 0 4px 10px -3px rgb(28 26 31 / 0.22);
+  --shadow-track: inset 0 1px 3px rgb(28 26 31 / 0.16);
+  /* The light catching the top edge of a tactile button. */
+  --tactile-light: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  /* The light catching the top edge of a band of art (a theme page's art). */
+  --art-edge: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  --shadow-bar: 0 1px 0 rgb(28 26 31 / 0.04), 0 10px 24px -14px rgb(28 26 31 / 0.3);
+  --shadow-bar-up: 0 -1px 0 rgb(28 26 31 / 0.04), 0 -10px 24px -14px rgb(28 26 31 / 0.3);
   --noise-opacity: 0.05;
 }
 
 /* Dark values, shared by the explicit choice and the no-JS OS fallback. */
 [data-theme="dark"] {
-  --bg: #131226;
-  --surface: #1c1a35;
-  --surface-raised: #26234a;
-  --surface-sunken: #0e0d1e;
-  --text: #eeecf8;
-  --text-muted: #bdb9d8;
-  --text-subtle: #aaa6c8;
-  --border: #45406f;
-  --border-strong: #5d578f;
-  --accent: #b3acff;
-  --accent-contrast: #15132b;
-  --focus-ring: #b3acff;
-  --brand-red: #ff5a50;
-  --logo-panel: #ece9f7;
-  --logo-panel-text: #1b1838;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(5 3 30 / 0.85);
-  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(5 3 30 / 0.95);
-  --header-bg: rgb(19 18 38 / 0.78);
-  --cta: #ffcb45;
-  --cta-hover: #ffd96e;
-  --cta-text: #1b1838;
-  --cta-edge: #a87808;
-  --panel: #1c1a35;
-  --panel-edge: #3b3762;
-  --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
-  --stage-base: #1a1640;
-  --stage-glow: rgb(255 90 80 / 0.24);
-  --stage-glow-2: rgb(108 92 255 / 0.35);
-  --card-glow: rgb(124 108 255 / 0.62);
-  /* A light tint, not violet on violet, so a hovered option stands out from the stage. */
-  --hover-bg: rgb(255 255 255 / 0.12);
-  --hover-text: #ffffff;
-  --stage-text: #f4f2ff;
-  --stage-edge: #4a4390;
+  --bg: #121116;
+  --surface: #1b1a20;
+  --surface-raised: #25232b;
+  --surface-sunken: #0c0b0f;
+  --text: #f3f1ee;
+  --text-muted: #cbc7c2;
+  --text-subtle: #aca7a2;
+  --border: #3c3a44;
+  --border-strong: #56535f;
+  --accent: #c4b8ff;
+  --accent-contrast: #15131c;
+  --focus-ring: #d29a5c;
+  --brand: #ff9a85;
+  --mark: #ff9a85;
+  --logo-panel: #ece9f2;
+  --logo-panel-text: #1c1a1f;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(0 0 0 / 0.8);
+  --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.9);
+  --header-bg: rgb(18 17 22 / 0.8);
+  --cta: #d29a5c;
+  --cta-hover: #e0ab70;
+  --cta-text: #17120d;
+  --cta-edge: #7d5022;
+  --panel: #1b1a20;
+  --panel-edge: #34323b;
+  --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 44px -26px rgb(0 0 0 / 0.9);
+  --stage-base: #1a1820;
+  --stage-glow-2: rgb(210 154 92 / 0.24);
+  --card-glow: rgb(210 154 92 / 0.45);
+  /* Hover is lavender in both themes: a tint of the link colour behind it. */
+  --hover-bg: rgb(196 184 255 / 0.13);
+  --hover-text: var(--accent);
+  --stage-text: #f6f4f1;
+  --stage-edge: #3d3a47;
   --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
+  /* On a near-black page a shadow barely shows: raised things catch light along their top edge. */
+  --shadow-raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.6),
+    0 8px 18px -6px rgb(0 0 0 / 0.85);
+  --shadow-track: inset 0 2px 5px rgb(0 0 0 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.07);
+  --tactile-light: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --art-edge: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-bar: 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 30px -10px rgb(0 0 0 / 0.95);
+  --shadow-bar-up: 0 -1px 0 rgb(255 255 255 / 0.07), 0 -12px 30px -10px rgb(0 0 0 / 0.95);
   --noise-opacity: 0.07;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #131226;
-    --surface: #1c1a35;
-    --surface-raised: #26234a;
-    --surface-sunken: #0e0d1e;
-    --text: #eeecf8;
-    --text-muted: #bdb9d8;
-    --text-subtle: #aaa6c8;
-    --border: #45406f;
-    --border-strong: #5d578f;
-    --accent: #b3acff;
-    --accent-contrast: #15132b;
-    --focus-ring: #b3acff;
-    --brand-red: #ff5a50;
-    --logo-panel: #ece9f7;
-    --logo-panel-text: #1b1838;
-    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(5 3 30 / 0.85);
-    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(5 3 30 / 0.95);
-    --header-bg: rgb(19 18 38 / 0.78);
-    --cta: #ffcb45;
-    --cta-hover: #ffd96e;
-    --cta-text: #1b1838;
-    --cta-edge: #a87808;
-    --panel: #1c1a35;
-    --panel-edge: #3b3762;
-    --shadow-panel: 0 20px 44px -26px rgb(0 0 0 / 0.9);
-    --stage-base: #1a1640;
-    --stage-glow: rgb(255 90 80 / 0.24);
-    --stage-glow-2: rgb(108 92 255 / 0.35);
-    --card-glow: rgb(124 108 255 / 0.62);
-    /* A light tint, not violet on violet, so a hovered option stands out from the stage. */
-    --hover-bg: rgb(255 255 255 / 0.12);
-    --hover-text: #ffffff;
-    --stage-text: #f4f2ff;
-    --stage-edge: #4a4390;
+    --bg: #121116;
+    --surface: #1b1a20;
+    --surface-raised: #25232b;
+    --surface-sunken: #0c0b0f;
+    --text: #f3f1ee;
+    --text-muted: #cbc7c2;
+    --text-subtle: #aca7a2;
+    --border: #3c3a44;
+    --border-strong: #56535f;
+    --accent: #c4b8ff;
+    --accent-contrast: #15131c;
+    --focus-ring: #d29a5c;
+    --brand: #ff9a85;
+    --mark: #ff9a85;
+    --logo-panel: #ece9f2;
+    --logo-panel-text: #1c1a1f;
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 28px -12px rgb(0 0 0 / 0.8);
+    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.9);
+    --header-bg: rgb(18 17 22 / 0.8);
+    --cta: #d29a5c;
+    --cta-hover: #e0ab70;
+    --cta-text: #17120d;
+    --cta-edge: #7d5022;
+    --panel: #1b1a20;
+    --panel-edge: #34323b;
+    --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 44px -26px rgb(0 0 0 / 0.9);
+    --stage-base: #1a1820;
+    --stage-glow-2: rgb(210 154 92 / 0.24);
+    --card-glow: rgb(210 154 92 / 0.45);
+    --hover-bg: rgb(196 184 255 / 0.13);
+    --hover-text: var(--accent);
+    --stage-text: #f6f4f1;
+    --stage-edge: #3d3a47;
     --shadow-stage: 0 36px 70px -34px rgb(0 0 0 / 0.95);
+    /* On a near-black page a shadow barely shows: raised things catch light along their top edge. */
+    --shadow-raised:
+      inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.6),
+      0 8px 18px -6px rgb(0 0 0 / 0.85);
+    --shadow-track: inset 0 2px 5px rgb(0 0 0 / 0.7), inset 0 -1px 0 rgb(255 255 255 / 0.07);
+    --tactile-light: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    --art-edge: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    --shadow-bar: 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 30px -10px rgb(0 0 0 / 0.95);
+    --shadow-bar-up: 0 -1px 0 rgb(255 255 255 / 0.07), 0 -12px 30px -10px rgb(0 0 0 / 0.95);
     --noise-opacity: 0.07;
     color-scheme: dark;
   }
@@ -160,7 +196,9 @@
   --color-accent: var(--accent);
   --color-accent-contrast: var(--accent-contrast);
   --color-header: var(--header-bg);
-  --color-brand-red: var(--brand-red);
+  --color-brand: var(--brand);
+  --color-mark: var(--mark);
+  --color-focus: var(--focus-ring);
   --color-logo-panel: var(--logo-panel);
   --color-logo-panel-text: var(--logo-panel-text);
   --color-cta: var(--cta);
@@ -172,6 +210,18 @@
   --shadow-card-hover: var(--card-shadow-hover);
   --shadow-panel: var(--shadow-panel);
   --shadow-stage: var(--shadow-stage);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-track: var(--shadow-track);
+  --shadow-bar: var(--shadow-bar);
+  --shadow-bar-up: var(--shadow-bar-up);
+  /* Every rounded corner on the site (panels, buttons, fields, tags, menus) is a card corner. A strict
+     3 mm on 63 mm at the size cards are shown in lists is about 9 px, which looked square beside the
+     cards; 12 px reads as a card corner (chosen by the owner). Card images keep the true proportion
+     (rounded-card); only circles stay circles. */
+  --radius-corner: 0.75rem;
+  /* A button inside a container with 4 px padding (the main menu, a switch): the same curve, drawn
+     4 px further in, so the two corners run parallel. */
+  --radius-corner-inner: calc(var(--radius-corner) - 0.25rem);
   --font-logo: var(--font-nunito), system-ui, sans-serif;
   --font-display: var(--font-nunito), system-ui, sans-serif;
   --font-control: var(--font-baloo), system-ui, sans-serif;
@@ -224,7 +274,7 @@
   }
 }
 
-/* Physical card corner radius: ~3 mm on a 63 x 88 mm card. */
+/* Physical card corner radius: ~3 mm on a 63 x 88 mm card (card images; everything else uses rounded-corner). */
 @utility rounded-card {
   border-radius: 4.8% / 3.4%;
 }
@@ -244,56 +294,33 @@
     border-radius: inherit;
     pointer-events: none;
     opacity: var(--noise-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.9 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.6 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: overlay;
   }
 }
 
 /*
  * Glows (docs/decisions.md). Every glow starts from a corner, an edge or the thing it shines
- * behind, at a fixed size (never a share of the panel), and fades out softly to nothing, so it looks
- * the same on a phone as on a wide screen and never shows where it stops. The violet glow is one
+ * behind, at a fixed size (never a share of the panel; 60 × 40 rem from a corner), starts at 70 %
+ * strength rather than full and fades out softly and far to nothing, so it looks
+ * the same on a phone as on a wide screen and never shows where it stops. The bronze glow is one
  * and the same everywhere it appears.
  *
- * stage-glow: a page top (Illustrators, account): violet, plus red from the opposite corner.
- * stage-violet: the homepage top, whose red glows behind the hand of cards instead.
+ * stage-violet: every page top (bronze); the homepage's salmon glows behind its hand of cards.
  * feature-wash: featured sections (recommendations, featured illustrator, theme banners).
  * tone-wash: rows of like panels in turns of colour (--tone; the series on Sets).
  * tile-wash: a tile's colour from the middle of its top edge (--tone; prolific illustrators).
  * glow-behind: a glow behind one thing (--glow), reaching --glow-reach past it.
  */
-@utility stage-glow {
-  background:
-    radial-gradient(
-      44rem 30rem at 0% 0%,
-      var(--stage-glow-2),
-      color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
-      color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
-      color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
-      color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
-      transparent
-    ),
-    radial-gradient(
-      44rem 30rem at 100% 100%,
-      var(--stage-glow),
-      color-mix(in srgb, var(--stage-glow) 70%, transparent) 20%,
-      color-mix(in srgb, var(--stage-glow) 40%, transparent) 42%,
-      color-mix(in srgb, var(--stage-glow) 15%, transparent) 65%,
-      color-mix(in srgb, var(--stage-glow) 4%, transparent) 82%,
-      transparent
-    ),
-    var(--stage-base);
-}
-
 @utility stage-violet {
   background:
     radial-gradient(
-      44rem 30rem at 0% 0%,
-      var(--stage-glow-2),
-      color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
-      color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
-      color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
-      color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
+      60rem 40rem at 0% 0%,
+      color-mix(in srgb, var(--stage-glow-2) 70%, transparent),
+      color-mix(in srgb, var(--stage-glow-2) 52%, transparent) 18%,
+      color-mix(in srgb, var(--stage-glow-2) 33%, transparent) 38%,
+      color-mix(in srgb, var(--stage-glow-2) 16%, transparent) 60%,
+      color-mix(in srgb, var(--stage-glow-2) 5%, transparent) 80%,
       transparent
     ),
     var(--stage-base);
@@ -301,36 +328,36 @@
 
 @utility feature-wash {
   background-image: radial-gradient(
-    44rem 30rem at 0% 0%,
-    var(--stage-glow-2),
-    color-mix(in srgb, var(--stage-glow-2) 70%, transparent) 20%,
-    color-mix(in srgb, var(--stage-glow-2) 40%, transparent) 42%,
-    color-mix(in srgb, var(--stage-glow-2) 15%, transparent) 65%,
-    color-mix(in srgb, var(--stage-glow-2) 4%, transparent) 82%,
+    60rem 40rem at 0% 0%,
+    color-mix(in srgb, var(--stage-glow-2) 70%, transparent),
+    color-mix(in srgb, var(--stage-glow-2) 52%, transparent) 18%,
+    color-mix(in srgb, var(--stage-glow-2) 33%, transparent) 38%,
+    color-mix(in srgb, var(--stage-glow-2) 16%, transparent) 60%,
+    color-mix(in srgb, var(--stage-glow-2) 5%, transparent) 80%,
     transparent
   );
 }
 
 @utility tone-wash {
   background-image: radial-gradient(
-    44rem 30rem at 0% 0%,
-    var(--tone),
-    color-mix(in srgb, var(--tone) 70%, transparent) 20%,
-    color-mix(in srgb, var(--tone) 40%, transparent) 42%,
-    color-mix(in srgb, var(--tone) 15%, transparent) 65%,
-    color-mix(in srgb, var(--tone) 4%, transparent) 82%,
+    60rem 40rem at 0% 0%,
+    color-mix(in srgb, var(--tone) 70%, transparent),
+    color-mix(in srgb, var(--tone) 52%, transparent) 18%,
+    color-mix(in srgb, var(--tone) 33%, transparent) 38%,
+    color-mix(in srgb, var(--tone) 16%, transparent) 60%,
+    color-mix(in srgb, var(--tone) 5%, transparent) 80%,
     transparent
   );
 }
 
 @utility tile-wash {
   background-image: radial-gradient(
-    26rem 18rem at 50% 0%,
-    var(--tone),
-    color-mix(in srgb, var(--tone) 70%, transparent) 20%,
-    color-mix(in srgb, var(--tone) 40%, transparent) 42%,
-    color-mix(in srgb, var(--tone) 15%, transparent) 65%,
-    color-mix(in srgb, var(--tone) 4%, transparent) 82%,
+    34rem 24rem at 50% 0%,
+    color-mix(in srgb, var(--tone) 70%, transparent),
+    color-mix(in srgb, var(--tone) 52%, transparent) 18%,
+    color-mix(in srgb, var(--tone) 33%, transparent) 38%,
+    color-mix(in srgb, var(--tone) 16%, transparent) 60%,
+    color-mix(in srgb, var(--tone) 5%, transparent) 80%,
     transparent
   );
 }
@@ -365,6 +392,10 @@
  * panel colour keeps it readable wherever the art shows through, in both themes.
  */
 @utility text-on-art {
+  /* Muted greys can fall under 4.5:1 where the art shows through (on phones it lies behind the
+     text), so text over art is never lighter than the main text colour. */
+  --text-muted: var(--text);
+  --text-subtle: var(--text);
   text-shadow:
     0 0 0.25rem var(--panel),
     0 0 1rem var(--panel);
@@ -397,8 +428,9 @@
 @utility tactile {
   --edge-height: 3px;
   box-shadow:
+    var(--tactile-light),
     0 var(--edge-height) 0 var(--edge, var(--border-strong)),
-    0 calc(var(--edge-height) + 6px) 14px -8px rgb(27 24 56 / 0.45);
+    0 calc(var(--edge-height) + 6px) 14px -8px rgb(20 18 24 / 0.45);
   transition:
     transform 120ms ease-out,
     box-shadow 120ms ease-out,
@@ -406,14 +438,15 @@
   &:hover {
     transform: translateY(-1px);
     box-shadow:
+      var(--tactile-light),
       0 calc(var(--edge-height) + 1px) 0 var(--edge, var(--border-strong)),
-      0 calc(var(--edge-height) + 9px) 18px -8px rgb(27 24 56 / 0.5);
+      0 calc(var(--edge-height) + 9px) 18px -8px rgb(20 18 24 / 0.5);
   }
   &:active {
     transform: translateY(var(--edge-height));
     box-shadow:
       0 0 0 var(--edge, var(--border-strong)),
-      0 2px 6px -4px rgb(27 24 56 / 0.5);
+      0 2px 6px -4px rgb(20 18 24 / 0.5);
   }
 }
 

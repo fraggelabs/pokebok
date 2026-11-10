@@ -7,7 +7,7 @@ export function CardPageSkeleton() {
   return (
     <PageContainer>
       <div className={`h-6 w-32 ${bar}`} />
-      <div className="mt-6 grid gap-8 rounded-[2rem] border border-[var(--stage-edge)] bg-[var(--stage-base)] px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,22rem)_1fr] md:items-center md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
+      <div className="mt-6 grid gap-8 rounded-corner border border-[var(--stage-edge)] bg-[var(--stage-base)] px-6 py-8 sm:px-10 sm:py-10 md:grid-cols-[minmax(0,22rem)_1fr] md:items-center md:gap-12 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
         <div className="mx-auto aspect-card w-full max-w-xs animate-pulse rounded-card bg-surface-sunken sm:max-w-sm md:max-w-none" />
         <div className="space-y-5">
           <div className={`h-14 w-32 ${bar}`} />
@@ -20,7 +20,7 @@ export function CardPageSkeleton() {
   );
 }
 
-/** Shown while a gallery page (set, illustrator, Pokémon) that was not prerendered loads. */
+/** Shown while a gallery page (set, illustrator, Pokémon, theme, tag, new cards) that was not prerendered loads. */
 export function GalleryPageSkeleton() {
   return (
     <PageContainer>

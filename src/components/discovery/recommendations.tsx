@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CardSummary } from "@/lib/catalog/queries";
 import { createClient } from "@/lib/supabase/client";
-import { ButtonLink } from "@/components/ui/button";
+import { CardGrid } from "@/components/cards/card-tile";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { ROW_BLEED } from "@/components/ui/scroll-row";
 import { FeatureCarousel, SectionHeader } from "./sections";
 
 const STORAGE_PREFIX = "pokebok:recommendations:";
+
+/** The visitors' art, faded out softly from the heading's corner. */
+const ART =
+  "absolute inset-0 -z-10 h-full w-full rounded-[inherit] object-cover object-[75%_center] [mask-image:radial-gradient(60rem_26rem_at_0%_0%,transparent_32%,rgb(0_0_0/0.06)_44%,rgb(0_0_0/0.22)_56%,rgb(0_0_0/0.5)_68%,rgb(0_0_0/0.78)_80%,rgb(0_0_0/0.94)_91%,black)]";
+
+/** The most the recommend_cards() database function returns. */
+const MAX_PICKS = 48;
+
+/** With this many picks or fewer, the row shows them all and there is nothing to expand. */
+const ROW_FITS = 6;
 
 function remembered(key: string): CardSummary[] | null {
   try {
@@ -48,9 +59,13 @@ type View = "loading" | "signed-out" | "nothing-yet" | CardSummary[];
  * (sign up) and for users with nothing in their collection or wishlist yet.
  * The last picks are remembered on this device (card ids and names only, per user), so a
  * returning user sees them at once while fresh ones load.
+ * "Show all" turns the row into a grid of every pick in the same panel (no separate page: the
+ * picks are personal and loaded here), and "Show fewer" folds it back.
  */
 export function Recommendations() {
   const [view, setView] = useState<View>("loading");
+  const [expanded, setExpanded] = useState(false);
+  const heading = useRef<HTMLDivElement>(null);
   const setCards = (cards: CardSummary[] | null) => setView(cards?.length ? cards : "nothing-yet");
 
   useEffect(() => {
@@ -67,7 +82,7 @@ export function Recommendations() {
       const earlier = remembered(key);
       if (earlier?.length && !cancelled) setCards(earlier);
 
-      const { data: picks } = await supabase.rpc("recommend_cards", { max_results: 16 });
+      const { data: picks } = await supabase.rpc("recommend_cards", { max_results: MAX_PICKS });
       if (picks && !picks.length) {
         // Nothing to recommend any more (an emptied collection): forget the old picks too.
         try {
@@ -113,27 +128,73 @@ export function Recommendations() {
 
   // Visitors see art of a happy collector instead of faded placeholders behind the invitation.
   const art = view === "signed-out";
+  const pickCount = Array.isArray(view) ? view.length : 0;
+  const canExpand = pickCount > ROW_FITS;
+  const toggle = () => {
+    // Folding back from a long grid: return to the panel's heading rather than leave the reader
+    // far below it.
+    if (expanded) heading.current?.scrollIntoView({ block: "nearest" });
+    setExpanded(!expanded);
+  };
+  const toggleButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={expanded}
+      aria-controls="recommended-cards"
+      className={buttonClasses("secondary", "sm")}
+    >
+      {expanded ? "Show fewer" : `Show all ${canExpand ? pickCount : MAX_PICKS}`}
+    </button>
+  );
+  // The heading's button keeps its place from the first paint, hidden until there is more to
+  // show, so the heading doesn't reflow (and the page doesn't move) when the picks arrive.
+  const headingAction = canExpand ? toggleButton : <div className="invisible">{toggleButton}</div>;
 
   return (
     <Panel aria-labelledby="recommendations" feature>
       {art && (
-        // eslint-disable-next-line @next/next/no-img-element -- our own static image
-        <img
-          src="/brand/recommendations.webp"
-          alt=""
-          decoding="async"
-          // Faded with a mask (not a covering layer, see FeatureBanner), so the heading and the
-          // invitation stay readable: from the top on phones, from the left on wider screens.
-          className="absolute inset-0 -z-10 h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.1),rgb(0_0_0/0.35)_45%,rgb(0_0_0/0.6))] object-cover sm:[mask-image:linear-gradient(to_right,transparent_5%,rgb(0_0_0/0.12)_20%,rgb(0_0_0/0.4)_34%,rgb(0_0_0/0.8)_47%,black_58%)] sm:object-left"
-        />
+        // Faded with a mask (not a covering layer, see FeatureBanner), so the heading and the
+        // invitation stay readable: softly from the top corner, the same at every width (like the
+        // page tops), with the owl to the right and below. A night version for the dark theme; a
+        // hidden lazy image is never fetched.
+        <>
+          {/* eslint-disable @next/next/no-img-element -- our own static images */}
+          <img
+            src="/brand/recommendations-owl.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={`${ART} dark:hidden`}
+          />
+          <img
+            src="/brand/recommendations-owl-dark.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={`${ART} hidden dark:block`}
+          />
+          {/* eslint-enable @next/next/no-img-element */}
+        </>
       )}
-      <div className="text-on-art">
-        <SectionHeader id="recommendations" title="Cards you might like">
+      <div ref={heading} className="scroll-mt-24 text-on-art">
+        <SectionHeader id="recommendations" title="Cards you might like" action={headingAction}>
           Picked from the illustrators, Pokémon and themes you collect.
         </SectionHeader>
       </div>
       {Array.isArray(view) ? (
-        <FeatureCarousel cards={view} label="Recommended cards" bleed="panel" />
+        <div id="recommended-cards">
+          {expanded ? (
+            <>
+              <div className="pt-1 pb-2">
+                <CardGrid cards={view} priorityCount={6} />
+              </div>
+              <div className="mt-8 flex justify-center">{toggleButton}</div>
+            </>
+          ) : (
+            <FeatureCarousel cards={view} label="Recommended cards" bleed="panel" />
+          )}
+        </div>
       ) : (
         <div className="relative" aria-busy={view === "loading"}>
           <PlaceholderRow faded={view !== "loading"} hidden={art} />
@@ -203,7 +264,7 @@ function Invitation({
     <div
       className={`absolute inset-0 grid place-items-center px-4 pb-6 ${beside ? "sm:justify-items-start sm:px-0" : ""}`}
     >
-      <div className="max-w-md rounded-3xl border border-panel-edge bg-panel/90 p-6 text-center shadow-panel backdrop-blur-sm">
+      <div className="max-w-md rounded-corner border border-panel-edge bg-panel/90 p-6 text-center shadow-panel backdrop-blur-sm">
         <p className="leading-relaxed text-pretty">{text}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <ButtonLink href={primary.href} variant="primary">

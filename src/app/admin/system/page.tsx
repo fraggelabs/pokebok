@@ -56,7 +56,7 @@ async function AdminSystemContent({
       {result && (
         <p
           role="status"
-          className={`rounded-lg border px-4 py-3 text-sm ${result.tone === "error" ? "border-red-700/60 text-red-700 dark:border-red-400/60 dark:text-red-300" : "border-border-strong"}`}
+          className={`rounded-corner border px-4 py-3 text-sm ${result.tone === "error" ? "border-red-700/60 text-red-700 dark:border-red-400/60 dark:text-red-300" : "border-border-strong"}`}
         >
           {result.message}
         </p>

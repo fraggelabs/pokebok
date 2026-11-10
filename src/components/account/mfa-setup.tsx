@@ -42,7 +42,7 @@ export function MfaSetup() {
         alt="QR code to add PokeBok to your authenticator app"
         width={176}
         height={176}
-        className="rounded-xl bg-white p-2"
+        className="rounded-corner bg-white p-2"
       />
       <p className="text-sm text-text-muted">
         Key: <code className="font-mono break-all text-text select-all">{setup.secret}</code>

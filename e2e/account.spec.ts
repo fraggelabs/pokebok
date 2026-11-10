@@ -236,8 +236,18 @@ test("collection and account pages have no WCAG A/AA violations", async ({ page,
       await settled(page);
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        // The logo's salmon "Bok" has no contrast minimum (a logo; see a11y.spec.ts).
+        .exclude(".text-brand")
         .analyze();
-      expect(results.violations.map((v) => `${scheme} ${path}: ${v.id}`)).toEqual([]);
+      expect(
+        results.violations.map(
+          (v) =>
+            `${scheme} ${path}: ${v.id} ${v.nodes
+              .map((n) => n.target.join(" "))
+              .slice(0, 3)
+              .join(", ")}`,
+        ),
+      ).toEqual([]);
     }
   }
 });

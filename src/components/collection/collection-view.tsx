@@ -101,7 +101,7 @@ export async function CollectionView({
           />
         </aside>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:rounded-3xl lg:border lg:border-panel-edge lg:bg-panel lg:p-6 lg:shadow-panel">
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:rounded-corner lg:border lg:border-panel-edge lg:bg-panel lg:p-6 lg:shadow-panel">
           {set ? (
             <SetCards
               cards={set.cards}
@@ -131,7 +131,7 @@ export async function CollectionView({
   );
 }
 
-const box = "rounded-3xl border border-panel-edge bg-panel shadow-panel";
+const box = "rounded-corner border border-panel-edge bg-panel shadow-panel";
 
 function Overview({
   ownedCount,
@@ -210,7 +210,7 @@ function SideMenu({
           href={collectionHref({ mode })}
           prefetch={false}
           aria-current={!currentSet && location.mode === mode ? "page" : undefined}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-panel-edge bg-panel px-1 text-sm font-medium transition hover:text-accent aria-[current=page]:border-text aria-[current=page]:bg-text aria-[current=page]:text-bg lg:justify-start lg:gap-2.5 lg:border-0 lg:bg-transparent lg:px-3 lg:text-[0.9375rem] lg:hover:bg-surface-sunken lg:aria-[current=page]:bg-surface-sunken lg:aria-[current=page]:text-text"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-corner border border-panel-edge bg-panel px-1 text-sm font-medium transition hover:text-accent aria-[current=page]:border-text aria-[current=page]:bg-text aria-[current=page]:text-bg lg:justify-start lg:gap-2.5 lg:border-0 lg:bg-transparent lg:px-3 lg:text-[0.9375rem] lg:hover:bg-surface-sunken lg:aria-[current=page]:bg-surface-sunken lg:aria-[current=page]:text-text"
         >
           <Icon className="hidden size-[1.125rem] shrink-0 text-text-muted lg:block" aria-hidden />
           {label}
@@ -223,7 +223,7 @@ function SideMenu({
           {/* On phones the sets fold away behind one button; a sideways list would hide most of them. */}
           <details
             key={`${location.mode}-${currentSet}`}
-            className="group col-span-3 rounded-2xl border border-panel-edge bg-panel lg:hidden"
+            className="group col-span-3 rounded-corner border border-panel-edge bg-panel lg:hidden"
           >
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
               <span className="truncate">
@@ -266,7 +266,7 @@ function SetList({
               href={collectionHref({ setId: row.setId })}
               prefetch={false}
               aria-current={row.setId === currentSet ? "page" : undefined}
-              className="block rounded-2xl px-3 py-2.5 transition hover:bg-surface-sunken aria-[current=page]:bg-surface-sunken [@media(hover:none)]:border [@media(hover:none)]:border-border"
+              className="block rounded-corner px-3 py-2.5 transition hover:bg-hover-bg hover:text-hover-text aria-[current=page]:bg-surface-sunken [@media(hover:none)]:border [@media(hover:none)]:border-border"
             >
               <span className="flex justify-between gap-3 text-sm font-medium">
                 <span className="min-w-0 truncate">{row.name}</span>
@@ -274,7 +274,7 @@ function SetList({
               </span>
               <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-sunken">
                 <span
-                  className="block h-full rounded-full bg-gradient-to-r from-accent via-fuchsia-400 to-cta"
+                  className="block h-full rounded-full bg-gradient-to-r from-accent via-mark to-cta"
                   style={{ width: `${percent > 0 ? Math.max(percent, 3) : 0}%` }}
                 />
               </span>
@@ -292,7 +292,7 @@ const grid =
 const tileSizes = "(min-width: 640px) 200px, 50vw";
 
 const field =
-  "h-11 w-full rounded-xl border border-border-strong bg-surface-raised px-3 text-base text-text outline-none focus:border-accent sm:text-sm";
+  "h-11 w-full rounded-corner border border-border-strong bg-surface-raised px-3 text-base text-text outline-none focus:border-focus sm:text-sm";
 
 function SearchField({ defaultValue }: { defaultValue?: string }) {
   return (
@@ -351,7 +351,7 @@ function ListCards({
           >
             {active > 0 ? `Filters (${active})` : "Filters"}
           </summary>
-          <div className="mt-2.5 grid gap-3 rounded-2xl bg-surface-sunken/60 p-4 sm:grid-cols-3">
+          <div className="mt-2.5 grid gap-3 rounded-corner bg-surface-sunken/60 p-4 sm:grid-cols-3">
             <FilterSelect name="pokemon" label="Pokémon" value={filters.pokemon} options={options.pokemon} />
             <FilterSelect
               name="illustrator"
@@ -519,7 +519,7 @@ function EmptyList({ mode }: { mode: CollectionMode }) {
     },
   };
   return (
-    <div className="rounded-2xl border border-dashed border-border-strong px-5 py-10 text-center">
+    <div className="rounded-corner border border-dashed border-border-strong px-5 py-10 text-center">
       <p className="text-lg font-medium">{notes[mode].title}</p>
       <p className="mx-auto mt-2 max-w-sm text-sm text-text-muted">{notes[mode].text}</p>
       <ButtonLink href="/#search" variant="primary" className="mt-6">

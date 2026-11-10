@@ -62,7 +62,8 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
     router.refresh();
   }
 
-  if (status === "loading") return <div className="h-11 w-56 animate-pulse rounded-full bg-surface-sunken" />;
+  if (status === "loading")
+    return <div className="h-11 w-56 animate-pulse rounded-corner bg-surface-sunken" />;
 
   if (status === "signed-out") {
     return (

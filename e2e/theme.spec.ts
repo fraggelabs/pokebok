@@ -41,7 +41,7 @@ test.describe("theme", () => {
     const firstTheme = await page.evaluate(() => (window as unknown as { firstTheme?: string }).firstTheme);
     expect(firstTheme).toBe("dark");
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe("rgb(19, 18, 38)");
+    expect(bg).toBe("rgb(18, 17, 22)");
   });
 
   test("theme persists across pages", async ({ page }) => {

@@ -19,7 +19,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <p className="text-xs tracking-[0.2em] text-text-subtle uppercase">Admin</p>
       <nav aria-label="Admin" className="mt-3 flex flex-wrap gap-1 border-b border-border">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="px-3 py-2 text-sm text-text-muted hover:text-text">
+          <Link key={l.href} href={l.href} className="px-3 py-2 text-sm text-text-muted hover:text-accent">
             {l.label}
           </Link>
         ))}

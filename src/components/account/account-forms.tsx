@@ -43,7 +43,7 @@ export function SettingForm({
         {state.message && (
           <p
             role="status"
-            className="rounded-full bg-emerald-500/12 px-3 py-1 text-sm font-medium text-emerald-800 before:mr-1 before:content-['✓'] dark:text-emerald-200"
+            className="rounded-corner bg-emerald-500/12 px-3 py-1 text-sm font-medium text-emerald-800 before:mr-1 before:content-['✓'] dark:text-emerald-200"
           >
             {state.message}
           </p>
@@ -90,7 +90,7 @@ export function TextField({
         autoComplete={autoComplete}
         maxLength={maxLength}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-1.5 w-full rounded-xl border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-accent"
+        className="mt-1.5 w-full rounded-corner border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-focus"
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-xs text-text-subtle">
@@ -131,7 +131,7 @@ export function CurrencyField({ defaultValue }: { defaultValue: string }) {
         name="currency"
         defaultValue={defaultValue}
         onChange={(e) => (chosen.current = e.target.value)}
-        className="mt-1.5 w-full rounded-xl border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-accent"
+        className="mt-1.5 w-full rounded-corner border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base transition-colors outline-none hover:border-accent/60 focus:border-focus"
       >
         {CURRENCIES.map((c) => (
           <option key={c.code} value={c.code}>

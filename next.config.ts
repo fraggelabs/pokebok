@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
       {
         // Our own images (logo, theme art, set covers) rarely change: browsers keep them a day
         // and may show a stored copy for a week while checking for a new one in the background.
-        // Files in public/ otherwise get "max-age=0", a round trip on every page view.
+        // Files in public/ otherwise get "max-age=0", a round trip on every page view. A changed file
+        // gets a new name (pokebok-mark-v2.svg), or browsers keep showing the stored copy.
         source: "/brand/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },

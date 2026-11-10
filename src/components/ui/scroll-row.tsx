@@ -85,7 +85,7 @@ export function ScrollRow({
   }
 
   const arrow =
-    "absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-surface-raised/95 text-text shadow-card backdrop-blur transition-opacity hover:bg-surface-sunken disabled:pointer-events-none disabled:opacity-0 pointer-fine:md:grid";
+    "absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full border border-border-strong bg-surface-raised/95 text-text shadow-card backdrop-blur transition hover:border-accent hover:text-hover-text disabled:pointer-events-none disabled:opacity-0 pointer-fine:md:grid";
 
   return (
     // min-w-0: inside a grid or flex layout the wrapper must not grow to the full row width.

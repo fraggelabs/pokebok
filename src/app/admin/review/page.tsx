@@ -60,7 +60,7 @@ async function ReviewQueue() {
               const card = rows[0].cards;
               const name = card.name_en;
               return (
-                <li key={card.id} className="flex gap-4 rounded-xl border border-border bg-surface p-4">
+                <li key={card.id} className="flex gap-4 rounded-corner border border-border bg-surface p-4">
                   <Link href={`/cards/${card.id}`} className="w-28 shrink-0">
                     <CardImage
                       baseUrl={card.card_images[0]?.base_url ?? null}

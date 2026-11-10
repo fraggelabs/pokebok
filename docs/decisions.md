@@ -206,7 +206,7 @@ returns to the OS preference.
 - **Why:** the site read as a quiet document page (beige paper, small caps labels, plain rows). The owner asked for
   a premium, playful collector's gallery: clear rounded sections, depth, tactile buttons, a card showcase and a
   compact animated carousel, consistent in light and dark.
-- **Palette:** ink-indigo night (dark, `#131226`) and lavender paper (light, `#f3f1fa`); Pikachu-yellow tactile
+- **Palette:** replaced in November 2026 by bronze, lavender and salmon on a near-neutral base (decision 029). Originally: ink-indigo night (dark, `#131226`) and lavender paper (light, `#f3f1fa`); Pikachu-yellow tactile
   call to action (`--cta`); indigo links; panels and the stage have even, solid edges (`--panel-edge`,
   `--stage-edge`; a holo-spectrum rim and see-through edges were dropped, they changed colour around corners). Shadows are
   tinted indigo. Token names stay the same, so every page follows (`globals.css`).
@@ -218,8 +218,8 @@ returns to the OS preference.
 - **Colour washes (November 2026):** every glow starts from a corner, an edge or the thing it shines behind, at a
   fixed size (never a share of the panel: percent positions put a large blot mid-panel on phones), and fades out
   softly to nothing with one shared curve, so it looks the same on phones and wide screens and never shows where it
-  stops. There is **one violet glow**, the same wherever violet appears unless stated otherwise: from the top-left
-  corner, 44 × 30 rem. The second colour is the logo red (`--brand-red`), only on page tops. (1) Page tops
+  stops. There is **one violet glow** (lavender since decision 029, bronze since 031), the same wherever violet appears unless stated otherwise: from the top-left
+  corner, 44 × 30 rem (60 × 40 rem, starting at 70 % strength, since decision 031). The second colour is the logo red (`--brand-red`; salmon `--stage-glow` since decision 029), only on page tops. (1) Page tops
   (stages): Illustrators and account have the violet glow plus red from the opposite corner (`stage-glow`); the
   homepage stage has the violet glow and a low, wide red glow behind its hand of cards (`stage-violet`, `glow-behind`
   on the fan); the glow behind the hand fades in once the cards are dealt; the card page has only a violet glow behind the card (`glow-behind`), and the card pops with a deeper shadow that tilts with it (`--card-lift`). Less glow is better than too much; (2) featured sections,
@@ -439,3 +439,143 @@ returns to the OS preference.
   Only production announces. The key is public by design and served from `public/<key>.txt`, so `.gitleaks.toml` allows
   that exact value (approved by the owner); a failed announcement is
   logged and never fails the sync. Google doesn't use IndexNow and reads the sitemap's dates instead.
+
+## 029 — Bronze, lavender and salmon; "View all" for new cards and picks (2026-11-09)
+
+- **Why:** the dark theme was indigo on indigo (background, panels, edges and links all violet), so text and surfaces
+  ran together. The owner asked for easy reading and fewer look-alike colours, with their favourites: lavender,
+  bronze and salmon, all three "without looking like a clown site".
+- **Colours:** a near-neutral base (dark `#121116`, light `#f7f5f2`), so surfaces differ by lightness, and three
+  colours with one job each, never two on one element: **bronze** for what you press (primary buttons `--cta`,
+  focus `--focus-ring`, `border-focus` on fields), **lavender** for what you read and follow (links and small
+  headings `--accent`, the one glow `--stage-glow-2`), **salmon** for what marks (the wishlist heart `--mark`,
+  "Bok" in the logo `--brand`, the second glow of page tops `--stage-glow`). Yellow and red are gone. All text
+  pairs are at least 4.5:1 (body text over 15:1); in the light theme lavender and `--mark` are deepened for that,
+  while `--brand` stays true salmon (a logo has no contrast minimum). Rows of tinted panels (series on Sets,
+  prolific illustrators) take turns through the three plus a calm sage and gold. Danger (red) and success (green)
+  messages keep their usual colours.
+- **Text over art:** inside `text-on-art` the muted greys become the main text colour, and art fades out more
+  at the top on phones; the recommendations art (an owl with its cards, `/brand/recommendations-owl.webp`, since
+  2026-11-10) fades softly from the top corner like the Themes page top. Measured with the text hidden, behind each line, at five widths in both themes: at least 4.8:1.
+- **Page tops with art (2026-11-10):** Themes, Sets and Illustrators share one component (`PageTop`; Illustrators
+  keeps its search box under the text, outside the text's halo). Themes: one landscape running through the themes, from a starry night
+  over snowy peaks, autumn trees and blossom to a sunny coast (`/brand/themes-top.webp`); Sets: owls sorting cards into boxes (`/brand/sets-top.webp`); Illustrators: an owl drawing a card on a rainy
+  evening (`/brand/illustrators-top.webp`), all made for PokeBok.
+  The text sits in the top corner at every width, and the art fades out softly around it with a mask of a fixed size
+  from that corner (60 × 26 rem, clear for the first third and then easing in with the glows' curve, as a shorter
+  fade looked abrupt), so the landscape shows to the right and below, the same on a phone and a wide screen. It is about 40 px taller than the theme tiles at every width, so it reads as the page
+  top and not as one more theme; no search box, as the list of themes stays short. Text contrast: at least 7.6:1 (Themes) and 9.1:1 (Sets).
+- **Logo:** recoloured, not redrawn: the red cover is salmon, the yellow ball, ribbon and sparkles bronze (with a
+  soft white shine so the ball still reads as shiny), the blue arcs lavender. Favicon, Apple icon and share images
+  were made again from the new mark.
+- **View all:** the homepage's latest cards link to `/new` (every card of the three newest sets, newest first, in
+  pages of 48 like themes; in the sitemap). "Cards you might like" expands in place instead: up to 48 picks, a
+  "Show all N" button turns the row into a grid and "Show fewer" folds it back. No separate page, as the picks are
+  personal and loaded in the browser; no pop-up, as it covers everything on phones and the back button doesn't
+  close it.
+
+## 030 — One card corner everywhere, and depth that shows in the dark (2026-11-10)
+
+- **Why:** the site had seven kinds of rounding (pill buttons, 8 to 32 px panels, the card's own corner), which
+  didn't belong together. The owner wants every rounded corner to look like a Pokémon card's, consistently. And in
+  the dark theme the navigation looked flat: shadows barely show on a near-black page.
+- **Corners:** one radius, `--radius-corner` (`rounded-corner`, 12 px). A strict 3 mm on 63 mm at the size cards
+  are shown in lists is about 9 px; tried first, it looked square beside the cards, so the owner chose 12 px. A
+  button inside a container with 4 px padding (the main menu, a switch, the search button) uses
+  `rounded-corner-inner` (8 px), so the two corners run parallel. Panels, page tops, buttons, fields, tags,
+  menus and switches all use it. Card images keep the true proportion (`rounded-card`, 4.8 % / 3.4 %), as they
+  are cards. Only circles stay circles: the round icon buttons in the header, the letter index on Illustrators,
+  the scroll arrows, status dots and thin progress bars.
+- **Depth:** `--shadow-raised` (the chosen option of a switch and the main menu, the chosen tab of the phone's
+  bottom bar), `--shadow-track` (the sunken track it sits in), `--shadow-bar` and `--shadow-bar-up` (the edge
+  of the header and of the bottom bar), and `--tactile-light` (the top edge of a tactile button). In the light
+  theme they are soft shadows; in the dark theme raised things catch light along their top edge and get a faint
+  light outline, as a shadow alone can't be seen there. Panels in the dark get the same faint top edge.
+- **Bronze (2026-11-10):** the light theme uses the dark theme's button bronze (`#d29a5c`, dark text 7.6:1) instead
+  of a deep bronze with white text. Focus stays a darker bronze (`#a86a2e`, 4.1:1 against the page), as focus needs
+  3:1 and the button bronze reaches only 2.3:1 on a light page.
+
+## 031 — The one glow is bronze (2026-11-10)
+
+- **Why:** with a lavender glow, the lavender small headings and links sat on a lavender wash. Tried by the owner.
+- **What:** `--stage-glow-2` and `--card-glow` are bronze (light `rgb(210 154 92 / 0.34)`, dark `/ 0.24`): page
+  tops, featured sections and the glow behind a card. Bronze is now what you press and the one glow; lavender is
+  only what you read and follow. Tinted rows start from the bronze glow and then take lavender, salmon, sage and gold
+  in turn. Homepage text over washes and art measured again: at least 5.1:1.
+- **Clickable section titles (2026-11-10):** a section title with a page behind it (Latest cards, Latest sets, the
+  related cards on a card page) is a link to that page, like the featured sections' titles; the "View all" link
+  beside it stays, as a title doesn't look tappable on touch screens.
+- **A softer glow (2026-11-10):** the one glow starts at 70 % of its strength instead of full and fades out
+  further (60 × 40 rem from its corner instead of 44 × 30; a tile's glow 34 × 24 instead of 26 × 18), as it looked
+  strong and small on the page tops. The theme tiles, whose art lies over the glow, look the same as before.
+  Homepage text over washes and art: at least 5.3:1.
+- **No salmon page-top glow (2026-11-10):** the owner didn't like the salmon glow from the bottom corner of the
+  Illustrators and account tops. Every page top now has only the bronze glow from the top corner (`stage-violet`);
+  the `stage-glow` utility and its `--stage-glow` token are gone. Salmon still glows behind the homepage's hand.
+- **Page-top art in the dark (2026-11-10):** pale art fading out over a near-black panel left a milky grey haze,
+  much more visible than in the light theme. Four versions were compared on Themes and Sets (a weaker glow barely
+  changed it); in the dark theme the page-top art is now darkened a little (`brightness .62`, `contrast 1.15`,
+  `saturate 1.1`). Better still is a night version of the art made for the dark theme (`image.dark` in `PageTop`):
+  only the version for the current theme is shown and fetched. Themes, Sets, Illustrators and the recommendations
+  art all have one (`/brand/*-dark.webp`, made by the owner); the darkening remains for a page top without one. Background art only: card images are never filtered. Text contrast on all three page tops: at
+  least 9.8:1. Focus stays bronze everywhere (fields, the search box), as the owner wants.
+
+## 032 — Hovering turns things lavender (2026-11-10)
+
+- **Why:** lavender on hover was liked but patchy: menus and icon buttons turned lavender only in the light theme
+  (white in the dark), the Collection side menu and the scroll arrows only changed their surface, card names not
+  at all.
+- **Rule:** anything you can click that isn't a button turns lavender on hover, in both themes: text links,
+  section and banner titles, card and set names, tags, the main menu and switches, the Collection side menu, icon
+  buttons, page numbers and the scroll arrows (`--hover-text` is the link colour in both themes, `--hover-bg` a
+  lavender tint). Buttons (bronze and raised) keep their own look, so they read as buttons. Focus stays bronze.
+
+## 033 — Paged galleries show a skeleton at once (2026-11-10)
+
+- **Why:** the Next.js dev tools flagged "URL data outside of Suspense" on `/themes/[slug]/page/[n]`: pages after
+  the first read their number from the URL before anything can show, so a click waited on the server. Paging
+  links are not prefetched on purpose (every prefetched page is rendered and stored by Vercel).
+- **What:** the "Stream" fix rather than "Block" (`instant = false` only hides the insight): a `loading.tsx` with
+  the gallery skeleton in every `page/[n]` segment (themes, tags, illustrators, Pokémon, new cards), the segment
+  that changes when moving between pages, and on the theme and tag pages, like the illustrator and Pokémon pages
+  already had. Checked in dev by clicking from the lists into a theme, a tag and new cards and paging on: no
+  insight and no warning left.
+
+## 034 — A theme page opens with the theme's art (2026-11-10)
+
+- **Why:** clicking a theme tile, the owner expected to meet its art again on the theme page. Two sketches were
+  compared on the real page: the art as a page top with the text in its corner (like Themes and Sets), or the art
+  whole, without text, with the title below. The owner chose the second.
+- **What:** every page of a theme (also page 2 and on, so paging stays in the theme) starts with the theme's art as
+  a band (3:1 on phones, 4:1 from 640 px, 5:1 from 1024 px, cropped from the middle), raised like the page tops
+  (their edge and `shadow-stage`, plus `--art-edge`: a light top edge that shows in the dark theme, where a
+  shadow barely does). Title, text and card count follow below on the plain page, so their contrast never depends
+  on the art. A theme page is a detail page and the art is its face; the overview pages keep text in their tops.
+
+## 035 — Detail pages without art gather their text in a panel (2026-11-10)
+
+- **Why:** on an illustrator's page the name and biography floated on the page, the only kind of page without a top.
+  Two sketches were compared: the text alone in a panel with the glow, or with three of their cards beside it (which
+  repeated the cards right below). The owner chose the text alone.
+- **What:** `DetailTop`: the title and what there is to say (biography, facts, the Bulbapedia credit) in one raised
+  panel with the page tops' edge, shadow and bronze glow; later pages show the name only. Used on illustrator and
+  Pokémon pages (decision 036). Contrast in the panel: at least
+  4.75:1 (the small credit line in the light theme).
+
+## 036 — Pokémon facts, and centred tag pages (2026-11-10)
+
+- **Why:** a panel with only "#0025 Pikachu" in it would have been an empty box, so the owner asked for facts about
+  every Pokémon first. Tag pages have little to say beyond their name, so they get no panel.
+- **Facts:** plain facts from PokéAPI's open data (the CSV files the import already reads for names): category,
+  types, generation, height, weight, legendary or mythical. `npm run pokemon:facts` (scripts/pokemon-facts.ts)
+  writes them once to `data/pokemon-facts.json` (1,025 species), so pages never depend on PokéAPI and no database
+  change was needed; run it again when new species come out. No Pokédex entries: those are The Pokémon Company's
+  writing. A missing fact is left out, never shown as unknown.
+- **Summary:** from our own catalog, like an illustrator's (`describePokemon`): how many cards and over which
+  years, who drew it most (only illustrators with more than one card of it) and its Special Illustration and
+  Illustration Rares. Its count was checked against the page's own count on five Pokémon.
+- **Panel:** `DetailTop` with the Pokédex number above the name (in the muted grey: the subtle grey reached only
+  4.3:1 where the glow is strongest), the facts as the same tiles as a card's details (`Fact`, now shared), the
+  summary and a PokéAPI credit; later pages show the name only. The footer now credits PokéAPI for names and facts.
+  Contrast: at least 4.75:1.
+- **Tag pages:** breadcrumb, title, description and card count are centred over the grid.

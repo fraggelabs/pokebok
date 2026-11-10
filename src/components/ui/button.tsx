@@ -6,14 +6,14 @@ type Size = "sm" | "md" | "lg";
 
 /**
  * Every button and button-like link on the site comes from here, so they look and press alike.
- * primary: the yellow, tactile call to action (one per area); secondary: a raised surface;
+ * primary: the bronze, tactile call to action (one per area); secondary: a raised surface;
  * ghost: text that gains a surface on hover; danger: irreversible actions. All share the global
  * focus ring (globals.css) and a pressed state.
  */
 export function buttonClasses(variant: Variant = "secondary", size: Size = "md", extra = "") {
   // Height and padding follow the text size, so the text fills every button in the same proportion.
   const base =
-    "inline-flex h-[2.5em] shrink-0 items-center justify-center gap-[0.5em] rounded-full px-[1.25em] font-control leading-none font-bold whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex h-[2.5em] shrink-0 items-center justify-center gap-[0.5em] px-[1.25em] font-control leading-none font-bold whitespace-nowrap select-none focus-visible:outline-offset-3 disabled:pointer-events-none disabled:opacity-50";
   const sizes: Record<Size, string> = {
     sm: "text-[0.9rem] [--edge-height:2px]",
     md: "text-base",
@@ -28,7 +28,9 @@ export function buttonClasses(variant: Variant = "secondary", size: Size = "md",
     danger:
       "tactile border border-red-700/60 bg-surface-raised text-red-700 [--edge:rgb(185_28_28/0.45)] hover:bg-red-700 hover:text-white dark:border-red-400/60 dark:text-red-300 dark:hover:bg-red-500 dark:hover:text-white",
   };
-  return `${base} ${sizes[size]} ${variants[variant]} ${extra}`;
+  // A button inside a padded container passes its own radius (rounded-corner-inner) to follow it.
+  const corner = /rounded-/.test(extra) ? "" : "rounded-corner";
+  return `${base} ${corner} ${sizes[size]} ${variants[variant]} ${extra}`;
 }
 
 /**
@@ -38,11 +40,11 @@ export function buttonClasses(variant: Variant = "secondary", size: Size = "md",
  */
 export const segmentTrack =
   // A clear outline and a slight inset, so the control reads as one switch on any background.
-  "flex items-center gap-0.5 rounded-full border border-border-strong bg-surface-sunken p-1 shadow-[inset_0_1px_3px_rgb(0_0_0/0.14)]";
+  "flex items-center gap-0.5 rounded-corner border border-border-strong bg-surface-sunken p-1 shadow-track";
 // Hovering an option tints it in the link colour, so it is clear which one the pointer is on;
 // the chosen option keeps its raised look.
 export const segmentOption =
-  "block rounded-full px-3.5 py-1.5 font-control font-semibold text-text-muted transition hover:bg-hover-bg hover:text-hover-text active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:text-text aria-[current=page]:shadow-card aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-hover-text aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-card aria-pressed:hover:bg-surface-raised";
+  "block rounded-corner-inner px-3.5 py-1.5 font-control font-semibold text-text-muted transition hover:bg-hover-bg hover:text-hover-text active:scale-[0.97] aria-[current=page]:bg-surface-raised aria-[current=page]:text-text aria-[current=page]:shadow-raised aria-[current=page]:hover:bg-surface-raised aria-[current=page]:hover:text-hover-text aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-raised aria-pressed:hover:bg-surface-raised";
 
 /** A round icon-only button or link (search, theme, account in the header), with the same hover tint. */
 export const iconButton =

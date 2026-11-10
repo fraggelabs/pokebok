@@ -56,7 +56,8 @@ type Loaded = { settings: Settings; price: Awaited<ReturnType<typeof loadPrice>>
 
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" });
 
-const box = "mt-6 inline-flex flex-col rounded-2xl border border-[var(--stage-edge)] bg-panel/60 px-4 py-3";
+const box =
+  "mt-6 inline-flex flex-col rounded-corner border border-[var(--stage-edge)] bg-panel/60 px-4 py-3";
 const amount = "font-display leading-tight font-extrabold tracking-tight";
 const NBSP = " ";
 

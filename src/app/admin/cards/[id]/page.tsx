@@ -94,7 +94,7 @@ async function CardTagEditor({ params }: { params: PageProps<"/admin/cards/[id]"
               <select
                 name="effect_profile"
                 defaultValue={override?.effect_profile ?? "auto"}
-                className="rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                className="rounded-corner border border-border bg-surface px-3 py-2 text-sm"
               >
                 <option value="auto">Automatic ({EFFECT_LABELS[card.effect_profile_auto]})</option>
                 {EFFECT_PROFILES.map((p) => (
@@ -111,7 +111,7 @@ async function CardTagEditor({ params }: { params: PageProps<"/admin/cards/[id]"
                 maxLength={200}
                 defaultValue={override?.note ?? ""}
                 placeholder="Why (optional)"
-                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                className="w-full rounded-corner border border-border bg-surface px-3 py-2 text-sm"
               />
             </label>
             <SubmitButton>Save finish</SubmitButton>

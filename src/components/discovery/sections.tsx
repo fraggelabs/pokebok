@@ -18,6 +18,7 @@ export function SectionHeader({
   title,
   href,
   linkLabel = "View all",
+  action,
   children,
 }: {
   id?: string;
@@ -25,6 +26,8 @@ export function SectionHeader({
   title: string;
   href?: string;
   linkLabel?: string;
+  /** Something to press in place of the link (e.g. "Show all"). */
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -32,7 +35,14 @@ export function SectionHeader({
       <div className="max-w-2xl">
         {eyebrow && <p className="mb-1 text-sm font-medium text-accent">{eyebrow}</p>}
         <h2 id={id} className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-          {title}
+          {/* With a page behind it, the title opens it too, like the featured sections' titles. */}
+          {href ? (
+            <Link href={href} className="transition-colors hover:text-accent">
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </h2>
         {children && <div className="mt-2 text-pretty text-text-muted">{children}</div>}
       </div>
@@ -41,6 +51,7 @@ export function SectionHeader({
           {linkLabel}
         </Link>
       )}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -48,7 +48,7 @@ export function AuthForm({
     return (
       <p
         role="status"
-        className="rounded-lg border border-border bg-surface px-4 py-3 text-sm leading-relaxed"
+        className="rounded-corner border border-border bg-surface px-4 py-3 text-sm leading-relaxed"
       >
         {state.message}
       </p>
@@ -75,7 +75,7 @@ export function AuthForm({
             defaultValue={field.type === "email" ? state.email : undefined}
             required
             aria-describedby={field.hint ? `${field.name}-hint` : undefined}
-            className="mt-1.5 w-full rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base outline-none focus:border-accent"
+            className="mt-1.5 w-full rounded-corner border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base outline-none focus:border-focus"
           />
           {field.hint && (
             <p id={`${field.name}-hint`} className="mt-1.5 text-xs text-text-subtle">

@@ -35,6 +35,9 @@ for (const scheme of ["light", "dark"] as const) {
         await settled(page);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          // "Bok" in the logo is true salmon on purpose: WCAG 1.4.3 sets no contrast minimum for
+          // text that is part of a logo (docs/decisions.md 029). Everything else is checked.
+          .exclude(".text-brand")
           .analyze();
         const summary = results.violations.map(
           (v) =>
