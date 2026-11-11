@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
+import { HeartIcon } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
 type Status = "loading" | "signed-out" | "ready";
@@ -81,37 +82,50 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => toggle("collection_items", owned)}
-          disabled={busy}
-          aria-pressed={owned}
-          className={buttonClasses(owned ? "secondary" : "primary")}
-        >
-          {owned ? "✓ In your collection" : "Add to collection"}
-        </button>
-        {!owned && (
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-col">
           <button
             type="button"
-            onClick={() => toggle("wishlist_items", wished)}
+            onClick={() => toggle("collection_items", owned)}
             disabled={busy}
-            aria-pressed={wished}
-            className={buttonClasses("secondary")}
+            aria-pressed={owned}
+            className={buttonClasses(owned ? "secondary" : "primary")}
           >
-            {wished ? "♥ On your wishlist" : "Add to wishlist"}
+            {owned ? "✓ In your collection" : "Add to collection"}
           </button>
+          {owned && <RemoveHint />}
+        </div>
+        {!owned && (
+          <div className="flex flex-col">
+            <button
+              type="button"
+              onClick={() => toggle("wishlist_items", wished)}
+              disabled={busy}
+              aria-pressed={wished}
+              className={buttonClasses("secondary")}
+            >
+              {/* The heart fills in salmon (the logo's), like the wishlist heart on the cards, so the
+                  state shows at a glance; the label says it too, so colour isn't the only sign. */}
+              <HeartIcon className={`size-[1.1em] ${wished ? "fill-current text-brand" : ""}`} />
+              {wished ? "On your wishlist" : "Add to wishlist"}
+            </button>
+            {wished && <RemoveHint />}
+          </div>
         )}
       </div>
-      {owned && (
-        <p className="mt-2 text-xs text-text-subtle">Select again to remove it from your collection.</p>
-      )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+/** Centred under the button it belongs to, wrapping to the button's width (w-0 min-w-full). */
+function RemoveHint() {
+  return (
+    <p className="mt-2 w-0 min-w-full text-center text-xs text-text-subtle">Select again to remove it.</p>
   );
 }
 
