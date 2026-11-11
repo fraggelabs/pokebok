@@ -83,7 +83,7 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
   return (
     <div>
       <div className="flex flex-wrap items-start gap-3">
-        <div className="flex flex-col">
+        <div className="relative">
           <button
             type="button"
             onClick={() => toggle("collection_items", owned)}
@@ -98,7 +98,7 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
           {owned && <RemoveHint />}
         </div>
         {!owned && (
-          <div className="flex flex-col">
+          <div className="relative">
             <button
               type="button"
               onClick={() => toggle("wishlist_items", wished)}
@@ -133,10 +133,15 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
 const HEART_NUDGE = "-translate-y-[10%]";
 const CHECK_NUDGE = "-translate-y-[7%]";
 
-/** Centred under the button it belongs to, wrapping to the button's width (w-0 min-w-full). */
+/**
+ * Centred under the button it belongs to, in the room the panel already has below the buttons, so
+ * it appears without pushing the page down (out of the flow, as wide as the button).
+ */
 function RemoveHint() {
   return (
-    <p className="mt-2 w-0 min-w-full text-center text-xs text-text-subtle">Select again to remove it.</p>
+    <p className="absolute inset-x-0 top-full mt-1.5 text-center text-xs text-text-subtle">
+      Select again to remove it.
+    </p>
   );
 }
 
