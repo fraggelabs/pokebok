@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
-import { HeartIcon } from "@/components/ui/icons";
+import { CheckIcon, HeartIcon } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
 type Status = "loading" | "signed-out" | "ready";
@@ -91,7 +91,9 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
             aria-pressed={owned}
             className={buttonClasses(owned ? "secondary" : "primary")}
           >
-            {owned ? "✓ In your collection" : "Add to collection"}
+            {/* An icon, not a ✓ character, so it gets the button's gap like the heart does. */}
+            {owned && <CheckIcon className={`size-[1.35em] stroke-[2.4] ${CHECK_NUDGE}`} />}
+            {owned ? "In your collection" : "Add to collection"}
           </button>
           {owned && <RemoveHint />}
         </div>
@@ -106,7 +108,9 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
             >
               {/* The heart fills in salmon (the logo's), like the wishlist heart on the cards, so the
                   state shows at a glance; the label says it too, so colour isn't the only sign. */}
-              <HeartIcon className={`size-[1.1em] ${wished ? "fill-current text-brand" : ""}`} />
+              <HeartIcon
+                className={`size-[1.35em] ${HEART_NUDGE} ${wished ? "fill-current text-brand" : ""}`}
+              />
               {wished ? "On your wishlist" : "Add to wishlist"}
             </button>
             {wished && <RemoveHint />}
@@ -121,6 +125,13 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
     </div>
   );
 }
+
+/**
+ * Both icons sit a little low in their 24 px box, so they are raised to centre on the text's capital
+ * height (measured in the button's font; a share of the icon, so it holds at any size).
+ */
+const HEART_NUDGE = "-translate-y-[10%]";
+const CHECK_NUDGE = "-translate-y-[7%]";
 
 /** Centred under the button it belongs to, wrapping to the button's width (w-0 min-w-full). */
 function RemoveHint() {
