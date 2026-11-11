@@ -579,3 +579,19 @@ returns to the OS preference.
   summary and a PokéAPI credit; later pages show the name only. The footer now credits PokéAPI for names and facts.
   Contrast: at least 4.75:1.
 - **Tag pages:** breadcrumb, title, description and card count are centred over the grid.
+
+## 037 — An About page with FAQ (2026-11-11)
+
+- **Why:** new visitors had no page saying what PokeBok is, who makes it or where its data comes from. The owner chose
+  one combined page to start with; About and FAQ can be split later if the page grows.
+- **What:** `/about`, linked first in the footer and listed in the sitemap. A personal part in the owner's voice (the
+  owner's passion project, made for their own use first and shared, always free, no ads, analytics or tracking
+  cookies, English cards only, always being improved; the owner's name, no photo), a list of what the site can do,
+  and plain questions and answers
+  that stay visible without JavaScript. Every answer was checked against the code and the decisions it rests on
+  (prices 018–020, Cardmarket links 017, finishes 010 and `EFFECT_LABELS`, accounts 007).
+- **Wording:** "no analytics or tracking" rather than "collects nothing", because the hosting providers keep server
+  logs, as the Privacy Policy says. The question on reporting mistakes shows only when `NEXT_PUBLIC_CONTACT_EMAIL` is
+  set, so the page never offers an address that doesn't exist.
+- **Not in the header:** the header and the phone bar already hold five items.
+- **Also fixed:** the `/new` description still said Japanese sets from before decision 012.

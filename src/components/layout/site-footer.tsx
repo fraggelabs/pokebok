@@ -6,7 +6,10 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-7xl px-4 py-10 text-xs leading-relaxed text-text-subtle sm:px-6 lg:px-8">
-        <nav aria-label="Legal" className="mb-4 flex gap-5 text-sm">
+        <nav aria-label="About and legal" className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link href="/about" className={link}>
+            About
+          </Link>
           <Link href="/legal/terms" className={link}>
             Terms of Service
           </Link>
