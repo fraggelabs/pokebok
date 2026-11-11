@@ -104,12 +104,13 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
               onClick={() => toggle("wishlist_items", wished)}
               disabled={busy}
               aria-pressed={wished}
-              className={buttonClasses("secondary")}
+              className={buttonClasses("secondary", "md", HEART_ROOM)}
             >
               {/* The heart fills in salmon (the logo's), like the wishlist heart on the cards, so the
                   state shows at a glance; the label says it too, so colour isn't the only sign. */}
               <HeartIcon
-                className={`size-[1.35em] ${HEART_NUDGE} ${wished ? "fill-current text-brand" : ""}`}
+                viewBox={HEART_CROP}
+                className={`-mr-[0.15em] size-[0.88em] ${HEART_NUDGE} ${wished ? "fill-current text-brand" : ""}`}
               />
               {wished ? "On your wishlist" : "Add to wishlist"}
             </button>
@@ -130,7 +131,18 @@ export function CollectionButtons({ cardId }: { cardId: string }) {
  * Both icons sit a little low in their 24 px box, so they are raised to centre on the text's capital
  * height (measured in the button's font; a share of the icon, so it holds at any size).
  */
-const HEART_NUDGE = "-translate-y-[10%]";
+const HEART_NUDGE = "-translate-y-[9%]";
+/**
+ * The heart only fills the middle of its 24 px box, so the box is cropped to the heart (and its
+ * stroke): the heart keeps its size, the button loses the empty space beside it.
+ */
+const HEART_CROP = "4.2 5.2 15.6 15.6";
+/**
+ * Less room before and after the heart, so "Add to wishlist" is as wide as "Add to collection"
+ * (the heart and the text keep their size). pl- comes after the button's px- in the CSS, so it wins;
+ * the gap is narrowed with a negative margin on the heart, as two gap- classes have no set order.
+ */
+const HEART_ROOM = "pl-[0.81em]";
 const CHECK_NUDGE = "-translate-y-[7%]";
 
 /**
