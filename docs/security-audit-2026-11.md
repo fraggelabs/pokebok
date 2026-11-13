@@ -1,6 +1,6 @@
 # Security audit, November 2026
 
-Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode), P6, P8 and P10 are done in production; P9 (Vercel Deployment Checks) was tried and removed because it did not hold deployments, and the staging-first process is the gate; P7 (optional) and P5 stage 2 await the owner's approval.
+Status: tests executed 2026-11-03; P1, P3 (with P3b, P3c), P4, P5 (log mode), P6, P8 and P10 are done in production; P9 (Vercel Deployment Checks) was tried and removed because it did not hold deployments, and the staging-first process is the gate; P5 stage 2 (429) is done since 2026-11-13; P7 (optional) stays open, as the OWASP rules logged no test attacks on this plan.
 No secrets appear in this report. How to run everything again: `docs/security.md`.
 
 ## 1. Executive summary
