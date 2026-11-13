@@ -25,6 +25,13 @@ describe("setLogoSrc", () => {
   it("uses our own copies where TCGdex has nothing", () => {
     expect(setLogoSrc(noLogo("sv05"))).toBe("/brand/sets/sv05.webp");
     expect(setLogoSrc(noLogo("svp"))).toBe("/brand/sets/svp.webp");
+    expect(setLogoSrc(noLogo("me06"))).toBe("/brand/sets/me06.webp");
+  });
+
+  it("lets a logo from TCGdex win over our copy", () => {
+    expect(setLogoSrc({ id: "me06", logoUrl: "https://assets.tcgdex.net/en/me/me06/logo" })).toBe(
+      "https://assets.tcgdex.net/en/me/me06/logo.webp",
+    );
   });
 
   it("gives nothing for other sets without a logo", () => {

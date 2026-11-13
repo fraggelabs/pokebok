@@ -71,6 +71,8 @@ export type SystemStatus = {
   importedSets: ImportedSet[];
   /** Sets left for the next run, past the import's card budget. */
   deferredSets: number;
+  /** Names of the sets that got a logo from TCGdex in the last import. */
+  logoSets: string[];
   cache: Run | null;
   effects: Run | null;
   cards: { listed: number; withImage: number };
@@ -112,6 +114,7 @@ export async function getSystemStatus(db: Db): Promise<SystemStatus> {
       };
     }),
     deferredSets: ids("deferredSets").length,
+    logoSets: ids("logoSets").map((id) => setById.get(id)?.name_en ?? id),
     cache,
     effects,
     cards: {

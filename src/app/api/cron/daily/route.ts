@@ -19,7 +19,7 @@ function authorized(request: NextRequest): boolean {
 
 /**
  * Daily job (vercel.json → crons). Vercel calls it with "Authorization: Bearer $CRON_SECRET".
- * Imports new or changed sets, refreshes the catalog cache when something changed and announces
+ * Imports new or changed sets and new set logos, refreshes the catalog cache when something changed and announces
  * the changed pages through IndexNow.
  */
 export async function GET(request: NextRequest) {
@@ -29,9 +29,12 @@ export async function GET(request: NextRequest) {
   try {
     const db = createAdminClient();
     const result = await runDailySync(db);
-    if (result.importedSets.length) {
+    // A set's new logo shows on its tile and page, and both are cached.
+    if (result.importedSets.length || result.logoSets.length) {
       revalidateTag("catalog", "max");
       await logCacheRefresh(db, "import");
+    }
+    if (result.importedSets.length) {
       // Tell Bing and others about the new pages; the sitemap's dates cover Google.
       const indexNow = await announceImport(db, result.importedSets);
       if (indexNow.failed) console.error("IndexNow failed", indexNow.failed);

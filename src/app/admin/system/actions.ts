@@ -35,8 +35,8 @@ export async function importNow() {
   let result: SyncResult;
   try {
     result = await runDailySync(db);
+    if (result.importedSets.length || result.logoSets.length) await refreshCache(db, "import");
     if (result.importedSets.length) {
-      await refreshCache(db, "import");
       const indexNow = await announceImport(db, result.importedSets);
       if (indexNow.failed) console.error("IndexNow failed", indexNow.failed);
     }

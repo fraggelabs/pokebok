@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findChangedSets, planBatch } from "./daily-sync";
+import { findChangedSets, findSetsGainingLogo, planBatch } from "./daily-sync";
 import {
   assignIllustratorSlugs,
   fetchCardDetails,
@@ -43,6 +43,29 @@ describe("findChangedSets", () => {
 
   it("reports nothing when everything matches", () => {
     expect(findChangedSets([set("A", "2024-01-01", 10, 10)], local)).toEqual([]);
+  });
+});
+
+describe("findSetsGainingLogo", () => {
+  const withLogo = (id: string) => ({
+    ...set(id, "2026-01-01", 1, 1),
+    logo: `https://assets.example/${id}/logo`,
+  });
+
+  it("finds sets stored without a logo that TCGdex now lists one for", () => {
+    const remote = [withLogo("A"), withLogo("B"), set("C", "2026-01-01", 1, 1), withLogo("D")];
+    const local = [
+      { id: "A", card_count_listed: 1, card_count_with_image: 1, logo_url: null },
+      { id: "B", card_count_listed: 1, card_count_with_image: 1, logo_url: "https://assets.example/B/logo" },
+      { id: "C", card_count_listed: 1, card_count_with_image: 1, logo_url: null },
+    ];
+    // A gains one; B has it already; C still has none at TCGdex; D is a new set the import takes.
+    expect(findSetsGainingLogo(remote, local, new Set()).map((s) => s.id)).toEqual(["A"]);
+  });
+
+  it("leaves out sets imported in the same run (they get their logo there)", () => {
+    const local = [{ id: "A", card_count_listed: 1, card_count_with_image: 1, logo_url: null }];
+    expect(findSetsGainingLogo([withLogo("A")], local, new Set(["A"]))).toEqual([]);
   });
 });
 

@@ -392,12 +392,13 @@ returns to the OS preference.
 - **What:** `src/lib/catalog/set-logos.ts` holds these by hand, and a logo in TCGdex's data still wins.
   - PNG from TCGdex: `xy3`, `hgss3`, `basep`.
   - The main set's logo from TCGdex, with the set's name: the five gallery sets, and Hidden Fates for `sma`.
-  - Own copies in `public/brand/sets`: `sv05` and `svp`.
+  - Own copies in `public/brand/sets`: `sv05` and `svp`; `me06` (Delta Reign) from the owner (2026-11-13), until TCGdex has one.
 - **Source of the copies:** the Pokémon TCG API (pokemontcg.io), chosen by the owner. Its pages have no terms for its images,
   and say nothing about copying them. It is deprecated and goes offline on 1 March 2027, so the site stores copies rather
   than linking there. The logos themselves belong to the Pokémon rights holders, as the site's footer says, and the footer
   names the source.
 - **Not automatic:** a new set with the same problem shows its name until it is added to the list.
+- **Since 2026-11-13:** the nightly sync also stores a logo TCGdex adds later to a set stored without one (`findSetsGainingLogo`), which then wins over our copy; before, a logo alone changed no count and was never picked up.
 
 ## 026 — Illustrator pages don't count every card while building (2026-11-06)
 

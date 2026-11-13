@@ -66,6 +66,9 @@ async function AdminSystemContent({
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
           <Row label="Last import">
             <RunSummary run={status.sync} />
+            {status.sync?.status === "succeeded" && status.logoSets.length > 0 && (
+              <p className="mt-1 text-text-muted">New logo from TCGdex: {status.logoSets.join(", ")}</p>
+            )}
             {status.sync?.status === "succeeded" && status.importedSets.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-text-muted">
                 {status.importedSets.map((set) => (
@@ -169,7 +172,9 @@ function RunSummary({ run }: { run: Run | null }) {
     );
   if (run.status === "running") return `${when(run.startedAt)}, still running or stopped early`;
   const cards = Number(run.stats?.importedCards ?? 0);
-  return `${when(run.startedAt)}, ${cards ? `${cards.toLocaleString("en")} cards imported` : "nothing new"}`;
+  const logos = Array.isArray(run.stats?.logoSets) ? run.stats.logoSets.length : 0;
+  const none = logos ? "no new cards" : "nothing new";
+  return `${when(run.startedAt)}, ${cards ? `${cards.toLocaleString("en")} cards imported` : none}`;
 }
 
 async function EffectPreview() {
