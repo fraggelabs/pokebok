@@ -15,7 +15,8 @@ import {
 /**
  * Daily incremental catalog sync. Compares every TCGdex set with our database and imports only
  * sets that are new or whose card list or image count changed (new releases, newly added
- * images). Stays within a card budget so it fits a single serverless invocation; anything
+ * images), and fills in set logos TCGdex has added since (a logo alone changes no count, so the
+ * set would otherwise keep showing its name). Stays within a card budget so it fits a single serverless invocation; anything
  * left over is picked up the next day. Each run is logged in import_runs, which also keeps the
  * Supabase project active.
  */
@@ -26,9 +27,16 @@ export type SyncResult = {
   importedSets: string[];
   deferredSets: string[];
   importedCards: number;
+  /** Sets that got the logo TCGdex now serves, without their cards being imported again. */
+  logoSets: string[];
 };
 
-type DbSet = { id: string; card_count_listed: number; card_count_with_image: number };
+type DbSet = {
+  id: string;
+  card_count_listed: number;
+  card_count_with_image: number;
+  logo_url?: string | null;
+};
 
 /** Sets that differ from the database, newest release first. */
 export function findChangedSets(remote: TcgdexSet[], local: DbSet[]): TcgdexSet[] {
@@ -40,6 +48,23 @@ export function findChangedSets(remote: TcgdexSet[], local: DbSet[]): TcgdexSet[
       return !db || db.card_count_listed !== s.cards.length || db.card_count_with_image !== withImage;
     })
     .sort((a, b) => (b.releaseDate ?? "").localeCompare(a.releaseDate ?? ""));
+}
+
+/**
+ * Sets stored without a logo that TCGdex now lists one for, other than those imported anyway.
+ * Whether TCGdex serves the file is checked before it is stored (findMissingLogos), so a listed
+ * logo it doesn't serve is looked at again each night without ever being stored.
+ */
+export function findSetsGainingLogo(
+  remote: TcgdexSet[],
+  local: DbSet[],
+  importing: Set<string>,
+): TcgdexSet[] {
+  const byId = new Map(local.map((s) => [s.id, s]));
+  return remote.filter((s) => {
+    const db = byId.get(s.id);
+    return s.logo && db && !db.logo_url && !importing.has(s.id);
+  });
 }
 
 /** Takes whole sets in order until the card budget is used (always at least one set). */
@@ -75,7 +100,7 @@ export async function runDailySync(
         fetchJson,
         setList.map((s) => s.id),
       ),
-      db.from("sets").select("id, card_count_listed, card_count_with_image"),
+      db.from("sets").select("id, card_count_listed, card_count_with_image, logo_url"),
     ]);
     if (local.error) throw new Error(`sets: ${local.error.message}`);
 
@@ -95,12 +120,25 @@ export async function runDailySync(
       importedCards = batch.cardRows.length;
     }
 
+    const gaining = findSetsGainingLogo(remoteSets, local.data as DbSet[], new Set(now.map((s) => s.id)));
+    const notServed = await findMissingLogos(gaining);
+    const logoSets: string[] = [];
+    for (const set of gaining.filter((s) => !notServed.has(s.id))) {
+      const { error } = await db
+        .from("sets")
+        .update({ logo_url: set.logo, updated_at: new Date().toISOString() })
+        .eq("id", set.id);
+      if (error) throw new Error(`set logo ${set.id}: ${error.message}`);
+      logoSets.push(set.id);
+    }
+
     const result: SyncResult = {
       checkedSets: remoteSets.length,
       changedSets: changed.map((s) => s.id),
       importedSets: now.map((s) => s.id),
       deferredSets: later.map((s) => s.id),
       importedCards,
+      logoSets,
     };
     await db
       .from("import_runs")

@@ -25,10 +25,15 @@ const PARENT_LOGOS: Readonly<Record<string, string>> = {
   sma: `${TCGDEX_LOGOS}/sm/sm115/logo.webp`,
 };
 
-/** No English logo at TCGdex. Copies in public/brand/sets, from the Pokémon TCG API (decision 025). */
+/**
+ * No English logo at TCGdex. Copies in public/brand/sets: from the Pokémon TCG API (decision 025),
+ * and Delta Reign from the owner while TCGdex has none (the nightly sync stores TCGdex's once it
+ * comes, and that wins).
+ */
 const LOCAL_LOGOS: Readonly<Record<string, string>> = {
   sv05: "/brand/sets/sv05.webp",
   svp: "/brand/sets/svp.webp",
+  me06: "/brand/sets/me06.webp",
 };
 
 const OWN_LOGOS = new Map(Object.entries({ ...PNG_LOGOS, ...PARENT_LOGOS, ...LOCAL_LOGOS }));
