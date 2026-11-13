@@ -345,6 +345,35 @@ export async function getLatestCards(limit = 48): Promise<CardSummary[]> {
 
 export type RelatedCards = { samePokemon: CardSummary[]; sameIllustrator: CardSummary[] };
 
+/**
+ * The newest cards with an image of any of these Pokémon. Read from each Pokémon's sorted list
+ * (card_pokemon_sorted_idx: the cards' dates, copied onto their Pokémon links), which stops after
+ * the top rows; going through the cards themselves meant every card for a Pokémon with few.
+ */
+async function newestOfPokemon(
+  db: ReturnType<typeof createPublicClient>,
+  dexIds: number[],
+  exceptId: string,
+  limit: number,
+) {
+  // A card with two of these Pokémon is listed twice: enough rows to have `limit` cards.
+  const { data: links, error } = await db
+    .from("card_pokemon")
+    .select("card_id")
+    .in("dex_id", dexIds)
+    .eq("has_image", true)
+    .neq("card_id", exceptId)
+    .order("sort_at", { ascending: false, nullsFirst: false })
+    .limit(limit * dexIds.length);
+  if (error) return { data: null, error };
+  const ids = [...new Set(links.map((l) => l.card_id))].slice(0, limit);
+  if (!ids.length) return { data: [], error: null };
+  const { data: cards, error: cardsError } = await db.from("cards").select(CARD_SUMMARY_SELECT).in("id", ids);
+  if (cardsError) return { data: null, error: cardsError };
+  const order = new Map(ids.map((id, i) => [id, i]));
+  return { data: cards.sort((a, b) => order.get(a.id)! - order.get(b.id)!), error: null };
+}
+
 export async function getRelatedCards(card: CardDetail, limit = 24): Promise<RelatedCards> {
   "use cache";
   cached();
@@ -353,16 +382,7 @@ export async function getRelatedCards(card: CardDetail, limit = 24): Promise<Rel
 
   // Both at once: a card page that isn't cached yet waits for these.
   const [samePokemon, sameIllustrator] = await Promise.all([
-    dexIds.length
-      ? db
-          .from("cards")
-          .select(`${CARD_SUMMARY_SELECT}, card_pokemon!inner(dex_id)`)
-          .in("card_pokemon.dex_id", dexIds)
-          .eq("has_image", true)
-          .neq("id", card.id)
-          .order("source_updated_at", { ascending: false, nullsFirst: false })
-          .limit(limit)
-      : { data: [], error: null },
+    dexIds.length ? newestOfPokemon(db, dexIds, card.id, limit) : { data: [], error: null },
     card.illustrator
       ? db
           .from("cards")
