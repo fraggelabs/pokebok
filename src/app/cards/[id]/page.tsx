@@ -360,7 +360,7 @@ async function CardMore({
         </dl>
       </Panel>
 
-      {related.samePokemon.length > 0 && card.pokemon[0] && (
+      {related.samePokemon.length > 0 && card.pokemon.length === 1 && (
         <RelatedPanel
           id="more-pokemon"
           title={`More ${pokemonNames}`}
@@ -368,6 +368,23 @@ async function CardMore({
         >
           <FeatureCarousel cards={related.samePokemon} label={`More ${pokemonNames} cards`} bleed="panel" />
         </RelatedPanel>
+      )}
+      {/* The row holds cards of each of a card's Pokémon (Tag Teams and the like): a page each. */}
+      {related.samePokemon.length > 0 && card.pokemon.length > 1 && (
+        <Panel aria-labelledby="more-pokemon">
+          <SectionHeader id="more-pokemon" title={`More ${pokemonNames}`}>
+            <ul aria-label="All cards of each" className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
+              {card.pokemon.map((p) => (
+                <li key={p.dexId}>
+                  <Link href={`/pokemon/${p.slug}`} className="link">
+                    All {p.nameEn}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </SectionHeader>
+          <FeatureCarousel cards={related.samePokemon} label={`More ${pokemonNames} cards`} bleed="panel" />
+        </Panel>
       )}
       {related.sameIllustrator.length > 0 && card.illustrator && illustratorHref && (
         <RelatedPanel id="more-illustrator" title={`More by ${card.illustrator.name}`} href={illustratorHref}>

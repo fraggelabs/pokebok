@@ -122,7 +122,8 @@ export type Database = {
         ];
       };
       card_pokemon: {
-        Row: { card_id: string; dex_id: number };
+        /** sort_at and has_image are copied from the card by triggers (never written directly). */
+        Row: { card_id: string; dex_id: number; sort_at: string | null; has_image: boolean };
         Insert: { card_id: string; dex_id: number };
         Update: { card_id?: string; dex_id?: number };
         Relationships: [
