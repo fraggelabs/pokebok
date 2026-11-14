@@ -26,7 +26,9 @@ export function CardImage({ baseUrl, alt, name, variant = "tile", sizes, priorit
     decoding: "async" as const,
     loading: priority ? ("eager" as const) : ("lazy" as const),
     fetchPriority: priority ? ("high" as const) : undefined,
-    className: `aspect-card h-auto w-full rounded-card bg-surface-sunken object-contain ${className}`,
+    // text-transparent: while a failed image is retried (src/lib/catalog/image-retry.ts) the box
+    // stays empty instead of printing the alt text; screen readers still read it.
+    className: `aspect-card h-auto w-full rounded-card bg-surface-sunken object-contain text-transparent ${className}`,
   };
 
   if (variant === "detail") return <img src={cardImageUrl(baseUrl, "high")} alt={alt} {...common} />;

@@ -7,6 +7,7 @@ import { MobileNavBar } from "@/components/layout/nav-links";
 import { InlineScript } from "@/components/theme/inline-script";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import { siteUrl } from "@/lib/supabase/env";
+import { imageRetryScript } from "@/lib/catalog/image-retry";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <InlineScript html={themeInitScript} />
+        <InlineScript html={imageRetryScript} />
         {/* Card images come straight from TCGdex: open the connection before the first one is needed. */}
         <link rel="preconnect" href="https://assets.tcgdex.net" />
       </head>
