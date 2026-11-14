@@ -15,13 +15,14 @@ export function cardImageSrcSet(baseUrl: string): string {
 }
 
 /**
- * Card images and set logos are shown through our own domain: /card-images/ is rewritten to
- * TCGdex's image server and Vercel's CDN keeps a copy (next.config.ts). TCGdex's single server
- * answers 503 when one visitor asks for many images at once; this way it is asked once per image
- * and region, and visitors' browsers never talk to it. Data, links and SEO keep TCGdex's own URL.
+ * Card images and set logos are shown through our own domain: /card-img/ fetches them from
+ * TCGdex's image server and Vercel's CDN keeps each real image (src/lib/catalog/image-proxy.ts).
+ * TCGdex's single server answers 503 when one visitor asks for many images at once; this way it
+ * is asked once per image and region, and visitors' browsers never talk to it. Data, links and
+ * SEO keep TCGdex's own URL. (The earlier /card-images/ rewrite let the CDN keep TCGdex's 503s.)
  */
 export const TCGDEX_IMAGE_ORIGIN = "https://assets.tcgdex.net";
-export const CARD_IMAGE_PATH = "/card-images";
+export const CARD_IMAGE_PATH = "/card-img";
 
 export function viaOurDomain(url: string): string {
   return url.startsWith(`${TCGDEX_IMAGE_ORIGIN}/`)

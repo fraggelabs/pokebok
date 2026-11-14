@@ -102,9 +102,9 @@ describe("card images", () => {
   });
 
   it("shows TCGdex images through our domain and leaves other images alone", () => {
-    expect(viaOurDomain(base)).toBe("/card-images/en/sv/sv03.5/199");
+    expect(viaOurDomain(base)).toBe("/card-img/en/sv/sv03.5/199");
     expect(viaOurDomain("https://assets.tcgdex.net/en/me/me06/logo.webp")).toBe(
-      "/card-images/en/me/me06/logo.webp",
+      "/card-img/en/me/me06/logo.webp",
     );
     expect(viaOurDomain("/brand/sets/me06.webp")).toBe("/brand/sets/me06.webp");
     expect(viaOurDomain("https://assets.tcgdex.net.evil.example/x")).toBe(
