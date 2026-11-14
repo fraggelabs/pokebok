@@ -596,3 +596,18 @@ returns to the OS preference.
   set, so the page never offers an address that doesn't exist.
 - **Not in the header:** the header and the phone bar already hold five items.
 - **Also fixed:** the `/new` description still said Japanese sets from before decision 012.
+
+## 038 — Anonymous visit counts with Vercel Web Analytics (2026-11-14)
+
+- **Why:** the owner wants to see which pages are used, where visitors come from and on which devices, to know what
+  to improve. Until now the site had no analytics at all (037).
+- **What:** Vercel Web Analytics (`@vercel/analytics`, `SiteAnalytics` in src/components/analytics.tsx, in the root
+  layout). It sets no cookies and stores nothing in the browser; Vercel counts a visitor by a hash of the request
+  that changes every day. The script and its reports go to our own domain (`/_vercel/insights/`), so the CSP needs
+  no new origin. Query strings and fragments are dropped before sending (`stripQuery`): some links carry one-time
+  tokens (password reset, email change), and search terms are the visitor's own.
+- **Wording:** About now says "no tracking cookies" and that visits are counted anonymously; the Privacy Policy lists
+  what a visit count records, its legal basis (legitimate interest) and that Vercel keeps it. No consent banner: no
+  cookies or device storage are used.
+- **Turning it on:** Web Analytics must also be enabled for the project in Vercel (Analytics tab); without that the
+  script's reports are not stored.

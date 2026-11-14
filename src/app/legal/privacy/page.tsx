@@ -13,8 +13,8 @@ export default function PrivacyPage() {
       <h2>Summary</h2>
       <p>
         PokeBok is a non-commercial fan site. We collect only what is needed to keep your card collection and
-        wishlist in your account. We do not sell personal data, show ads, or use analytics or tracking
-        cookies.
+        wishlist in your account, plus anonymous visit counts without cookies. We do not sell personal data,
+        show ads, or use tracking cookies.
       </p>
 
       <h2>Who is responsible</h2>
@@ -61,6 +61,13 @@ export default function PrivacyPage() {
           <strong>Technical data:</strong> IP address and browser details in short-lived server and security
           logs kept by our hosting and database providers. Our own code does not log them.
         </li>
+        <li>
+          <strong>Visit counts:</strong> when a page loads, Vercel Web Analytics records the page&apos;s
+          address (without anything after a &ldquo;?&rdquo;), the site you came from, your country, and your
+          device type, operating system and browser. It sets no cookies and stores nothing on your device. To
+          count visitors, Vercel uses a hash of your request that changes every day, so a visit can&apos;t be
+          linked to you or to your visits on other days. We only see totals.
+        </li>
       </ul>
       <p>
         Your collection and wishlist are private. No other user can see them. Access is restricted in the
@@ -72,7 +79,8 @@ export default function PrivacyPage() {
       <p>
         We process account, profile and collection data to provide the service you sign up for (performance of
         a contract, GDPR Art. 6(1)(b)). Session details, logs and abuse protection keep your account and the
-        service safe (legitimate interest, Art. 6(1)(f)).
+        service safe (legitimate interest, Art. 6(1)(f)). Anonymous visit counts show which pages are used, so
+        we know what to improve (legitimate interest, Art. 6(1)(f)).
       </p>
 
       <h2>Children</h2>
@@ -103,10 +111,11 @@ export default function PrivacyPage() {
           outside the EU/UK is covered by the Standard Contractual Clauses in its data processing addendum.
         </li>
         <li>
-          <strong>Vercel</strong> hosts the website. The site&apos;s server code runs in its London (UK)
-          region, next to our database; pages and files are delivered from the Vercel location nearest to you.
-          It processes technical data such as IP addresses in short-lived server logs. Vercel is a US company,
-          so this data may be processed in the US.
+          <strong>Vercel</strong> hosts the website and counts visits anonymously (Web Analytics, described
+          above). The site&apos;s server code runs in its London (UK) region, next to our database; pages and
+          files are delivered from the Vercel location nearest to you. It processes technical data such as IP
+          addresses in short-lived server logs. Vercel is a US company, so this data may be processed in the
+          US.
         </li>
         <li>
           <strong>Resend</strong> sends account emails (confirmation, password reset, email change). It
@@ -148,6 +157,7 @@ export default function PrivacyPage() {
         Account data is kept while your account exists and deleted when you delete your account. Encrypted
         backups that still contain it expire within 30 days. Session details are removed when you sign out or
         delete your account. Server logs are kept for a short time only, as set by our hosting providers.
+        Anonymous visit counts are kept by Vercel for as long as its analytics plan allows.
       </p>
 
       <h2>Security and incidents</h2>
