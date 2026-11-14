@@ -605,7 +605,7 @@ returns to the OS preference.
   layout). It sets no cookies and stores nothing in the browser; Vercel counts a visitor by a hash of the request
   that changes every day. The script and its reports go to our own domain (`/_vercel/insights/`), so the CSP needs
   no new origin. Query strings and fragments are dropped before sending (`stripQuery`): some links carry one-time
-  tokens (password reset, email change), and search terms are the visitor's own.
+  tokens (password reset, email change), and search terms are the visitor's own. The referring page is cut down to its origin (`referrerOriginScript`, an inline `<head>` script) before the script reads it, since a site may send its full URL. Nothing calls `identify` or custom events, so the script keeps nothing in localStorage. Email links with tokens go to `/auth/callback`, a route handler that renders no page, so they never reach the script at all; page paths hold no personal data.
 - **Wording:** About now says "no tracking cookies" and that visits are counted anonymously; the Privacy Policy lists
   what a visit count records, its legal basis (legitimate interest) and that Vercel keeps it. No consent banner: no
   cookies or device storage are used.

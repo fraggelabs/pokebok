@@ -63,10 +63,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Visit counts:</strong> when a page loads, Vercel Web Analytics records the page&apos;s
-          address (without anything after a &ldquo;?&rdquo;), the site you came from, your country, and your
-          device type, operating system and browser. It sets no cookies and stores nothing on your device. To
-          count visitors, Vercel uses a hash of your request that changes every day, so a visit can&apos;t be
-          linked to you or to your visits on other days. We only see totals.
+          address (without anything after a &ldquo;?&rdquo;), the site you came from (its name only), your
+          country, and your device type, operating system and browser. It sets no cookies and stores nothing
+          on your device. To count visitors, Vercel uses a hash of your request that changes every day, so a
+          visit can&apos;t be linked to you or to your visits on other days. We only see totals.
         </li>
       </ul>
       <p>
