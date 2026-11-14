@@ -4,6 +4,7 @@ import { WishlistProvider } from "@/components/collection/wishlist-heart";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileNavBar } from "@/components/layout/nav-links";
+import { SiteAnalytics } from "@/components/analytics";
 import { InlineScript } from "@/components/theme/inline-script";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import { siteUrl } from "@/lib/supabase/env";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <MobileNavBar />
+        <SiteAnalytics />
       </body>
     </html>
   );

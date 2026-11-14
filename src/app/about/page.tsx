@@ -31,9 +31,9 @@ export default function AboutPage() {
           </p>
           <p>
             PokeBok covers the English Pokémon card catalog. It will always be free. There are no ads, no paid
-            extras, no analytics and no tracking cookies. I don&apos;t follow what you do on the site. If you
-            create an account, it holds only what your collection and wishlist need, as the{" "}
-            <Link href="/legal/privacy">Privacy Policy</Link> explains.
+            extras and no tracking cookies. I only count visits anonymously, to see which pages people use,
+            and I can&apos;t see who you are or what you do. If you create an account, it holds only what your
+            collection and wishlist need, as the <Link href="/legal/privacy">Privacy Policy</Link> explains.
           </p>
           <p>
             The site is always being worked on, and I&apos;ll keep improving it. PokeBok is an unofficial fan
