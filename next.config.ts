@@ -41,7 +41,21 @@ const nextConfig: NextConfig = {
         source: "/holo-masks/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
       },
+      {
+        // Card images and set logos from TCGdex (the rewrite below): Vercel's CDN keeps each one
+        // for 30 days, so TCGdex's server is asked once per image and region. Browsers follow
+        // TCGdex's own header (a year: an image keeps its URL).
+        source: "/card-images/:path*",
+        headers: [
+          { key: "x-vercel-enable-rewrite-caching", value: "1" },
+          { key: "Vercel-CDN-Cache-Control", value: "public, max-age=2592000" },
+        ],
+      },
     ];
+  },
+  // Card images through our own domain (src/lib/catalog/images.ts, viaOurDomain).
+  async rewrites() {
+    return [{ source: "/card-images/:path*", destination: "https://assets.tcgdex.net/:path*" }];
   },
   partialPrefetching: true,
   // The build prerenders a few hundred pages against the free Supabase database, whose 3 s

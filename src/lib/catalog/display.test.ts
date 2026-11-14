@@ -8,7 +8,7 @@ import {
   setCardCount,
   setNeighbours,
 } from "./display";
-import { cardImageSrcSet, cardImageUrl } from "./images";
+import { cardImageSrcSet, cardImageUrl, viaOurDomain } from "./images";
 
 describe("setCardCount", () => {
   it("splits a set with secret cards", () => {
@@ -99,5 +99,16 @@ describe("card images", () => {
   it("builds TCGdex image URLs", () => {
     expect(cardImageUrl(base, "high", "png")).toBe(`${base}/high.png`);
     expect(cardImageSrcSet(base)).toBe(`${base}/low.webp 245w, ${base}/high.webp 600w`);
+  });
+
+  it("shows TCGdex images through our domain and leaves other images alone", () => {
+    expect(viaOurDomain(base)).toBe("/card-images/en/sv/sv03.5/199");
+    expect(viaOurDomain("https://assets.tcgdex.net/en/me/me06/logo.webp")).toBe(
+      "/card-images/en/me/me06/logo.webp",
+    );
+    expect(viaOurDomain("/brand/sets/me06.webp")).toBe("/brand/sets/me06.webp");
+    expect(viaOurDomain("https://assets.tcgdex.net.evil.example/x")).toBe(
+      "https://assets.tcgdex.net.evil.example/x",
+    );
   });
 });

@@ -9,7 +9,7 @@ const usesTurnstile = () => !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 4, 2026">
+    <LegalPage title="Privacy Policy" updated="November 14, 2026">
       <h2>Summary</h2>
       <p>
         PokeBok is a non-commercial fan site. We collect only what is needed to keep your card collection and
@@ -128,9 +128,9 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Card images are loaded from the community project TCGdex (assets.tcgdex.net), which is not one of our
-        service providers. Like any website you load content from, it receives your IP address and browser
-        information when your browser requests the images.
+        Card images and set logos come from the community project TCGdex, which is not one of our service
+        providers. Your browser loads them from pokebok.com: our hosting provider Vercel fetches each image
+        from TCGdex once and keeps a copy, so your browser does not contact TCGdex.
       </p>
 
       <h2>Your rights</h2>

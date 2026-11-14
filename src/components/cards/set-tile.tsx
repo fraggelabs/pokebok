@@ -1,7 +1,8 @@
-/* eslint-disable @next/next/no-img-element -- set logos are served as-is from TCGdex */
+/* eslint-disable @next/next/no-img-element -- set logos are served as-is from TCGdex (through our domain) */
 import Link from "next/link";
 import { ROW_BLEED, ScrollRow, type RowBleed } from "@/components/ui/scroll-row";
 import { cardCount, formatReleaseDate } from "@/lib/catalog/display";
+import { viaOurDomain } from "@/lib/catalog/images";
 import type { SetSummary } from "@/lib/catalog/queries";
 import { setLogoIsShared, setLogoSrc } from "@/lib/catalog/set-logos";
 
@@ -25,7 +26,8 @@ export function SetCover({
   className?: string;
 }) {
   const shared = setLogoIsShared(set.id);
-  const logo = setLogoSrc(set);
+  const src = setLogoSrc(set);
+  const logo = src && viaOurDomain(src);
   const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
   if (localCover) {
     return (
@@ -71,7 +73,8 @@ export function SetCover({
  */
 export function SetBadge({ set }: { set: Pick<SetSummary, "id" | "nameEn" | "logoUrl"> }) {
   const shared = setLogoIsShared(set.id);
-  const logo = setLogoSrc(set);
+  const src = setLogoSrc(set);
+  const logo = src && viaOurDomain(src);
   // A set with a cover of our own (and no logo) shows that cover, as its tile on the Sets page does.
   const localCover = !set.logoUrl ? LOCAL_COVERS[set.id] : undefined;
   if (!logo && localCover) {

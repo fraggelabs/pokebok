@@ -1,6 +1,12 @@
 /* eslint-disable @next/next/no-img-element -- card images are served as-is from TCGdex in
    the sizes they publish; re-encoding through an image optimizer would cost quality and quota. */
-import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, cardImageSrcSet, cardImageUrl } from "@/lib/catalog/images";
+import {
+  CARD_IMAGE_HEIGHT,
+  CARD_IMAGE_WIDTH,
+  cardImageSrcSet,
+  cardImageUrl,
+  viaOurDomain,
+} from "@/lib/catalog/images";
 
 type Props = {
   baseUrl: string | null;
@@ -19,6 +25,7 @@ type Props = {
 
 export function CardImage({ baseUrl, alt, name, variant = "tile", sizes, priority, className = "" }: Props) {
   if (!baseUrl) return <MissingCardImage name={name} className={className} />;
+  const base = viaOurDomain(baseUrl);
 
   const common = {
     width: CARD_IMAGE_WIDTH,
@@ -31,12 +38,12 @@ export function CardImage({ baseUrl, alt, name, variant = "tile", sizes, priorit
     className: `aspect-card h-auto w-full rounded-card bg-surface-sunken object-contain text-transparent ${className}`,
   };
 
-  if (variant === "detail") return <img src={cardImageUrl(baseUrl, "high")} alt={alt} {...common} />;
+  if (variant === "detail") return <img src={cardImageUrl(base, "high")} alt={alt} {...common} />;
   return (
     <img
       alt={alt}
-      src={cardImageUrl(baseUrl, "low")}
-      srcSet={cardImageSrcSet(baseUrl)}
+      src={cardImageUrl(base, "low")}
+      srcSet={cardImageSrcSet(base)}
       sizes={sizes ?? "(min-width: 1024px) 200px, (min-width: 640px) 30vw, 45vw"}
       {...common}
     />
