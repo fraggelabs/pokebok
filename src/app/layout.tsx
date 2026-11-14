@@ -8,6 +8,7 @@ import { SiteAnalytics } from "@/components/analytics";
 import { InlineScript } from "@/components/theme/inline-script";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import { siteUrl } from "@/lib/supabase/env";
+import { referrerOriginScript } from "@/lib/analytics";
 import { imageRetryScript } from "@/lib/catalog/image-retry";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <InlineScript html={themeInitScript} />
         <InlineScript html={imageRetryScript} />
+        <InlineScript html={referrerOriginScript} />
       </head>
       <body className="flex min-h-full flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <a
