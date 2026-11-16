@@ -16,7 +16,7 @@ test("set page shows its cards in number order", async ({ page }) => {
   await expect(first).toBeVisible();
   await expect(page.getByRole("img", { name: "Bulbasaur (sv03.5 001)" })).toHaveAttribute(
     "src",
-    "https://assets.tcgdex.net/en/sv/sv03.5/001/low.webp",
+    "/card-img/en/sv/sv03.5/001/low.webp",
   );
 });
 
@@ -34,7 +34,7 @@ test("card page shows the card's details", async ({ page }) => {
     "/illustrators/miki-kudo",
   );
   const image = page.getByRole("img", { name: "Charizard ex, 151 199/165" });
-  await expect(image).toHaveAttribute("src", "https://assets.tcgdex.net/en/sv/sv03.5/199/high.webp");
+  await expect(image).toHaveAttribute("src", "/card-img/en/sv/sv03.5/199/high.webp");
 });
 
 test("cards without an image are left out of a set, with a note", async ({ page }) => {
@@ -143,7 +143,7 @@ test("set tiles show the set logo", async ({ page }) => {
   await page.goto("/sets");
   await expect(page.locator('a[href="/sets/sv03.5"] img')).toHaveAttribute(
     "src",
-    "https://assets.tcgdex.net/en/sv/sv03.5/logo.webp",
+    "/card-img/en/sv/sv03.5/logo.webp",
   );
 });
 
