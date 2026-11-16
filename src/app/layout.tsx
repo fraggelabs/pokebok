@@ -77,7 +77,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <MobileNavBar />
-        <SiteAnalytics />
+        {/* Only on Vercel, which serves the script; a local or CI build has none to load. */}
+        {process.env.VERCEL && <SiteAnalytics />}
       </body>
     </html>
   );
