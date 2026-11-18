@@ -35,6 +35,7 @@ test("robots.txt and the sitemap list public pages only", async ({ request }) =>
   expect(robots).toContain("Disallow: /collection");
   expect(robots).toContain("Disallow: /admin");
   expect(robots).toContain("User-Agent: SERankingBacklinksBot");
+  expect(robots).toContain("User-Agent: meta-webindexer");
   expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
