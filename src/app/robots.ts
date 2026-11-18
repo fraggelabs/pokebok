@@ -21,13 +21,15 @@ const AI_TRAINING_CRAWLERS = [
 ];
 
 /**
- * SEO tools' crawlers, which map links for their customers and bring no visitors. Each visit to a
- * card page renders it and stores it in Vercel's ISR cache, so one of them walking all ~20,000
- * card pages used most of the free ISR-write quota (SERankingBacklinksBot: 60 % of all requests in
- * November 2026). They say they follow robots.txt; a Vercel firewall rule denies them by name too
- * ("Deny SEO crawlers"; keep the two lists the same).
+ * Crawlers that walk all ~20,000 card pages and bring next to no visitors: SEO tools, which map
+ * links for their customers, and meta-webindexer (Meta AI search). Each visit to a card page renders
+ * it and stores it in Vercel's ISR cache and sends it through Vercel's origin, so one of them used
+ * most of the free ISR-write and Fast Origin Transfer quotas (SERankingBacklinksBot: 60 % of all
+ * requests, then meta-webindexer: 20.8k of 24.7k a day, November 2026). Meta's link previews
+ * (facebookexternalhit) are another crawler and stay allowed. A Vercel firewall rule denies these
+ * by name too ("Deny SEO and Meta AI crawlers"; keep the two lists the same).
  */
-const SEO_CRAWLERS = [
+const COSTLY_CRAWLERS = [
   "SERankingBacklinksBot",
   "AhrefsBot",
   "SemrushBot",
@@ -37,6 +39,7 @@ const SEO_CRAWLERS = [
   "DataForSeoBot",
   "Barkrowler",
   "serpstatbot",
+  "meta-webindexer",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -48,7 +51,7 @@ export default function robots(): MetadataRoute.Robots {
         // Personal, admin and auth pages have nothing to index.
         disallow: ["/account", "/collection", "/admin", "/auth", "/api"],
       },
-      { userAgent: [...AI_TRAINING_CRAWLERS, ...SEO_CRAWLERS], disallow: "/" },
+      { userAgent: [...AI_TRAINING_CRAWLERS, ...COSTLY_CRAWLERS], disallow: "/" },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
