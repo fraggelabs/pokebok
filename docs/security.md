@@ -5,14 +5,14 @@ the tests. The audit that set this up is in `docs/security-audit-2026-11.md`.
 
 ## Environments
 
-|                  | Production                                                                                               | Staging                                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Site             | www.pokebok.com (Vercel Production)                                                                      | Vercel Preview deployments (branch `staging` → `pokebok-git-staging-fragge.vercel.app`), local builds on `localhost:3100` |
-| Supabase         | `kctazhuvgrnsmwtqopfd` "Pokebok"                                                                         | `cgccknslgivfghkdohuj` "pokebok-staging" (Free, eu-west-2)                                                                |
-| Data             | Real users                                                                                               | Public catalog only + throwaway test users. **Never copy user data to staging.**                                          |
-| Vercel variables | Target _Production_ only                                                                                 | Target _Preview_ only, pointing at staging                                                                                |
-| Local file       | `.env.local`                                                                                             | `.env.staging.local`                                                                                                      |
-| CI secrets       | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `BACKUP_PASSPHRASE` (only `backup.yml`, `prices.yml`) | `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLISHABLE_KEY`, `STAGING_SUPABASE_SECRET_KEY` (only `staging-tests.yml`)      |
+|                  | Production                                                                                               | Staging                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Site             | www.pokebok.com (Vercel Production)                                                                      | Vercel Preview deployments (one per branch, behind Vercel Authentication), local builds on `localhost:3100`          |
+| Supabase         | `kctazhuvgrnsmwtqopfd` "Pokebok"                                                                         | `cgccknslgivfghkdohuj` "pokebok-staging" (Free, eu-west-2)                                                           |
+| Data             | Real users                                                                                               | Public catalog only + throwaway test users. **Never copy user data to staging.**                                     |
+| Vercel variables | Target _Production_ only                                                                                 | Target _Preview_ only, pointing at staging                                                                           |
+| Local file       | `.env.local`                                                                                             | `.env.staging.local`                                                                                                 |
+| CI secrets       | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `BACKUP_PASSPHRASE` (only `backup.yml`, `prices.yml`) | `STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLISHABLE_KEY`, `STAGING_SUPABASE_SECRET_KEY` (only `staging-tests.yml`) |
 
 Preview deployments are behind Vercel Authentication. Cron jobs run on Production only. Staging Auth
 sends email only to members of the Supabase organization (default SMTP), and test users are created
@@ -64,17 +64,31 @@ In GitHub Actions:
 Any failure turns the run red. Nothing is skipped silently: a paused staging project fails the
 first step with a message.
 
-## Before production: test on staging first
+## Before production: one branch per change, tested on staging
 
 Every push to `main` goes live as soon as Vercel has built it; nothing in Vercel or GitHub (private
-repository on GitHub Free) blocks an untested commit. The gate is the **process**:
+repository on GitHub Free, so no branch protection) blocks an untested commit. The gate is the
+**process**:
 
-1. Push the change to `staging` (preview deployment against the staging database).
+1. Start each change on its own branch from the latest `main` (`git switch -c <short-name> origin/main`).
+   Push it (with the owner's approval) and open a pull request against `main`. The push gives the
+   branch a preview deployment against the staging database, and CI, Security and Staging tests run
+   on it (they run on every push to any branch of this repository; Staging tests never run for pull
+   requests, so a fork can never reach the staging keys).
 2. Wait until CI (`check`), Security (`static`) and Staging tests (`staging-rls`, plus
-   `staging-e2e` on push) are green for that exact commit on `staging`.
-3. Fast-forward `main` to that same commit (`git merge --ff-only staging`) and push, with the
-   owner's approval. The same workflows run again on `main`; if anything turns red, use Instant
-   Rollback in Vercel and fix it on `staging`.
+   `staging-e2e`) are green for the branch's latest commit. The pull request shows them.
+3. Publish with the owner's approval by fast-forwarding `main` to that exact commit: if `main` has
+   moved, rebase the branch on it first and wait for the tests again, then
+   `git push origin <sha>:main`. GitHub then marks the pull request as merged. Do not use the merge
+   buttons: they create a new, untested commit. The same workflows run again on `main`; if anything
+   turns red, use Instant Rollback in Vercel and fix it on a new branch.
+4. Add the change-log row below (on a branch of its own, or with the next change) and delete the
+   merged branch.
+
+Only one staging database is shared by all branches. A branch with a database migration applies it
+to staging (rule 5), so finish or roll back that migration before another branch relies on staging.
+A feature preview's sign-up and reset emails link to the `staging` branch alias
+(`NEXT_PUBLIC_SITE_URL` for Preview); staging Auth only emails organization members anyway.
 
 Only the owner and Claude work on the site, so this is enough. Vercel Deployment Checks were tried
 (P9) and removed: on this Hobby project they were listed as required but did not hold the
@@ -108,8 +122,9 @@ Supabase dashboard (pokebok-staging → Restore project) or ask Claude to use th
    `pull_request_target`, production secrets only in scheduled production jobs.
 8. Changes to production configuration (Vercel variables, firewall, Supabase Auth settings) need the
    owner's explicit approval each time; record the old value here first so it can be restored.
-9. Publishing: `staging` first, `main` only after CI, Security and Staging tests are green for the
-   same commit there (see "Before production"); pushing to `main` needs the owner's approval.
+9. Publishing: one branch and pull request per change; `main` only after CI, Security and Staging
+   tests are green for the same commit on that branch (see "Before production"). Every push, to any
+   branch, needs the owner's approval.
 
 ## Production change log
 
