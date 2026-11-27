@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
   // statement timeout trips when every worker queries at once. Fewer workers (a laptop would
   // otherwise start one per core), fewer pages in flight, and a retry.
   experimental: {
+    agentUpgrade: "security",
     cpus: 4,
     staticGenerationMaxConcurrency: 4,
     staticGenerationRetryCount: 2,
