@@ -6,16 +6,20 @@ Do them in this order; each step says how to check it worked.
 Secrets (the Supabase secret key, `CRON_SECRET`, `BACKUP_PASSPHRASE`) are copied from `.env.local`
 straight into the service's settings page. Never paste them into chat, issues or commits.
 
-## 1. GitHub (private repository)
+## 1. GitHub (public app repo + private ops repo)
 
-1. Create a **private** repository named `pokebok` on github.com (no README, no .gitignore).
-2. Push the code: `git remote add origin https://github.com/<you>/pokebok.git` then `git push -u origin main`.
-3. Repository → Settings → Secrets and variables → Actions → add three secrets from `.env.local`:
-   `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `BACKUP_PASSPHRASE`.
-4. Actions tab → "Backup user data" → **Run workflow**.
-   ✓ The run is green and has a `pokebok-users-…` artifact. The "CI" workflow is green too.
+1. Push the app code to a repository named `pokebok` on github.com.
+   Add only the **staging** secrets (`STAGING_SUPABASE_URL`, `STAGING_SUPABASE_PUBLISHABLE_KEY`,
+   `STAGING_SUPABASE_SECRET_KEY`) under Settings → Secrets and variables → Actions. Never store
+   production secrets or user-data backups in a public repository.
+2. Create a separate **private** repository (`pokebok-ops`) for scheduled production jobs
+   (`backup.yml`, `prices.yml`) and internal operations logs. Add three production secrets there
+   from `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `BACKUP_PASSPHRASE`.
+3. In the private ops repo, go to Actions → "Backup user data" → **Run workflow**.
+   ✓ The run is green and stores an encrypted backup artifact privately for 30 days.
 
-Keep the repository private: GitHub pauses scheduled workflows in public repositories after 60 days without commits.
+Keeping scheduled production jobs in a private repository both protects backup artifacts and avoids
+GitHub's 60-day auto-pause rule for scheduled workflows on public repositories.
 
 ## 2. Vercel (Hobby, free for non-commercial sites)
 

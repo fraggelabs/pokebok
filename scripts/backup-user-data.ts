@@ -7,8 +7,8 @@
  *   npm run backup:user-data -- --decrypt=file.bin → prints the JSON (to check or restore)
  *
  * Needs SUPABASE_SECRET_KEY and BACKUP_PASSPHRASE (keep the passphrase somewhere safe, outside
- * this computer; without it the backup cannot be read). Runs weekly in GitHub Actions
- * (.github/workflows/backup.yml).
+ * this computer; without it the backup cannot be read). Automated weekly runs live in the separate
+ * private `pokebok-ops` repository.
  *
  * Restoring: passwords cannot be exported, so after a total loss users are re-created by email
  * and asked to reset their password; their collection and wishlist rows are then re-inserted.

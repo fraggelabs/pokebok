@@ -131,9 +131,9 @@ export default function PrivacyPage() {
           </li>
         )}
         <li>
-          <strong>GitHub</strong> stores our weekly backups of account and collection data. Backups are
-          encrypted before upload and cannot be read without our passphrase. They are deleted after 30 days.
-          GitHub is a US company, so these encrypted backups may be stored in the US.
+          <strong>GitHub</strong> stores our weekly backups of account and collection data in a private
+          repository. Backups are encrypted before upload and cannot be read without our passphrase. They are
+          deleted after 30 days. GitHub is a US company, so these encrypted backups may be stored in the US.
         </li>
       </ul>
       <p>

@@ -1,5 +1,6 @@
 /**
- * Refreshes estimated card values and exchange rates (nightly, .github/workflows/prices.yml).
+ * Refreshes estimated card values and exchange rates (automated nightly from the private
+ * `pokebok-ops` repository).
  * Card prices are Cardmarket's price trend and 30-day average in euros as published by TCGdex
  * (one request per card, a few at a time); rates are the ECB's euro reference rates.
  *

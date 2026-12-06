@@ -17,8 +17,8 @@ import { join } from "node:path";
 
 export type Problem = { file: string; message: string };
 
-/** Workflows that may use the production secret key (scheduled jobs on the default branch). */
-const PRODUCTION_SECRET_WORKFLOWS = ["backup.yml", "prices.yml"];
+/** Production secrets are never allowed in this public repository (scheduled prod jobs live in pokebok-ops). */
+const PRODUCTION_SECRET_WORKFLOWS: string[] = [];
 /** The only workflow that may use staging secrets. */
 const STAGING_SECRET_WORKFLOWS = ["staging-tests.yml"];
 
@@ -59,8 +59,11 @@ export function checkWorkflows(root = "."): Problem[] {
     }
 
     const secrets = [...text.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
-    if (secrets.includes("SUPABASE_SECRET_KEY") && !PRODUCTION_SECRET_WORKFLOWS.includes(name))
-      add("uses the production secret key outside the scheduled production jobs");
+    if (
+      (secrets.includes("SUPABASE_SECRET_KEY") || secrets.includes("BACKUP_PASSPHRASE")) &&
+      !PRODUCTION_SECRET_WORKFLOWS.includes(name)
+    )
+      add("uses a production secret in the public repository");
     if (secrets.some((s) => s.startsWith("STAGING_")) && !STAGING_SECRET_WORKFLOWS.includes(name))
       add("uses staging secrets outside staging-tests.yml");
     if (STAGING_SECRET_WORKFLOWS.includes(name)) {
