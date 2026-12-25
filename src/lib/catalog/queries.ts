@@ -63,12 +63,14 @@ function fail(context: string, error: { message: string }): never {
   throw new Error(`Catalog query failed (${context}): ${error.message}`);
 }
 
-// Weeks, not days: there are ~20,000 card pages, and every refresh of one counts against
-// Vercel's free ISR-write quota. Imports and admin edits revalidate the tag right away.
-function cached(profile: "hours" | "weeks" = "weeks") {
-  if (profile === "hours") cacheLife("hours");
-  else cacheLife("weeks");
-  cacheTag("catalog");
+// "max" (30 days revalidate, 1 year expire) for stable catalog pages: there are ~20,000 card
+// pages and ~206 large set pages, and every regeneration counts against Vercel's ISR write quota.
+// Imports and admin edits revalidate affected tags on demand ("catalog-lists", "set:<id>",
+// "card:<id>", or the full "catalog" roll-up tag).
+function cached(profile: "days" | "max" = "max", ...extraTags: string[]) {
+  if (profile === "days") cacheLife("days");
+  else cacheLife("max");
+  cacheTag("catalog", ...extraTags);
 }
 
 // ---------- Sets ----------
@@ -110,7 +112,7 @@ function toSetSummary(set: SetSummaryRow): SetSummary {
 
 export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const db = createPublicClient();
   const [series, sets] = await Promise.all([
     db.from("series").select("id, name_en"),
@@ -133,7 +135,7 @@ export async function getSeriesWithSets(): Promise<SeriesWithSets[]> {
 /** The newest sets that have card images, newest first. */
 export async function getLatestSets(limit = 12): Promise<SetSummary[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const { data, error } = await createPublicClient()
     .from("sets")
     .select(SET_SUMMARY_SELECT)
@@ -145,7 +147,7 @@ export async function getLatestSets(limit = 12): Promise<SetSummary[]> {
 }
 export async function getSetIds(): Promise<string[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const { data, error } = await createPublicClient().from("sets").select("id");
   if (error) fail("set ids", error);
   return data.map((s) => s.id);
@@ -159,7 +161,7 @@ export type SetDetail = SetSummary & {
 
 export async function getSet(id: string): Promise<SetDetail | null> {
   "use cache";
-  cached();
+  cached("max", `set:${id}`);
   if (!isCatalogId(id)) return null;
   const db = createPublicClient();
   const { data: set, error } = await db
@@ -217,7 +219,7 @@ export type CardDetail = CardSummary & {
 
 export async function getCard(id: string): Promise<CardDetail | null> {
   "use cache";
-  cached();
+  cached("max", `card:${id}`);
   if (!isCatalogId(id)) return null;
   const { data, error } = await createPublicClient()
     .from("cards")
@@ -234,6 +236,8 @@ export async function getCard(id: string): Promise<CardDetail | null> {
   if (!data) return null;
 
   const set = data.sets!;
+  // Tag with its set so importing/updating one set refreshes only that set's cards.
+  cacheTag(`set:${set.id}`);
   return {
     ...toSummary(data as unknown as CardSummaryRow),
     category: data.category,
@@ -298,8 +302,8 @@ export async function getEvolutions(
  */
 export async function getWeeklyHand(count = 5): Promise<CardSummary[]> {
   "use cache";
-  // Hours, so the new week's hand appears within an hour of Monday starting.
-  cached("hours");
+  // Daily revalidation flips the weekly hand on Monday without regenerating the homepage every hour.
+  cached("days", "catalog-lists");
   const { data, error } = await createPublicClient()
     .rpc("weekly_cards", { seed: String(weekIndex(new Date())), max_cards: 60 })
     .select(CARD_SUMMARY_SELECT);
@@ -310,7 +314,7 @@ export async function getWeeklyHand(count = 5): Promise<CardSummary[]> {
 /** A small sample of card ids to prerender at build time; the rest render on first visit. */
 export async function getFeaturedCardIds(limit = 24): Promise<string[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const cards = await getLatestCards(limit);
   return cards.map((c) => c.id);
 }
@@ -320,7 +324,7 @@ export const NEW_CARDS_LIMIT = 1000;
 
 export async function getLatestCards(limit = 48): Promise<CardSummary[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const db = createPublicClient();
   const { data: sets, error } = await db
     .from("sets")
@@ -407,7 +411,7 @@ export async function getRelatedCards(card: CardDetail, limit = 24): Promise<Rel
 /** Cards without an image are never returned (see getSet). */
 export async function searchCards(normalizedQuery: string): Promise<CardSummary[]> {
   "use cache";
-  cached("hours");
+  cached("days", "catalog-lists");
   const db = createPublicClient();
   const { data, error } = await db.rpc("search_cards", {
     q: normalizedQuery,
@@ -444,7 +448,7 @@ export type IllustratorSummary = { name: string; slug: string; cardCount: number
 
 export async function getIllustrators(): Promise<IllustratorSummary[]> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const db = createPublicClient();
   const { data, error } = await retryOnTimeout(() =>
     db
@@ -472,7 +476,7 @@ const SHOWY_FINISHES = ["illustration-rare", "rainbow", "gold", "full-art-textur
  */
 export async function getIllustratorShowcase(slug: string, count: number): Promise<CardSummary[]> {
   "use cache";
-  cached();
+  cached("max", `illustrator:${slug}`);
   if (!isSlug(slug)) return [];
   const db = createPublicClient();
   const base = () =>
@@ -502,7 +506,7 @@ export async function getIllustrator(
   slug: string,
 ): Promise<{ name: string; slug: string; cards: CardSummary[] } | null> {
   "use cache";
-  cached();
+  cached("max", `illustrator:${slug}`);
   if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: illustrator, error } = await db
@@ -531,7 +535,7 @@ export async function getIllustratorProfile(
   slug: string,
 ): Promise<{ bio: string | null; cards: IllustratorCardFacts[] } | null> {
   "use cache";
-  cached();
+  cached("max", `illustrator:${slug}`);
   if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: illustrator, error } = await db
@@ -577,7 +581,7 @@ export async function getPokemon(slug: string): Promise<{
   cards: CardSummary[];
 } | null> {
   "use cache";
-  cached();
+  cached("max", `pokemon:${slug}`);
   if (!isSlug(slug)) return null;
   const db = createPublicClient();
   const { data: pokemon, error } = await db
@@ -644,7 +648,7 @@ export async function getSitemapPaths(): Promise<{
   pokemon: string[];
 }> {
   "use cache";
-  cached();
+  cached("max", "catalog-lists");
   const db = createPublicClient();
   const cards: SitemapEntry[] = [];
   for (let from = 0; ; from += 1000) {

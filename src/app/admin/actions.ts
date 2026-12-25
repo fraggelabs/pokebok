@@ -231,8 +231,11 @@ export async function setCardEffect(formData: FormData) {
       ).error,
     );
   }
-  // Card pages and tiles are cached with the catalog.
-  updateTag("catalog");
+  // Revalidate only this card, its set, and list views rather than all ~20,000 cards.
+  const { data: cardRow } = await db.from("cards").select("set_id").eq("id", cardId).maybeSingle();
+  updateTag(`card:${cardId}`);
+  if (cardRow?.set_id) updateTag(`set:${cardRow.set_id}`);
+  updateTag("catalog-lists");
   await logCacheRefresh(await requireAdminClient(), "card effect");
   refresh();
 }

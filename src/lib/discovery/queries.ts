@@ -8,8 +8,9 @@ import { pickForWeek } from "./rotation";
 
 /**
  * Public discovery data: homepage sections, themes, tags and featured illustrators.
- * Cached for an hour (tag "discovery") so weekly rotations switch promptly and admin edits
- * show up quickly; admin actions revalidate the tag immediately.
+ * Static theme/tag pages use "max" (30 days revalidate) and rely on admin actions to call
+ * updateTag("discovery") immediately on edits. Weekly/date-based rotations use "days" (24h)
+ * so they flip on schedule without hourly ISR regeneration.
  */
 
 const CARD_SELECT =
@@ -41,9 +42,10 @@ function toSummary(c: CardRow): CardSummary {
   };
 }
 
-function cached() {
-  cacheLife("hours");
-  cacheTag("discovery");
+function cached(profile: "days" | "max" = "max", ...extraTags: string[]) {
+  if (profile === "days") cacheLife("days");
+  else cacheLife("max");
+  cacheTag("discovery", ...extraTags);
 }
 
 /** A theme needs this many tagged cards with images before it is featured. */
@@ -161,7 +163,7 @@ export async function getThemeShowcases(themes: Theme[]): Promise<Map<string, Ca
 /** This week's theme among themes with enough cards; rotates every Monday. */
 export async function getWeeklyTheme(): Promise<ThemeWithCards | null> {
   "use cache";
-  cached();
+  cached("days");
   const eligible = (await getThemes()).filter((t) => t.cardCount >= MIN_THEME_CARDS);
   return pickForWeek(eligible, new Date());
 }
@@ -198,10 +200,8 @@ export async function getTagPage(slug: string, page: number): Promise<(TagSummar
 
 export async function getCardTags(cardId: string): Promise<{ slug: string; nameEn: string }[]> {
   "use cache";
-  // Weeks, unlike the rest: an hourly lifetime here would refresh every card page each hour.
-  // Tag reviews revalidate "discovery" right away.
-  cacheLife("weeks");
-  cacheTag("discovery");
+  // "max", unlike weekly rotations: tag reviews revalidate "discovery" right away.
+  cached("max", `card:${cardId}`);
   const { data, error } = await createPublicClient()
     .from("card_tags")
     .select("tags!inner(slug, name_en)")
@@ -226,7 +226,7 @@ export type FeaturedIllustrator = {
 /** Rotates weekly among illustrators with at least `minCards` cards that have images. */
 export async function getFeaturedIllustrator(minCards = 8): Promise<FeaturedIllustrator | null> {
   "use cache";
-  cached();
+  cached("days");
   const db = createPublicClient();
   const { data: candidates, error } = await retryOnTimeout(() =>
     db
@@ -269,11 +269,11 @@ export type UpcomingRelease = { id: number; nameEn: string; releaseDate: string 
 
 /**
  * Announced sets (entered in the admin) that are not out yet, soonest first. A release drops off
- * on its release day; the hourly cache lifetime lets that happen within the hour.
+ * on its release day; the daily cache lifetime handles that without hourly rebuilds.
  */
 export async function getUpcomingReleases(): Promise<UpcomingRelease[]> {
   "use cache";
-  cached();
+  cached("days");
   const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await createPublicClient()
     .from("upcoming_releases")

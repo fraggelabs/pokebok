@@ -29,9 +29,11 @@ export async function GET(request: NextRequest) {
   try {
     const db = createAdminClient();
     const result = await runDailySync(db);
-    // A set's new logo shows on its tile and page, and both are cached.
-    if (result.importedSets.length || result.logoSets.length) {
-      revalidateTag("catalog", "max");
+    // Revalidate only the affected sets, their cards, and catalog list views (not all ~20,000 cards).
+    const changedSetIds = [...new Set([...result.importedSets, ...result.logoSets])];
+    if (changedSetIds.length) {
+      revalidateTag("catalog-lists", "max");
+      for (const setId of changedSetIds) revalidateTag(`set:${setId}`, "max");
       await logCacheRefresh(db, "import");
     }
     if (result.importedSets.length) {
